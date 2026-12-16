@@ -191,7 +191,11 @@ hand-over simple, and avoids a change on one vehicle affecting another.
   due-soon tasks, with a count badge and a banner for overdue ones.
 - **Later:** push notifications that arrive when the app is closed, via
   **ntfy** (works well with a self-hosted ntfy on Unraid) or browser web push.
-- **No email.**
+- **No email, no calendar feed.** A calendar view isn't useful here: what
+  matters is the overall status and what's next.
+
+**What alerts say:** the next check and how far away it is, e.g. "Next check:
+  chain lubrication in 3 days or 120 km", plus anything overdue.
 
 **How push would work:** the server checks once a day and sends one message
 when a task becomes due soon and one when it becomes overdue. It remembers what
