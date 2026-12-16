@@ -35,6 +35,8 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `licensePlate`, `vin` | |
 | `range` | Typical range on a full tank, for reference |
 | `notes` | Free text, e.g. pending work |
+| `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
+| `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
 | `history` | Vehicle events not tied to maintenance (first registration, import to another country, ownership changes) |
 | `active` | false once sold, kept for reference |
 
@@ -104,10 +106,10 @@ twice.
 | Field | Notes |
 |---|---|
 | `category`, `name` | |
-| `value`, `unit` | e.g. `110` + `Nm`, or text like `10W-40` |
-| `conditions` | e.g. "solo, cold tyres" |
+| `unit` | e.g. `Nm`, `bar`, or empty for text values |
+| `values` | `[{ conditions, value }]`. A single value has no conditions. Several values cover e.g. solo / passenger, summer / winter: `{ conditions: ["winter", "solo"], value: "2.4" }` |
 | `notes`, `tags`, `pinned` | |
-| `source` | `{ documentId, page }` |
+| `source` | Optional `{ documentId, page }`. Empty for your own additions |
 
 ### Procedure
 | Field | Notes |
@@ -124,7 +126,9 @@ twice.
 | `title`, `fileName`, `pages` | Stored in `documents/` |
 
 ## Settings
+App-wide only. Anything that differs between vehicles is stored on the vehicle.
+
+- Notification settings (e.g. ntfy URL and topic), once push notifications exist.
 - Units (distance, pressure, torque, volume, currency) and date format.
 - "Due soon" thresholds (e.g. 500 km or 30 days).
 - Period used for the average km per day.
-- Yearly maintenance budget and workshop hourly/job price, for comparisons.

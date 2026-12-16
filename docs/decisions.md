@@ -112,6 +112,9 @@ in one column. See [Excel import](excel-import.md).)
 - **No fuel tracking.**
 - **No receipt or part photos.** Images are only used in the reference section
   (diagrams from the manual), see D10.
+- **No copying schedules between vehicles.** Each vehicle's schedule is set up
+  on its own (see D13).
+- **No email.** See D14.
 
 ### D9. English interface, data kept as written
 
@@ -139,13 +142,31 @@ slow. This was explicitly requested.
 **Rule:** Manuals are copyrighted. They and anything taken from them are stored
 only in the appdata folder, never in this repository.
 
-### D11. Proposed tech stack (not final)
+### D11. Tech stack
 
-**Proposal:** TypeScript throughout. A Node server (Hono or Fastify) serves the
-API and the web app. The web app is built with Svelte or Preact and Vite, and is
-installable on a phone's home screen.
+**Requirement:** clean, fast, modern, compatible, stable and robust.
 
-**Status:** Proposed. To be confirmed when development starts.
+**Decision:**
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | **TypeScript** (strict mode), everywhere | One language for server and app. Types catch mistakes before they ship |
+| Framework | **SvelteKit** (Svelte 5) with the Node adapter | One framework for both the server (API, login, files) and the web app, so one project and one container. Svelte compiles to small, fast pages with little code, which suits phones. Mature and widely used |
+| Runtime | **Node.js**, current LTS release | The most stable and best supported server runtime. LTS releases get years of fixes |
+| Data validation | **Zod** | Every file read from disk and every request is checked against a schema, so bad data is rejected instead of corrupting files |
+| Styling | Plain CSS with shared design tokens (colours, spacing, type) | No heavy UI library to fight or upgrade. Light and easy to keep consistent |
+| Excel import | **ExcelJS** | Reads cell values, formulas and merged cells, all needed for the import |
+| Tests | **Vitest** for logic, **Playwright** for end-to-end flows on phone and desktop screen sizes | |
+| Packages | **pnpm**, with a lockfile and pinned versions | Fast and reproducible installs |
+| Container | Multi-stage Docker build on a small Node base image, built for amd64 and arm64 | Small image, runs on Unraid and on ARM boards |
+
+**Compatibility target:** current Safari on iOS, current Chrome on Android, and
+current desktop browsers (Chrome, Edge, Firefox, Safari). Installable on the
+home screen on iOS and Android.
+
+**Not chosen:** a separate API server (Hono, Fastify) plus a separate frontend.
+That's two projects to keep in step for no gain at this size. React-based
+frameworks were also considered; they're heavier for the same result.
 
 ### D12. MIT license
 
@@ -153,3 +174,29 @@ installable on a phone's home screen.
 
 **Why:** Simple and permissive, fine for a personal project in a public repo.
 Can be changed before the repo goes public.
+
+### D13. Every vehicle is fully independent
+
+**Decision:** Nothing is shared between vehicles: schedule, reference, parts,
+tools, costs, budget and workshop price all belong to one vehicle. Only app-wide
+settings (units, login, notifications) are global.
+
+**Why:** Keeps each vehicle folder self-contained, which makes export and
+hand-over simple, and avoids a change on one vehicle affecting another.
+
+### D14. Notifications: in-app alerts first, push later
+
+**Decision:**
+- **First version:** in-app alerts only. The dashboard shows overdue and
+  due-soon tasks, with a count badge and a banner for overdue ones.
+- **Later:** push notifications that arrive when the app is closed, via
+  **ntfy** (works well with a self-hosted ntfy on Unraid) or browser web push.
+- **No email.**
+
+**How push would work:** the server checks once a day and sends one message
+when a task becomes due soon and one when it becomes overdue. It remembers what
+it already sent so it doesn't nag. The ntfy URL and topic live in the appdata
+settings, never in the repo.
+
+**To verify when built:** how ntfy and iOS web push behave with an app
+installed on the home screen.

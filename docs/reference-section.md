@@ -23,8 +23,16 @@ Short facts: a name, a value and a unit, grouped by category. For example:
 | Engine | Oil grade | 10W-40 |
 | Engine | Valve clearance, intake | 0.10–0.20 mm |
 
+A spec can hold **several values, one per condition**. For example:
+
+| Tyre pressure, front | Solo | With passenger |
+|---|---|---|
+| Summer | 2.3 bar | 2.5 bar |
+| Winter | 2.4 bar | 2.6 bar |
+
+*(example values)*
+
 Each spec can also have:
-- **conditions** (solo or with a passenger, summer or winter, cold tyres),
 - **notes** and **tags**,
 - a **source** (document and page),
 - a **pinned** flag to show it on the vehicle's home screen.
@@ -83,11 +91,13 @@ See [data model](data-model.md). In short:
 - images live in the vehicle's `assets/` folder,
 - documents live in the vehicle's `documents/` folder.
 
-## Open questions
+## Settled questions
 
-- Should the reference be available **offline** (cached on the phone)? It's the
-  part most likely to be needed in a garage with poor signal.
-- Should a spec support **several values** in one entry (e.g. a pressure table
-  for solo, passenger and track), or one entry per value?
-- Is a **shared reference** across vehicles useful (e.g. generic tyre or fluid
-  info), or is everything per vehicle?
+- **Several values per spec:** yes. One spec holds a value per condition, for
+  example tyre pressure for solo / with passenger and summer / winter.
+- **Sources:** content comes mostly from the manual, but your own additions
+  (e.g. winter pressures) are just as welcome. The source is optional.
+- **Per vehicle only:** nothing is shared between vehicles
+  ([D13](decisions.md#d13-every-vehicle-is-fully-independent)).
+- **Offline:** not in the first version. Part of the offline mode in the
+  backlog.
