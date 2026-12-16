@@ -76,7 +76,8 @@ backup system.
 Logging in often would be annoying, so the session is long and renews itself.
 
 **Note:** On iPhone, an app added to the home screen keeps its own cookies,
-separate from Safari, so it needs its own one-time login.
+separate from Safari, so it probably needs its own one-time login. To be
+verified during M1.
 
 **Not chosen for now:** Cloudflare Access in front of the app. It could be added
 later as an extra layer, once its session length and its behaviour with
@@ -145,3 +146,10 @@ API and the web app. The web app is built with Svelte or Preact and Vite, and is
 installable on a phone's home screen.
 
 **Status:** Proposed. To be confirmed when development starts.
+
+### D12. MIT license
+
+**Decision:** The code is released under the MIT license.
+
+**Why:** Simple and permissive, fine for a personal project in a public repo.
+Can be changed before the repo goes public.

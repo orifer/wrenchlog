@@ -13,7 +13,7 @@ data/
 ├── settings.json               # units, password hash, session secret
 ├── sessions.json               # active login sessions
 └── vehicles/
-    └── speed-triple/           # one folder per vehicle (example name)
+    └── my-motorcycle/          # one folder per vehicle (example name)
         ├── vehicle.json        # everything below except binary files
         ├── assets/             # images used by procedures
         └── documents/          # uploaded manuals (PDF)
@@ -29,7 +29,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | Field | Notes |
 |---|---|
 | `type` | motorcycle, car, other |
-| `name` | Display name, e.g. "Speed Triple" |
+| `name` | Display name, e.g. "My motorcycle" |
 | `make`, `model`, `year` | |
 | `manufactureDate`, `ownedSince` | |
 | `licensePlate`, `vin` | |
@@ -127,3 +127,4 @@ twice.
 - Units (distance, pressure, torque, volume, currency) and date format.
 - "Due soon" thresholds (e.g. 500 km or 30 days).
 - Period used for the average km per day.
+- Yearly maintenance budget and workshop hourly/job price, for comparisons.
