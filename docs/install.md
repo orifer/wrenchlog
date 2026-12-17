@@ -40,8 +40,10 @@ make it reachable through a Cloudflare tunnel.
 
 The container runs as `nobody:users` (99:100), like other Unraid containers, so
 files in appdata keep the usual owner. That user must be able to write to the
-data folder. If it can't, the container stops with a message saying so; fix it
-from the Unraid terminal and start the container again:
+data folder. When Docker creates the folder itself (the usual case on a first
+install), it belongs to root, and the container stops with a message saying it
+can't write there. Fix it once from the Unraid terminal and start the container
+again:
 
 ```bash
 chown -R 99:100 /mnt/user/appdata/wrenchlog
