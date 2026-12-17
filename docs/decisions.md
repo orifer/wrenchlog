@@ -169,7 +169,7 @@ only in the appdata folder, never in this repository.
 | PDF viewer | **PDF.js** | Shows manual pages inside the app and opens them at a given page, the same way on every device |
 | Tests | **Vitest** for logic, **Playwright** for end-to-end flows on phone and desktop screen sizes | |
 | Packages | **pnpm**, with a lockfile and pinned versions | Fast and reproducible installs |
-| Container | Multi-stage Docker build on a small Node base image, built for amd64 only for now | Small image that runs on Unraid. arm64 can be added later if needed |
+| Container | Multi-stage Docker build on a small Node base image, built for amd64 and arm64 | Small image, runs on Unraid and on ARM boards |
 
 **Compatibility target:** current Safari on iOS, current Chrome on Android, and
 current desktop browsers (Chrome, Edge, Firefox, Safari). Installable on the

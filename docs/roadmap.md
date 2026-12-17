@@ -81,5 +81,4 @@ After M3, everything the spreadsheet did is covered.
 | Offline mode | Low priority, only if needed once the app is in use |
 | Web push | Alternative to ntfy, if needed |
 | Cloudflare Access | Extra protection in front of the app ([D5](decisions.md#d5-single-user-login-once-per-device-90-day-session)) |
-| arm64 image | Only amd64 is published for now; add arm64 if it's ever needed (e.g. for an ARM board) |
 | Multiple users | Probably unnecessary. Would need a different login design |
