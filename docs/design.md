@@ -81,7 +81,10 @@ One set for both themes, served with the app (no requests to font services):
   **Import a Wrenchlog file**. The vehicle name at the top of every
   vehicle screen leads back to the garage.
 - **Bottom tabs** inside a vehicle: Status, History, Notebook, More. "Log
-  service" is a large button, always within reach.
+  service" is a large button, always within reach. The Notebook tab arrives
+  with the notebook (M2); until then the tabs are Status, History and More, and
+  the task list is under More → Schedule & tasks, as in the vehicle settings
+  design.
 - **Status** has two views, switched at the top:
   - **Road ahead** (default): overdue tasks in a "Behind you" strip, then
     upcoming tasks placed on a km scale from today's odometer, with
@@ -105,12 +108,12 @@ One set for both themes, served with the app (no requests to font services):
 | Garage (vehicles, archived vehicles) | Designed |
 | Vehicle settings | Designed |
 | App settings (version and link to release notes at the bottom) | Designed |
-| First start: set password, create the first vehicle | To design during M1 |
-| Login | To design during M1 |
-| Create / edit vehicle | To design during M1 |
-| Create / edit task and groups | To design during M1 |
-| Update km (small sheet) | To design during M1 |
-| History (service records and odometer) | To design during M1 |
+| First start: set password, create the first vehicle | Built in M1, following the components above |
+| Login | Built in M1, following the components above |
+| Create / edit vehicle | Built in M1, following the components above |
+| Create / edit task and groups | Built in M1, following the components above |
+| Update km (small sheet) | Built in M1, following the components above |
+| History (service records and odometer) | Built in M1, following the components above |
 | Block editors, document viewer with "Add to notebook", pack import preview | To design during M2 |
 | Costs, parts, tools | To design during M3 |
 | Service history report | To design during M4 |

@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from 'svelte/elements';
 
-	type Variant = 'primary' | 'secondary' | 'quiet';
+	type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 	type Props = {
 		variant?: Variant;
@@ -75,6 +75,13 @@
 		background: transparent;
 		color: var(--text);
 		border-color: var(--line);
+	}
+
+	/* Deleting and other actions that can't be undone. */
+	.danger {
+		background: transparent;
+		color: var(--overdue-ink);
+		border-color: var(--overdue-line);
 	}
 
 	.button:disabled {

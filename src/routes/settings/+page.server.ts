@@ -13,6 +13,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		theme: locals.theme,
 		schedule: settings.schedule,
+		currency: settings.currency,
 		devices: sessions
 			.map((s) => ({
 				id: s.id,
@@ -32,6 +33,10 @@ const scheduleForm = z.object({
 	capDays: z.coerce.number().int().min(0).max(365),
 	kmPerDayWindowDays: z.coerce.number().int().min(30).max(3650)
 });
+
+function isKnownCurrency(code: string): boolean {
+	return Intl.supportedValuesOf('currency').includes(code);
+}
 
 export const actions: Actions = {
 	theme: async ({ request, cookies }) => {
@@ -60,6 +65,22 @@ export const actions: Actions = {
 			s.schedule.kmPerDayWindowDays = v.kmPerDayWindowDays;
 		});
 		return { section: 'schedule', success: 'Saved' };
+	},
+
+	currency: async ({ request }) => {
+		const currency = field(await request.formData(), 'currency')
+			.trim()
+			.toUpperCase();
+		if (!/^[A-Z]{3}$/.test(currency) || !isKnownCurrency(currency)) {
+			return fail(400, {
+				section: 'currency',
+				error: 'Use a three-letter code such as EUR or USD'
+			});
+		}
+		await updateSettings((s) => {
+			s.currency = currency;
+		});
+		return { section: 'currency', success: 'Saved' };
 	},
 
 	password: async ({ request, locals }) => {

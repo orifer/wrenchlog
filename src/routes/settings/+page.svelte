@@ -30,7 +30,7 @@
 	<title>Settings · Wrenchlog</title>
 </svelte:head>
 
-<PageHeader title="Settings" back={resolve('/')} backLabel="Back to garage" />
+<PageHeader title="Settings" back={resolve('/garage')} backLabel="Back to garage" />
 
 <main class="page">
 	<section aria-labelledby="appearance">
@@ -114,6 +114,31 @@
 				/>
 			</div>
 			<FormMessage error={message('schedule')?.error} success={message('schedule')?.success} />
+			<div><Button type="submit">Save</Button></div>
+		</form>
+	</section>
+
+	<section aria-labelledby="money">
+		<SectionLabel><span id="money">Costs</span></SectionLabel>
+		<form
+			method="POST"
+			action="?/currency"
+			class="stack"
+			use:enhance={() =>
+				async ({ update }) =>
+					update({ reset: false })}
+		>
+			<div class="grid">
+				<TextField
+					label="Currency"
+					name="currency"
+					maxlength={3}
+					autocapitalize="characters"
+					hint="Three-letter code, e.g. EUR, USD, GBP"
+					value={data.currency}
+				/>
+			</div>
+			<FormMessage error={message('currency')?.error} success={message('currency')?.success} />
 			<div><Button type="submit">Save</Button></div>
 		</form>
 	</section>

@@ -1,0 +1,316 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { Button, PageHeader } from '#lib';
+	import { daysBetween } from '#lib/domain/dates.js';
+	import { formatDate, formatDays, formatKm, formatMonths } from '#lib/format.js';
+	import { statusLine } from '#lib/status.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const task = $derived(data.item.task);
+	const s = $derived(data.item.schedule);
+	const group = $derived(data.file.groups.find((g) => g.id === task.groupId));
+
+	/** Times it was done, newest first: logged services plus the starting point. */
+	const done = $derived.by(() => {
+		const rows: { id?: string; date?: string; km?: number; note: string }[] = data.file.services
+			.filter((r) => r.taskIds.includes(task.id))
+			.map((r) => ({
+				id: r.id,
+				date: r.date,
+				km: r.km,
+				note: r.title || (r.taskIds.length > 1 ? `With ${r.taskIds.length - 1} more` : '')
+			}));
+		if (task.baseline.date || task.baseline.km !== undefined)
+			rows.push({ date: task.baseline.date, km: task.baseline.km, note: 'Before the log' });
+		return rows.sort(
+			(a, b) => (b.date ?? '').localeCompare(a.date ?? '') || (b.km ?? 0) - (a.km ?? 0)
+		);
+	});
+
+	/** Average distance and time between consecutive times it was done. */
+	const gap = $derived.by(() => {
+		const kms = done
+			.map((d) => d.km)
+			.filter((k): k is number => k !== undefined)
+			.sort((a, b) => a - b);
+		const dates = done
+			.map((d) => d.date)
+			.filter((d): d is string => !!d)
+			.sort();
+		const km = kms.length > 1 ? (kms[kms.length - 1] - kms[0]) / (kms.length - 1) : undefined;
+		const days =
+			dates.length > 1
+				? daysBetween(dates[0], dates[dates.length - 1]) / (dates.length - 1)
+				: undefined;
+		return { km, days };
+	});
+
+	const overdueKm = $derived(s.remainingKm !== undefined && s.remainingKm < 0);
+	const overdueTime = $derived(s.remainingDays !== undefined && s.remainingDays < 0);
+</script>
+
+<svelte:head>
+	<title>{task.name} · {data.file.vehicle.name} · Wrenchlog</title>
+</svelte:head>
+
+<PageHeader back={resolve('/v/[slug]/(tabs)', { slug: data.slug })}>
+	{#snippet action()}
+		<Button
+			variant="quiet"
+			href={resolve('/v/[slug]/tasks/[id]/edit', { slug: data.slug, id: task.id })}
+		>
+			Edit
+		</Button>
+	{/snippet}
+</PageHeader>
+
+<main class="page">
+	<div>
+		<p class="group muted small">{group?.name ?? 'No group'}</p>
+		<h1 class="task-title">{task.name}</h1>
+		<p class="status-line {s.status}">{statusLine(s, data.today)}</p>
+	</div>
+
+	<section class="limits" aria-label="Limits">
+		<div class="limit" class:first={s.comesFirst === 'km'} class:over={overdueKm}>
+			<p class="limit-label">
+				<span>By km</span>{#if s.comesFirst === 'km'}<span>Comes first</span>{/if}
+			</p>
+			{#if task.intervalKm}
+				{#if s.remainingKm !== undefined}
+					<p class="big num">{formatKm(Math.abs(s.remainingKm))}</p>
+					<p class="small">
+						km {overdueKm ? 'over' : 'left'} · due at <span class="num">{formatKm(s.nextKm!)}</span>
+					</p>
+				{:else if s.nextKm !== undefined}
+					<p class="big num">—</p>
+					<p class="small">due at <span class="num">{formatKm(s.nextKm)}</span> km</p>
+				{:else}
+					<p class="big num">—</p>
+					<p class="small">last km not known</p>
+				{/if}
+				<p class="muted small every">Every {formatKm(task.intervalKm)} km</p>
+			{:else}
+				<p class="muted small every">No km limit</p>
+			{/if}
+		</div>
+		<div class="limit" class:first={s.comesFirst === 'time'} class:over={overdueTime}>
+			<p class="limit-label">
+				<span>By time</span>{#if s.comesFirst === 'time'}<span>Comes first</span>{/if}
+			</p>
+			{#if task.intervalMonths}
+				{#if s.remainingDays !== undefined && s.nextDate}
+					<p class="big num">{formatDays(s.remainingDays)}</p>
+					<p class="small">
+						{overdueTime ? 'over' : 'left'} · due {formatDate(s.nextDate)}
+					</p>
+				{:else}
+					<p class="big num">—</p>
+					<p class="small">last date not known</p>
+				{/if}
+				<p class="muted small every">Every {formatMonths(task.intervalMonths)}</p>
+			{:else}
+				<p class="muted small every">No time limit</p>
+			{/if}
+		</div>
+	</section>
+
+	{#if task.notes}
+		<section class="card">
+			<h2 class="label">Notes</h2>
+			<p class="notes">{task.notes}</p>
+		</section>
+	{/if}
+
+	<section>
+		<h2 class="label">Done before</h2>
+		{#if done.length === 0}
+			<p class="muted small">
+				Not yet. Log a service with this task, or set when it was last done.
+			</p>
+		{:else}
+			<ul class="done">
+				{#each done as d, i (d.id ?? `base-${i}`)}
+					<li>
+						{#if d.id}
+							<a href={resolve('/v/[slug]/log/[id]', { slug: data.slug, id: d.id })}>
+								<span class="num muted">{d.date ? formatDate(d.date) : '—'}</span>
+								<span class="num">{d.km !== undefined ? formatKm(d.km) : '—'}</span>
+								<span class="muted note">{d.note}</span>
+							</a>
+						{:else}
+							<span class="num muted">{d.date ? formatDate(d.date) : '—'}</span>
+							<span class="num">{d.km !== undefined ? formatKm(d.km) : '—'}</span>
+							<span class="muted note">{d.note}</span>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+			{#if gap.km !== undefined || gap.days !== undefined}
+				<p class="muted small">
+					Average gap:
+					{#if gap.km !== undefined}<span class="num">{formatKm(gap.km)} km</span>{/if}
+					{#if gap.km !== undefined && gap.days !== undefined}·{/if}
+					{#if gap.days !== undefined}{formatDays(gap.days)}{/if}
+				</p>
+			{/if}
+		{/if}
+	</section>
+
+	<Button
+		variant="primary"
+		block
+		href="{resolve('/v/[slug]/log', { slug: data.slug })}?task={task.id}"
+	>
+		Mark as done
+	</Button>
+</main>
+
+<style>
+	.page {
+		gap: var(--space-5);
+	}
+
+	.group {
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.task-title {
+		font-size: 1.875rem;
+		line-height: 1.05;
+		overflow-wrap: anywhere;
+	}
+
+	.status-line {
+		margin-top: var(--space-1);
+		font-weight: 600;
+		color: var(--muted);
+	}
+
+	.status-line.overdue {
+		color: var(--overdue-ink);
+	}
+
+	.status-line.soon {
+		color: var(--soon-ink);
+	}
+
+	.limits {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+	}
+
+	.limit {
+		display: flex;
+		flex-direction: column;
+		padding: var(--space-3);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.limit.first {
+		border: 2px solid var(--accent);
+	}
+
+	.limit.over {
+		background: var(--overdue-bg);
+	}
+
+	.limit-label {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-1);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	.limit.first .limit-label span:last-child {
+		color: var(--accent-text);
+	}
+
+	.big {
+		margin-top: var(--space-2);
+		font-size: 1.75rem;
+		font-weight: 700;
+		line-height: 1.1;
+	}
+
+	.over .big,
+	.over .small:not(.every) {
+		color: var(--overdue-ink);
+	}
+
+	.every {
+		margin-top: var(--space-2);
+	}
+
+	.card {
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.label {
+		margin-bottom: var(--space-2);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	.notes {
+		white-space: pre-wrap;
+	}
+
+	.done {
+		margin: 0 0 var(--space-2);
+		padding: 0;
+		list-style: none;
+	}
+
+	.done li > a,
+	.done li {
+		display: flex;
+		gap: var(--space-3);
+		align-items: center;
+		min-height: 44px;
+		font-size: var(--text-sm);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.done li {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.done li > a {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.done .num:first-child {
+		flex: none;
+		width: 6.5rem;
+	}
+
+	.done .num:nth-child(2) {
+		flex: none;
+		width: 4.5rem;
+	}
+
+	.note {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

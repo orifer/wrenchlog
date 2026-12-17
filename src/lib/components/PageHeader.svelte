@@ -7,7 +7,7 @@
 		back,
 		backLabel = 'Back',
 		action
-	}: { title: string; back?: string; backLabel?: string; action?: Snippet } = $props();
+	}: { title?: string; back?: string; backLabel?: string; action?: Snippet } = $props();
 </script>
 
 <header class="header">
@@ -27,7 +27,7 @@
 			</svg>
 		</a>
 	{/if}
-	<h1>{title}</h1>
+	{#if title}<h1>{title}</h1>{:else}<span class="spacer"></span>{/if}
 	{#if action}<div class="action">{@render action()}</div>{/if}
 </header>
 
@@ -50,7 +50,8 @@
 		border-radius: var(--radius-sm);
 	}
 
-	h1 {
+	h1,
+	.spacer {
 		flex: 1;
 		min-width: 0;
 		overflow: hidden;

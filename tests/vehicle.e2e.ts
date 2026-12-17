@@ -1,0 +1,153 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+
+// Phone and desktop run at the same time on one data folder, so every test
+// works on its own vehicle with a unique name. Made-up data only.
+
+async function addVehicle(page: Page, info: TestInfo, label: string): Promise<string> {
+	const name = `${label} ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Odometer now').fill('10,000');
+	await page.getByLabel('Roughly how far per year').fill('3650');
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	return name;
+}
+
+async function addTask(
+	page: Page,
+	base: string,
+	task: { name: string; group?: string; newGroup?: string; km?: string; lastKm?: string }
+) {
+	await page.goto(`${base}/tasks/new`);
+	await page.getByLabel('Name').fill(task.name);
+	if (task.newGroup) {
+		await page.getByLabel('Group').selectOption('__new');
+		await page.getByLabel('New group name').fill(task.newGroup);
+	} else if (task.group) {
+		await page.getByLabel('Group').selectOption({ label: task.group });
+	}
+	if (task.km) await page.getByLabel('Every', { exact: true }).fill(task.km);
+	if (task.lastKm) await page.locator('input[name=baselineKm]').fill(task.lastKm);
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).toHaveURL(/\/tasks$/);
+}
+
+test('tasks, the road ahead, a job card and the history', async ({ page }, info) => {
+	await addVehicle(page, info, 'Road');
+	const base = new URL(page.url()).pathname;
+	await expect(page.getByRole('heading', { name: 'No tasks yet' })).toBeVisible();
+
+	// 500 km past due, 100 km left (due soon), and far ahead.
+	await addTask(page, base, {
+		name: 'Oil – renew',
+		newGroup: 'Engine',
+		km: '1000',
+		lastKm: '8500'
+	});
+	await addTask(page, base, { name: 'Chain – lube', group: 'Engine', km: '1000', lastKm: '9100' });
+	await addTask(page, base, { name: 'Coolant – renew', km: '20000', lastKm: '9000' });
+
+	await page.goto(base);
+	const behind = page.getByRole('region', { name: /Behind you/ });
+	await expect(behind).toContainText('Behind you · 1');
+	await expect(behind).toContainText('Oil – renew +500 km');
+	await expect(page.getByRole('link', { name: /Status\s*1 overdue/ })).toBeVisible();
+	const road = page.getByRole('region', { name: 'The road ahead' });
+	await expect(road.getByText('Chain – lube')).toBeVisible();
+	await expect(road.getByText('Coolant – renew')).toBeVisible();
+
+	await page.getByRole('link', { name: 'Systems' }).click();
+	await expect(page.getByRole('link', { name: /Engine.*Oil – renew overdue/ })).toBeVisible();
+
+	// The job card ticks the due tasks; saving clears them.
+	await page.getByRole('link', { name: 'Log service' }).click();
+	await expect(page.getByRole('checkbox', { name: /Oil – renew/ })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: /Chain – lube/ })).toBeChecked();
+	await page.getByText('Other tasks · 1').click();
+	await expect(page.getByRole('checkbox', { name: /Coolant – renew/ })).not.toBeChecked();
+	await page.getByLabel('Cost').fill('48,80');
+	await page.getByLabel('DIY').check();
+	await page.getByRole('button', { name: 'Save · updates 2 tasks' }).click();
+	await expect(page).toHaveURL(new RegExp(`${base}$`));
+	await expect(page.getByRole('region', { name: /Behind you/ })).toHaveCount(0);
+
+	await page.getByRole('link', { name: 'History' }).click();
+	await expect(
+		page.getByRole('link', { name: /Oil – renew, Chain – lube.*DIY · €48\.80/ })
+	).toBeVisible();
+	await expect(page.getByText('Odometer reading')).toBeVisible();
+});
+
+test('odometer readings only go up', async ({ page }, info) => {
+	await addVehicle(page, info, 'Km');
+	const base = new URL(page.url()).pathname;
+
+	await page.getByRole('link', { name: 'Update km' }).click();
+	await page.getByLabel('Odometer').fill('9000');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText(/lower than 10,000 km/)).toBeVisible();
+
+	await page.getByLabel('Odometer').fill('10 250');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(new RegExp(`${base}$`));
+	await expect(page.getByText('10,250 km')).toBeVisible();
+});
+
+test('a task shows both limits and which comes first', async ({ page }, info) => {
+	await addVehicle(page, info, 'Detail');
+	const base = new URL(page.url()).pathname;
+	await page.goto(`${base}/tasks/new`);
+	await page.getByLabel('Name').fill('Brake fluid – renew');
+	await page.getByLabel('Every', { exact: true }).fill('20000');
+	await page.getByLabel('Or every').fill('24');
+	await page.locator('input[name=baselineKm]').fill('9000');
+	await page.locator('input[name=baselineDate]').fill('2020-01-01');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+
+	await page.getByRole('link', { name: /Brake fluid – renew/ }).click();
+	await expect(page.getByRole('heading', { name: 'Brake fluid – renew' })).toBeVisible();
+	await expect(page.getByText(/^Overdue by/)).toBeVisible();
+	const limits = page.getByRole('region', { name: 'Limits' });
+	await expect(limits).toContainText('By time');
+	await expect(limits).toContainText('Comes first');
+	await expect(limits).toContainText('Every 20,000 km');
+	await expect(limits).toContainText('Every 2 years');
+
+	// Mark as done opens the job card with only this task ticked.
+	await page.getByRole('link', { name: 'Mark as done' }).click();
+	await expect(page.getByRole('checkbox', { name: /Brake fluid – renew/ })).toBeChecked();
+	await expect(page.getByRole('button', { name: 'Save · updates 1 task' })).toBeVisible();
+});
+
+test('archive, restore and delete a vehicle', async ({ page }, info) => {
+	const name = await addVehicle(page, info, 'Old');
+
+	await page.getByRole('link', { name: 'More' }).click();
+	page.once('dialog', (d) => d.accept());
+	await page.getByRole('button', { name: /Archive vehicle/ }).click();
+	await expect(page).toHaveURL(/\/garage$/);
+	const archived = page.getByRole('region', { name: /Archived/ });
+	await expect(archived.getByRole('link', { name })).toBeVisible();
+
+	await archived
+		.locator('div', { has: page.getByRole('link', { name }) })
+		.first()
+		.getByRole('button', { name: 'Restore' })
+		.click();
+	await expect(page.getByRole('heading', { name })).toBeVisible();
+
+	await page
+		.getByRole('link', { name: new RegExp(name) })
+		.first()
+		.click();
+	await page.getByRole('link', { name: 'More' }).click();
+	await page.getByRole('link', { name: /Delete vehicle/ }).click();
+	await page.getByLabel(/to confirm/).fill('not the name');
+	await page.getByRole('button', { name: 'Delete for good' }).click();
+	await expect(page.getByText('Type the vehicle name exactly to confirm')).toBeVisible();
+	await page.getByLabel(/to confirm/).fill(name);
+	await page.getByRole('button', { name: 'Delete for good' }).click();
+	await expect(page).toHaveURL(/\/garage$/);
+	await expect(page.getByRole('heading', { name })).toHaveCount(0);
+});

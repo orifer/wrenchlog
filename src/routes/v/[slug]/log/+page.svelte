@@ -1,0 +1,30 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { JobCard, PageHeader } from '#lib';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+</script>
+
+<svelte:head>
+	<title>Log service · {data.file.vehicle.name} · Wrenchlog</title>
+</svelte:head>
+
+<PageHeader
+	title="Job card"
+	back={resolve('/v/[slug]/(tabs)', { slug: data.slug })}
+	backLabel="Close without saving"
+/>
+
+<main class="page">
+	{#key form}
+		<JobCard
+			items={data.overview.items}
+			values={form?.values ?? data.values}
+			ticked={form?.ticked ?? data.ticked}
+			errors={form?.errors}
+			today={data.today}
+			currency={data.currency}
+		/>
+	{/key}
+</main>

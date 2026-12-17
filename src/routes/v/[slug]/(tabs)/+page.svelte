@@ -1,0 +1,108 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { Button, RoadAhead, SystemsBoard } from '#lib';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const view = $derived(page.url.searchParams.get('view') === 'systems' ? 'systems' : 'road');
+	const o = $derived(data.overview);
+	const here = $derived(resolve('/v/[slug]/(tabs)', { slug: data.slug }));
+	const title = $derived(
+		`${o.counts.overdue ? `(${o.counts.overdue}) ` : ''}${data.file.vehicle.name} · Wrenchlog`
+	);
+</script>
+
+<svelte:head>
+	<title>{title}</title>
+</svelte:head>
+
+<main class="page">
+	{#if data.file.tasks.length === 0}
+		<div class="empty">
+			<h2>No tasks yet</h2>
+			<p class="muted">
+				Add the maintenance jobs you want to keep track of, such as an oil change every 6,000 km or
+				12 months, whichever comes first. The intervals usually come from the owner's manual.
+			</p>
+			<Button variant="primary" href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>
+				Add first task
+			</Button>
+		</div>
+	{:else}
+		<nav class="views" aria-label="Status view">
+			<a href={here} aria-current={view === 'road' ? 'page' : undefined}>Road ahead</a>
+			<a href="{here}?view=systems" aria-current={view === 'systems' ? 'page' : undefined}>
+				Systems
+			</a>
+		</nav>
+
+		{#if o.currentKm === undefined}
+			<p class="hint small">
+				The odometer isn't set yet, so km-based tasks can't be placed.
+				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Enter it now</a>
+			</p>
+		{/if}
+
+		{#if view === 'systems'}
+			<SystemsBoard slug={data.slug} {o} today={data.today} />
+		{:else}
+			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
+				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
+			{/if}
+			<RoadAhead slug={data.slug} {o} today={data.today} />
+		{/if}
+	{/if}
+</main>
+
+<style>
+	.page {
+		gap: var(--space-4);
+	}
+
+	.views {
+		display: flex;
+		gap: var(--space-1);
+		padding: var(--space-1);
+		border-radius: 10px;
+		background: var(--nav);
+		border: 1px solid var(--line);
+	}
+
+	.views a {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 36px;
+		border-radius: 7px;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--muted);
+		text-decoration: none;
+	}
+
+	.views a[aria-current='page'] {
+		background: var(--line);
+		color: var(--text);
+	}
+
+	.empty {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-3);
+		padding: var(--space-5) var(--space-4);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.hint {
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+</style>

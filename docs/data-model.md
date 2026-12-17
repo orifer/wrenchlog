@@ -157,7 +157,8 @@ vehicle, odometer or history. Its document references carry the PDF's
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
 - Notification settings (e.g. ntfy URL and topic), once push notifications exist.
-- Units (distance, pressure, torque, volume, currency) and date format.
+- Currency used to show costs (default EUR).
+- Later: units (distance, pressure, torque, volume) and date format.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
 - Period used for the average km per day (default 365 days). The average needs
   readings at least 30 days apart; until then the vehicle's expected km per year
