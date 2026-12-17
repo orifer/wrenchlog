@@ -25,8 +25,10 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Odometer: quick "update km", list of readings
 - [x] Log service (job card): due tasks pre-ticked, updates each task's "last done"
 - [x] History: service records and odometer readings
-- [x] Dashboard, road ahead: "Behind you" strip, upcoming tasks on a km scale,
-      predicted dates from average km per day, bundles of nearby tasks
+- [x] Dashboard, road ahead: "Behind you" strip, upcoming tasks in the order
+      you'll reach them, spaced by distance and labelled with km and predicted
+      date (from average km per day), bundles of nearby tasks. A true km scale
+      with tick marks is not built
 - [x] Dashboard, systems view
 - [x] Task detail: km and time limits side by side, "comes first" highlighted
 - [x] In-app alerts: overdue count badge

@@ -151,3 +151,34 @@ test('archive, restore and delete a vehicle', async ({ page }, info) => {
 	await expect(page).toHaveURL(/\/garage$/);
 	await expect(page.getByRole('heading', { name })).toHaveCount(0);
 });
+
+test('a service needs the odometer when a ticked task is due by km', async ({ page }, info) => {
+	await addVehicle(page, info, 'Needs km');
+	const base = new URL(page.url()).pathname;
+	await addTask(page, base, { name: 'Oil – renew', km: '1000', lastKm: '8500' });
+
+	await page.goto(`${base}/log`);
+	await page.getByLabel('Odometer').fill('');
+	await page.getByRole('button', { name: /^Save/ }).click();
+	await expect(page.getByText('Enter the odometer: “Oil – renew” is due by km')).toBeVisible();
+});
+
+test('moving between tabs shows changes made on another device', async ({
+	page,
+	browser
+}, info) => {
+	await addVehicle(page, info, 'Two devices');
+	const base = new URL(page.url()).pathname;
+
+	const other = await browser.newPage({ storageState: 'test-results/.auth/state.json' });
+	await other.goto(`${base}/km`);
+	await other.getByLabel('Odometer').fill('10,321');
+	await other.getByRole('button', { name: 'Save' }).click();
+	await expect(other).toHaveURL(new RegExp(`${base}$`));
+	await other.close();
+
+	await page.getByRole('link', { name: 'History' }).click();
+	await page.getByRole('link', { name: /^Status/ }).click();
+	await expect(page).toHaveURL(new RegExp(`${base}$`));
+	await expect(page.getByRole('banner')).toContainText('10,321 km');
+});

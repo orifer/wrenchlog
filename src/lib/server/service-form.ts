@@ -45,6 +45,10 @@ export function checkServiceAgainst(
 	if (fields.km !== undefined) {
 		const problem = kmProblem(file, fields.date, fields.km, except);
 		if (problem) errors.km = problem;
+	} else {
+		// Without it, a km-based task would keep counting from its previous km.
+		const byKm = file.tasks.find((t) => fields.taskIds.includes(t.id) && t.intervalKm);
+		if (byKm) errors.km = `Enter the odometer: “${byKm.name}” is due by km`;
 	}
 	return errors;
 }
