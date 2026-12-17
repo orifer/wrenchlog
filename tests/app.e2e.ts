@@ -26,7 +26,10 @@ test('theme choice is kept per device and applied on the server', async ({ page 
 });
 
 test('health check answers without logging in', async ({ playwright, baseURL }) => {
-	const anonymous = await playwright.request.newContext({ baseURL });
+	const anonymous = await playwright.request.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] }
+	});
 	const response = await anonymous.get('/healthz');
 	expect(response.ok()).toBe(true);
 	expect(await response.json()).toMatchObject({ status: 'ok' });

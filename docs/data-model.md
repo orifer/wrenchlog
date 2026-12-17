@@ -153,6 +153,28 @@ tasks get the same `packRef` as blocks. Same schema as a vehicle export, without
 vehicle, odometer or history. Its document references carry the PDF's
 `fingerprint` and page, not a local ID.
 
+## Wrenchlog file (export)
+
+One vehicle, to move it to another installation or give it to a new owner:
+
+```json
+{
+  "format": "wrenchlog-vehicle",
+  "formatVersion": 1,
+  "exportedAt": "2027-03-14T10:00:00.000Z",
+  "appVersion": "2027.3.0",
+  "vehicle": { "schemaVersion": 1, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [] }
+}
+```
+
+`vehicle` is the stored vehicle file, so the same conversions bring older
+exports up to date. Importing refuses files from newer versions and files that
+don't match the schema (the message says where). It also tidies references to
+groups or tasks that aren't in the file, gives the vehicle a new id, and
+derives the folder name from the vehicle's name. Importing the same file twice
+gives two vehicles. When documents and images arrive (M2), they'll be added to
+this format under a new `formatVersion`.
+
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 

@@ -96,6 +96,25 @@ password.
 - The Docker tab shows the container as healthy after a few seconds. The
   health check calls `/healthz`.
 
+## 6. Put it on your phone's home screen
+
+Open the public URL on the phone and log in, then:
+
+- **Android (Chrome):** menu ⋮ → **Add to home screen** (or **Install app**).
+- **iPhone (Safari):** Share → **Add to Home Screen**.
+
+It opens full screen like an app and stays logged in for 90 days after your
+last visit. It still needs a connection; there's no offline mode.
+
+## Moving a vehicle
+
+**More → Export vehicle** downloads a Wrenchlog file (`.wrenchlog.json`) with the
+vehicle, its tasks, service records and odometer readings. Import it on any
+Wrenchlog installation from **Garage → Add vehicle → Or import a Wrenchlog
+file**. It's always added as a new vehicle, so nothing is overwritten. That's
+also how to hand the history to a new owner. The file is readable JSON, but it
+contains the plate and VIN if you entered them.
+
 ## Updates
 
 The template uses the `latest` image. When a new release is published, the
@@ -124,5 +143,6 @@ Environment variables read by the container:
 | `ORIGIN` | none | Public URL of the app. Required |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
+| `BODY_SIZE_LIMIT` | `16M` | Largest upload, e.g. an imported Wrenchlog file |
 | `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set |
 | `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |

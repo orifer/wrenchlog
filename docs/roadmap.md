@@ -12,7 +12,7 @@ release. Ideas in the backlog are not planned yet.
 - [x] CI: lint, type check, tests and Docker build on every push and pull request
 - [x] Release workflow: a dated version tag (`v2027.1.0`) publishes the image
 - [x] Unraid template and install guide (port, appdata path, Cloudflare tunnel) ([install](install.md))
-- [ ] First release, `vYEAR.MONTH.0`: pushed when the maintainer decides
+- [x] First release, `vYEAR.MONTH.0`: pushed when the maintainer decides
 
 ## M1 — Usable every day
 Goal: the spreadsheet can be retired for the motorcycle.
@@ -20,7 +20,7 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Storage: JSON files, safe writes, schema versions and conversions
 - [x] First start: set the password, create the first vehicle (with a rough km per year)
 - [x] Login: 90-day renewing session, rate limiting, log out all devices
-- [ ] Garage: create (empty or from a Wrenchlog file), edit, archive, restore and delete vehicles (all but the file import done)
+- [x] Garage: create (empty or from a Wrenchlog file), edit, archive, restore and delete vehicles
 - [x] Tasks and groups: create and edit, km and/or months intervals
 - [x] Odometer: quick "update km", list of readings
 - [x] Log service (job card): due tasks pre-ticked, updates each task's "last done"
@@ -33,8 +33,8 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Task detail: km and time limits side by side, "comes first" highlighted
 - [x] In-app alerts: overdue count badge
 - [x] Light theme (Paper) by default; dark (Workshop) and auto in settings
-- [ ] Vehicle export and import (Wrenchlog file)
-- [ ] Installable on the phone's home screen
+- [x] Vehicle export and import (Wrenchlog file)
+- [x] Installable on the phone's home screen
 - [ ] Migration of the original spreadsheet, first pass: vehicle, schedule,
       history and odometer ([migration](migration.md))
 

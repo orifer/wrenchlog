@@ -1,0 +1,135 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test } from '@playwright/test';
+
+// Made-up data only. Phone and desktop run at once, so names are unique and
+// slugs are never assumed.
+
+test('export a vehicle and import it again as a new one', async ({ page }, info) => {
+	const name = `Swap ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Odometer now').fill('7,000');
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const original = new URL(page.url()).pathname;
+
+	await page.goto(`${original}/tasks/new`);
+	await page.getByLabel('Name').fill('Oil – renew');
+	await page.getByLabel('Every', { exact: true }).fill('6000');
+	await page.locator('input[name=baselineKm]').fill('5000');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).toHaveURL(/\/tasks$/);
+
+	await page.goto(`${original}/more`);
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	const download = await downloading;
+	expect(download.suggestedFilename()).toMatch(/\.wrenchlog\.json$/);
+	const path = await download.path();
+	const content = JSON.parse(await readFile(path, 'utf8')) as {
+		format: string;
+		formatVersion: number;
+		vehicle: { vehicle: { name: string } };
+	};
+	expect(content).toMatchObject({ format: 'wrenchlog-vehicle', formatVersion: 1 });
+	expect(content.vehicle.vehicle.name).toBe(name);
+
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles(path);
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const copy = new URL(page.url()).pathname;
+	expect(copy).not.toBe(original);
+	await expect(page.getByRole('banner')).toContainText('7,000 km');
+	await page.goto(`${copy}/tasks`);
+	await expect(page.getByRole('link', { name: /Oil – renew/ })).toBeVisible();
+});
+
+test('a file that is not a Wrenchlog file is refused', async ({ page }) => {
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles({
+		name: 'notes.json',
+		mimeType: 'application/json',
+		buffer: Buffer.from('{"hello":"world"}')
+	});
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('alert')).toContainText("isn't a Wrenchlog vehicle file");
+});
+
+test('the app can be installed: manifest and icons load without a login', async ({
+	playwright,
+	baseURL
+}) => {
+	const anonymous = await playwright.request.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] }
+	});
+	const manifest = await anonymous.get('/manifest.webmanifest', { maxRedirects: 0 });
+	expect(manifest.status()).toBe(200);
+	const body = (await manifest.json()) as {
+		name: string;
+		icons: { src: string }[];
+	};
+	expect(body).toMatchObject({ name: 'Wrenchlog', display: 'standalone', start_url: '/' });
+	for (const icon of [...body.icons.map((i) => i.src), '/apple-touch-icon.png']) {
+		const response = await anonymous.get(icon, { maxRedirects: 0 });
+		expect(response.status(), icon).toBe(200);
+		expect(response.headers()['content-type']).toBe('image/png');
+	}
+	await anonymous.dispose();
+});
+
+test('exporting needs a login', async ({ playwright, baseURL }) => {
+	const anonymous = await playwright.request.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] }
+	});
+	const response = await anonymous.get('/v/first-bike/export', { maxRedirects: 0 });
+	expect(response.status()).toBe(303);
+	expect(response.headers().location).toMatch(/^\/login/);
+	await anonymous.dispose();
+});
+
+test('a large Wrenchlog file imports (over the 512 KB default upload limit)', async ({
+	page
+}, info) => {
+	const now = new Date().toISOString();
+	const tasks = Array.from({ length: 150 }, (_, i) => ({
+		id: `t${i}`,
+		groupId: null,
+		name: `Task ${i}`,
+		intervalKm: 1000 + i,
+		notes: 'x'.repeat(4000),
+		order: i
+	}));
+	const file = {
+		format: 'wrenchlog-vehicle',
+		formatVersion: 1,
+		exportedAt: now,
+		appVersion: 'dev',
+		vehicle: {
+			schemaVersion: 1,
+			vehicle: {
+				id: 'big',
+				type: 'car',
+				name: `Big ${info.project.name} ${Date.now().toString(36)}`,
+				createdAt: now,
+				updatedAt: now
+			},
+			tasks
+		}
+	};
+	const buffer = Buffer.from(JSON.stringify(file));
+	expect(buffer.length).toBeGreaterThan(512 * 1024);
+
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles({
+		name: 'big.wrenchlog.json',
+		mimeType: 'application/json',
+		buffer
+	});
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	await page.goto(`${new URL(page.url()).pathname}/more`);
+	await expect(page.getByText('150 tasks')).toBeVisible();
+});

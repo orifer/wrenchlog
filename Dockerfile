@@ -31,9 +31,11 @@ LABEL org.opencontainers.image.title="Wrenchlog" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${APP_VERSION}"
 
+# BODY_SIZE_LIMIT: room for importing Wrenchlog files (the default is 512 KB).
 ENV NODE_ENV=production \
     PORT=3000 \
-    DATA_DIR=/data
+    DATA_DIR=/data \
+    BODY_SIZE_LIMIT=16M
 
 WORKDIR /app
 COPY --from=build /app/build ./build
