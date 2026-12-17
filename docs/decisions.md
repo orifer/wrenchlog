@@ -163,7 +163,7 @@ only in the appdata folder, never in this repository.
 |---|---|---|
 | Language | **TypeScript** (strict mode), everywhere | One language for server and app. Types catch mistakes before they ship |
 | Framework | **SvelteKit** (Svelte 5) with the Node adapter | One framework for both the server (API, login, files) and the web app, so one project and one container. Svelte compiles to small, fast pages with little code, which suits phones. Mature and widely used |
-| Runtime | **Node.js**, current LTS release | The most stable and best supported server runtime. LTS releases get years of fixes |
+| Runtime | **Node.js**, current LTS release (26 as of December 2026) | The most stable and best supported server runtime. LTS releases get years of fixes |
 | Data validation | **Zod** | Every file read from disk and every request is checked against a schema, so bad data is rejected instead of corrupting files |
 | Styling | Plain CSS with shared design tokens (colours, spacing, type) | No heavy UI library to fight or upgrade. Light and easy to keep consistent |
 | PDF viewer | **PDF.js** | Shows manual pages inside the app and opens them at a given page, the same way on every device |

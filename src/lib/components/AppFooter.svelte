@@ -1,0 +1,29 @@
+<script lang="ts">
+	import { APP_VERSION, RELEASE_NOTES_URL, versionMonth } from '#lib/version.js';
+
+	const month = versionMonth(APP_VERSION);
+</script>
+
+<footer class="footer">
+	<span>
+		Wrenchlog <span class="num">{APP_VERSION}</span>{#if month}&nbsp;· {month}{/if}
+	</span>
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+	<a href={RELEASE_NOTES_URL} rel="noopener noreferrer" target="_blank">Release notes on GitHub</a>
+</footer>
+
+<style>
+	.footer {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-1);
+		padding: var(--space-6) var(--space-4);
+		color: var(--muted);
+		font-size: var(--text-xs);
+	}
+
+	a {
+		color: var(--muted);
+	}
+</style>
