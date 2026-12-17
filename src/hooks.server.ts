@@ -1,10 +1,11 @@
-import { redirect } from '@sveltejs/kit';
-import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
+import { error, redirect } from '@sveltejs/kit';
+import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
 import { parseTheme, THEME_COOKIE, themeColorMeta } from '#lib/theme.js';
 import { cookieOptions, SESSION_COOKIE, validateSession } from '#lib/server/auth/sessions.js';
 import { createSetupCode, formatSetupCode } from '#lib/server/auth/setup-code.js';
 import { getSettings } from '#lib/server/settings.js';
+import { isFormSubmission, isHttps, isSameOriginForm } from '#lib/server/request-origin.js';
 import { prepareStorage } from '#lib/server/startup.js';
 
 export const init: ServerInit = async () => {
@@ -30,6 +31,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.session = null;
 
 	const path = event.url.pathname;
+	if (isFormSubmission(event.request) && !isSameOriginForm(event.request, process.env.ORIGIN)) {
+		console.warn(
+			`Refused a form sent from ${event.request.headers.get('origin') ?? 'an unknown page'} ` +
+				`to ${event.request.headers.get('host') ?? 'an unknown host'}${path}.`
+		);
+		error(403, 'This form was sent from another site, so it was refused.');
+	}
+
 	const settings = await getSettings();
 
 	if (!settings.passwordHash) {
@@ -41,11 +50,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 		if (valid) {
 			event.locals.session = valid.session;
 			if (valid.renewed && token) {
-				event.cookies.set(SESSION_COOKIE, token, cookieOptions(event.url.protocol === 'https:'));
+				event.cookies.set(SESSION_COOKIE, token, cookieOptions(isHttps(event.request)));
 			}
 			if (path === '/login' || path === '/setup') redirect(303, '/');
 		} else {
-			if (token) event.cookies.delete(SESSION_COOKIE, { path: '/' });
+			if (token)
+				event.cookies.delete(SESSION_COOKIE, { path: '/', secure: isHttps(event.request) });
 			if (path === '/setup') redirect(303, '/login');
 			if (!PUBLIC.has(path)) {
 				const next = path === '/' ? '' : `?next=${encodeURIComponent(path + event.url.search)}`;
@@ -58,4 +68,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		transformPageChunk: ({ html }) =>
 			html.replace('%wl.theme%', theme).replace('%wl.theme-color%', themeColorMeta(theme))
 	});
+};
+
+/** Errors thrown by the app's own code go to the container log; the page stays generic. */
+export const handleError: HandleServerError = ({ kind, error: err, event }) => {
+	if (kind === 'unknown')
+		console.error(`Error on ${event.request.method} ${event.url.pathname}:`, err);
 };

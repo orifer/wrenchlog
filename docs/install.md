@@ -140,7 +140,7 @@ Environment variables read by the container:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ORIGIN` | none | Public URL of the app. Required |
+| `ORIGIN` | none | Public URL of the app (the tunnel hostname). Required. The app also works at the server's own address on your network, e.g. `http://192.168.1.20:3002`; you log in separately at each address |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
 | `BODY_SIZE_LIMIT` | `16M` | Largest upload, e.g. an imported Wrenchlog file |

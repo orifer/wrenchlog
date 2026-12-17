@@ -9,6 +9,7 @@ import {
 	sleep,
 	waitFor
 } from '#lib/server/auth/rate-limit.js';
+import { isHttps } from '#lib/server/request-origin.js';
 import { cookieOptions, createSession, SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { getSettings } from '#lib/server/settings.js';
 import { field } from '#lib/forms.js';
@@ -33,7 +34,7 @@ export const actions: Actions = {
 		}
 		recordSuccess(address);
 		const { token } = await createSession(event.request.headers.get('user-agent'));
-		event.cookies.set(SESSION_COOKIE, token, cookieOptions(event.url.protocol === 'https:'));
+		event.cookies.set(SESSION_COOKIE, token, cookieOptions(isHttps(event.request)));
 		redirect(303, safeNext(event.url.searchParams.get('next')));
 	}
 };

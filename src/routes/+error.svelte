@@ -13,7 +13,9 @@
 	<p class="muted">
 		{page.status === 404
 			? (page.error?.message ?? "This page doesn't exist.")
-			: 'The app hit a problem. The details are in the container log.'}
+			: page.status < 500 && page.error?.message
+				? page.error.message
+				: 'The app hit a problem. The details are in the container log.'}
 	</p>
 	<div><Button href={resolve('/garage')}>Go to the garage</Button></div>
 </main>
