@@ -1,0 +1,49 @@
+/**
+ * Conversions between stored formats. When a schema version is bumped, add a
+ * function here that turns the previous version into the new one. Files are
+ * converted when they're read, after keeping one copy of the old file.
+ */
+
+type Conversion = (data: Record<string, unknown>) => Record<string, unknown>;
+
+/** conversions[kind][n] converts version n to n + 1. */
+export const conversions: Record<
+	'settings' | 'vehicle' | 'sessions',
+	Record<number, Conversion>
+> = {
+	settings: {},
+	vehicle: {},
+	sessions: {}
+};
+
+export function storedVersion(data: unknown): number | undefined {
+	if (data && typeof data === 'object' && 'schemaVersion' in data) {
+		const v = data.schemaVersion;
+		return typeof v === 'number' && Number.isInteger(v) ? v : undefined;
+	}
+	return undefined;
+}
+
+/** Converts `data` step by step up to `target`. Throws if a step is missing or the file is newer. */
+export function convert(
+	kind: keyof typeof conversions,
+	data: Record<string, unknown>,
+	target: number
+): { data: Record<string, unknown>; converted: boolean } {
+	let version = storedVersion(data);
+	if (version === undefined) throw new Error('The file has no schema version');
+	if (version > target) {
+		throw new Error(
+			`The file was written by a newer version of Wrenchlog (format ${version}, this version reads ${target})`
+		);
+	}
+	let current = data;
+	const converted = version < target;
+	while (version < target) {
+		const step = conversions[kind][version];
+		if (!step) throw new Error(`No conversion from format ${version}`);
+		current = { ...step(current), schemaVersion: version + 1 };
+		version++;
+	}
+	return { data: current, converted };
+}

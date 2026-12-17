@@ -6,3 +6,5 @@ export { default as StatusTag } from './components/StatusTag.svelte';
 export { default as TabBar } from './components/TabBar.svelte';
 export { default as TextField } from './components/TextField.svelte';
 export { default as AppFooter } from './components/AppFooter.svelte';
+export { default as FormMessage } from './components/FormMessage.svelte';
+export { default as PageHeader } from './components/PageHeader.svelte';

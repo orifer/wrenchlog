@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PASSWORD } from '../playwright.config';
 
 test('home page shows the app name and version footer', async ({ page }) => {
 	await page.goto('/');
@@ -11,22 +12,67 @@ test('light theme is the default', async ({ page }) => {
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('theme choice is kept and applied on the server', async ({ page }) => {
-	await page.goto('/design');
-	await page
-		.getByRole('radiogroup', { name: 'Theme' })
-		.getByRole('radio', { name: 'Dark' })
-		.click();
+test('theme choice is kept per device and applied on the server', async ({ page }) => {
+	await page.goto('/settings');
+	await page.getByRole('button', { name: /^Dark/ }).click();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
 	await page.reload();
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.getByRole('button', { name: /^Dark/ })).toHaveAttribute('aria-pressed', 'true');
 	const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 	expect(background).toBe('rgb(18, 18, 18)');
 });
 
-test('health check answers', async ({ request }) => {
-	const response = await request.get('/healthz');
+test('health check answers without logging in', async ({ playwright, baseURL }) => {
+	const anonymous = await playwright.request.newContext({ baseURL });
+	const response = await anonymous.get('/healthz');
 	expect(response.ok()).toBe(true);
 	expect(await response.json()).toMatchObject({ status: 'ok' });
+	await anonymous.dispose();
+});
+
+test.describe('logged out', () => {
+	test.use({ storageState: { cookies: [], origins: [] } });
+
+	test('every page asks for the password, then returns to it', async ({ page }) => {
+		await page.goto('/settings');
+		await expect(page).toHaveURL(/\/login\?next=%2Fsettings$/);
+		await expect(page.getByRole('heading', { name: 'Wrenchlog' })).toBeVisible();
+
+		await page.getByLabel('Password').fill('not the password');
+		await page.getByRole('button', { name: 'Log in' }).click();
+		await expect(page.getByRole('alert')).toHaveText('Wrong password');
+
+		await page.getByLabel('Password').fill(PASSWORD);
+		await page.getByRole('button', { name: 'Log in' }).click();
+		await expect(page).toHaveURL(/\/settings$/);
+	});
+
+	test('the design page is not public', async ({ page }) => {
+		await page.goto('/design');
+		await expect(page).toHaveURL(/\/login/);
+	});
+
+	test('a login lasts 90 days in an HttpOnly cookie, and logging out ends it', async ({
+		page,
+		context
+	}) => {
+		await page.goto('/login');
+		await page.getByLabel('Password').fill(PASSWORD);
+		await page.getByRole('button', { name: 'Log in' }).click();
+		await expect(page).toHaveURL(/\/$/);
+
+		const cookie = (await context.cookies()).find((c) => c.name === 'wl-session');
+		expect(cookie?.httpOnly).toBe(true);
+		expect(cookie?.sameSite).toBe('Lax');
+		const days = ((cookie?.expires ?? 0) * 1000 - Date.now()) / 86_400_000;
+		expect(days).toBeGreaterThan(89);
+
+		await page.goto('/settings');
+		await page.getByRole('button', { name: 'Log out', exact: true }).click();
+		await expect(page).toHaveURL(/\/login$/);
+		await page.goto('/settings');
+		await expect(page).toHaveURL(/\/login/);
+	});
 });

@@ -10,10 +10,12 @@
 <main>
 	<h1>Wrenchlog</h1>
 	<p class="muted">
-		Maintenance log for your vehicles. The garage, tasks and service log arrive in the first
-		release.
+		You're logged in. The garage, tasks and service log arrive in the next part of this release.
 	</p>
-	<Button href={resolve('/design')}>See the design components</Button>
+	<div class="row">
+		<Button href={resolve('/settings')}>Settings</Button>
+		<Button variant="quiet" href={resolve('/design')}>Design components</Button>
+	</div>
 </main>
 
 <AppFooter />
@@ -31,5 +33,11 @@
 
 	h1 {
 		font-size: var(--text-2xl);
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 </style>

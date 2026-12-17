@@ -39,11 +39,19 @@ make it reachable through a Cloudflare tunnel.
 | Public URL | The address you'll open the app at, e.g. `https://wrenchlog.example.com` |
 
 The container runs as `nobody:users` (99:100), like other Unraid containers, so
-files in appdata keep the usual owner. Unraid's backup of appdata covers
+files in appdata keep the usual owner. That user must be able to write to the
+data folder. When Docker creates the folder itself (the usual case on a first
+install), it belongs to root, and the container stops with a message saying it
+can't write there. Fix it once from the Unraid terminal and start the container
+again:
+
+```bash
+chown -R 99:100 /mnt/user/appdata/wrenchlog
+```
+ Unraid's backup of appdata covers
 Wrenchlog's data; the app has no backup of its own.
 
-**Public URL matters.** It's used to check that forms (including the login,
-from the first release on) come from the app itself. Open the app at that
+**Public URL matters.** It's used to check that forms (including the login) come from the app itself. Open the app at that
 address. Opening it at the server's local address (`http://<server-ip>:3000`)
 shows pages, but forms will be refused.
 
@@ -59,7 +67,29 @@ hostname to your existing tunnel:
 
 Wrenchlog has its own login. Cloudflare Access in front of it is optional.
 
-## 4. Check it
+## 4. Set the password
+
+On the first start the container log (Docker tab → the container's icon → Logs)
+shows a one-time setup code:
+
+```
+Wrenchlog first start: open the app and enter this setup code to set your password: ABCD-EFGH
+```
+
+Open the public URL, enter the code and choose a password (at least 10
+characters). Until a password is set, every page leads to this step, and only
+someone who can read the container log can complete it. A new code is printed
+each time the container starts until then.
+
+You stay logged in for 90 days after your last visit, on each device. Settings
+lists the logged-in devices and can log them out.
+
+**Forgotten password:** stop the container, delete the line starting with
+`"passwordHash"` from `settings.json` in the appdata folder, and start it again. A new setup code is
+printed; your data is kept, and every device is logged out once you set the new
+password.
+
+## 5. Check it
 
 - Open the public URL. The page footer shows the version, e.g.
   "Wrenchlog 2027.1.0 · January 2027".
@@ -98,4 +128,5 @@ Environment variables read by the container:
 |---|---|---|
 | `ORIGIN` | none | Public URL of the app. Required |
 | `PORT` | `3000` | Port inside the container |
-| `DATA_DIR` | `/data` | Where data is stored inside the container (used from the first release on) |
+| `DATA_DIR` | `/data` | Where data is stored inside the container |
+| `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |
