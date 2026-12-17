@@ -178,7 +178,7 @@ this format under a new `formatVersion`.
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
-- Notification settings (e.g. ntfy URL and topic), once push notifications exist.
+- Push notifications, once they exist: the server's Web push keys and one subscription per device.
 - Currency used to show costs (default EUR).
 - Later: units (distance, pressure, torque, volume) and date format.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.

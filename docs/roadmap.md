@@ -35,7 +35,7 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Light theme (Paper) by default; dark (Workshop) and auto in settings
 - [x] Vehicle export and import (Wrenchlog file)
 - [x] Installable on the phone's home screen
-- [ ] Migration of the original spreadsheet, first pass: vehicle, schedule,
+- [x] Migration of the original spreadsheet, first pass: vehicle, schedule,
       history and odometer ([migration](migration.md))
 
 ## M2 — Notebook and manuals
@@ -66,7 +66,7 @@ See [notebook and manuals](notebook.md).
 After M3, everything the spreadsheet did is covered.
 
 ## M4 — Alerts, units and hand-over
-- [ ] Push notifications via ntfy: due soon and overdue, sent once each ([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later))
+- [ ] Push notifications via Web push: due soon and overdue, sent once each ([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later))
 - [ ] Unit settings: km or miles, bar or psi, Nm or lb-ft, currency
 - [ ] Service history report for a buyer (self-contained HTML, printable to PDF)
 
@@ -81,6 +81,4 @@ After M3, everything the spreadsheet did is covered.
 | AI drafts inside the app | Select manual pages, get draft blocks in the import preview. Needs your own AI provider key ([D18](decisions.md#d18-manuals-kept-whole-content-added-in-generic-ways)) |
 | Search inside documents | Use the PDF's text layer to find manual pages by word |
 | Offline mode | Low priority, only if needed once the app is in use |
-| Web push | Alternative to ntfy, if needed |
-| Cloudflare Access | Extra protection in front of the app ([D5](decisions.md#d5-single-user-login-once-per-device-90-day-session)) |
-| Multiple users | Probably unnecessary. Would need a different login design |
+| ntfy | Alternative to Web push, if it turns out to be unreliable on a phone |

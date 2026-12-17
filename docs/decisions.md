@@ -79,9 +79,8 @@ Logging in often would be annoying, so the session is long and renews itself.
 separate from Safari, so it probably needs its own one-time login. To be
 verified during M1.
 
-**Not chosen for now:** Cloudflare Access in front of the app. It could be added
-later as an extra layer, once its session length and its behaviour with
-home-screen apps have been checked.
+**Not planned:** Cloudflare Access in front of the app, and multiple users. The
+app's own login is enough for one person.
 
 ### D6. Public GitHub repo, releases published by CI/CD
 
@@ -200,21 +199,40 @@ hand-over simple, and avoids a change on one vehicle affecting another.
 **Decision:**
 - **First version:** in-app alerts only. The dashboard shows overdue and
   due-soon tasks, with a count badge and a banner for overdue ones.
-- **Later:** push notifications that arrive when the app is closed, via
-  **ntfy** (works well with a self-hosted ntfy on Unraid) or browser web push.
+- **Later (M4):** push notifications that arrive when the app is closed, via
+  **Web push**, the browser's own notifications. ntfy stays in the backlog as
+  an alternative.
 - **No email, no calendar feed.** A calendar view isn't useful here: what
   matters is the overall status and what's next.
+
+**Why Web push over ntfy:** nothing extra to install or run. ntfy needs its
+app on every phone and either a public topic or another container on Unraid.
+Web push only needs the app installed on the home screen, which it already
+is. It's a little more work to build (keys, a service worker, stored
+subscriptions), but that's the app's job, not the user's.
 
 **What alerts say:** the next check and how far away it is, e.g. "Next check:
   chain lubrication in 3 days or 120 km", plus anything overdue.
 
-**How push would work:** the server checks once a day and sends one message
-when a task becomes due soon and one when it becomes overdue. It remembers what
-it already sent so it doesn't nag. The ntfy URL and topic live in the appdata
-settings, never in the repo.
+**How push works:**
+- The server checks once a day and sends one message when a task becomes due
+  soon and one when it becomes overdue. It remembers what it already sent so it
+  doesn't nag.
+- Each device turns notifications on in Settings with a tap (iPhone only shows
+  the permission prompt after a tap, and only once).
+- The server's push keys are generated on first use and kept in appdata,
+  never in the repo. Subscriptions are stored there too, one per device.
 
-**To verify when built:** how ntfy and iOS web push behave with an app
-installed on the home screen.
+**Limits to know:**
+- Web push only works over https, so devices subscribe at the tunnel address,
+  not the local `http://` one. Once subscribed, notifications arrive wherever
+  the phone is.
+- On iPhone and iPad (iOS 16.4 or later) it only works in the app added to the
+  home screen, not in a Safari tab. Android and desktop browsers work either way.
+- The server needs outgoing internet access to the browsers' push services
+  (Apple, Google, Mozilla).
+
+**To verify when built:** delivery on an iPhone home-screen app in the EU.
 
 ### D15. Design: minimal, light by default
 
