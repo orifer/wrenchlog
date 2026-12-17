@@ -81,6 +81,11 @@
 	<section>
 		<h2 class="label">Data</h2>
 		<ul class="rows">
+			<li>
+				<a href={resolve('/v/[slug]/export', { slug: data.slug })} download data-sveltekit-reload>
+					<span>Export vehicle</span><span class="value">Wrenchlog file</span>
+				</a>
+			</li>
 			{#if v.status === 'active'}
 				<li>
 					<form
