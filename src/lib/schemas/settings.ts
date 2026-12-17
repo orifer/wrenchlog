@@ -21,6 +21,11 @@ export const settingsFileSchema = z.object({
 	schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
 	/** scrypt hash of the password. Missing until first start is completed. */
 	passwordHash: z.string().optional(),
+	/** ISO 4217 code used to show costs. */
+	currency: z
+		.string()
+		.regex(/^[A-Z]{3}$/)
+		.default('EUR'),
 	schedule: scheduleSettingsSchema.default({
 		dueSoon: { share: 0.1, capKm: 500, capDays: 30 },
 		kmPerDayWindowDays: 365

@@ -95,6 +95,53 @@ textarea {
 	border: 0;
 }
 
+/* Page layout shared by most screens */
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+	width: 100%;
+	max-width: var(--content-max);
+	margin: 0 auto;
+	padding: var(--space-2) var(--space-4) var(--space-8);
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	gap: var(--space-4);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+/* A list of rows on one card */
+.rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-md);
+	background: var(--surface);
+}
+
+.rows > li + li {
+	border-top: 1px solid var(--line);
+}
+
+.small {
+	font-size: var(--text-sm);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

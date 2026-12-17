@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { PASSWORD } from '../playwright.config';
 
-test('home page shows the app name and version footer', async ({ page }) => {
-	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1, name: 'Wrenchlog' })).toBeVisible();
+test('garage shows the vehicles and the version footer', async ({ page }) => {
+	await page.goto('/garage');
+	await expect(page.getByRole('heading', { level: 1, name: 'Garage' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'First bike' })).toBeVisible();
 	await expect(page.getByRole('contentinfo')).toContainText('Wrenchlog');
 });
 
 test('light theme is the default', async ({ page }) => {
-	await page.goto('/');
+	await page.goto('/garage');
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
@@ -61,7 +62,7 @@ test.describe('logged out', () => {
 		await page.goto('/login');
 		await page.getByLabel('Password').fill(PASSWORD);
 		await page.getByRole('button', { name: 'Log in' }).click();
-		await expect(page).toHaveURL(/\/$/);
+		await expect(page).not.toHaveURL(/\/login/);
 
 		const cookie = (await context.cookies()).find((c) => c.name === 'wl-session');
 		expect(cookie?.httpOnly).toBe(true);

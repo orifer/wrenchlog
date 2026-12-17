@@ -1,0 +1,187 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
+	import { formatDate, formatMoney } from '#lib/format.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const v = $derived(data.file.vehicle);
+	const makeModel = $derived([v.make, v.model, v.year].filter(Boolean).join(' '));
+	const masked = (value?: string) => (value ? `•••• ${value.slice(-3)}` : '');
+	const edit = $derived(resolve('/v/[slug]/edit', { slug: data.slug }));
+</script>
+
+<svelte:head>
+	<title>More · {v.name} · Wrenchlog</title>
+</svelte:head>
+
+<main class="page">
+	{#if v.status === 'archived'}
+		<div class="archived-note">
+			<p>This vehicle is archived: it's hidden from the start page and its history is kept.</p>
+			<form method="POST" action="?/restore" use:enhance>
+				<button class="link">Restore it</button>
+			</form>
+		</div>
+	{/if}
+
+	<section>
+		<h2 class="label">Details</h2>
+		<ul class="rows">
+			<li>
+				<a href={edit}>
+					<span>Make &amp; model</span><span class="value num">{makeModel || '›'}</span>
+				</a>
+			</li>
+			<li>
+				<a href={edit}>
+					<span>Plate · VIN</span><span class="value num">
+						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join(' · ') || '›'}
+					</span>
+				</a>
+			</li>
+			<li>
+				<a href={edit}>
+					<span>Owned since</span><span class="value num">
+						{v.ownedSince ? formatDate(v.ownedSince) : '›'}
+					</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2 class="label">Maintenance</h2>
+		<ul class="rows">
+			<li>
+				<a href={resolve('/v/[slug]/tasks', { slug: data.slug })}>
+					<span>Schedule &amp; tasks</span><span class="value num">
+						{data.file.tasks.length} task{data.file.tasks.length === 1 ? '' : 's'}
+					</span>
+				</a>
+			</li>
+			<li>
+				<a href={resolve('/v/[slug]/groups', { slug: data.slug })}>
+					<span>Groups</span><span class="value num">{data.file.groups.length}</span>
+				</a>
+			</li>
+			<li>
+				<a href={edit}>
+					<span>Yearly budget</span><span class="value num">
+						{v.maintenanceBudget !== undefined
+							? formatMoney(v.maintenanceBudget, data.currency)
+							: '›'}
+					</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2 class="label">Data</h2>
+		<ul class="rows">
+			{#if v.status === 'active'}
+				<li>
+					<form
+						method="POST"
+						action="?/archive"
+						use:enhance={({ cancel }) => {
+							if (
+								!confirm(
+									`Archive ${v.name}? It's hidden from the start page; you can restore it from the garage.`
+								)
+							)
+								cancel();
+						}}
+					>
+						<button><span>Archive vehicle</span><span class="value">›</span></button>
+					</form>
+				</li>
+			{/if}
+			<li>
+				<a class="danger" href={resolve('/v/[slug]/delete', { slug: data.slug })}>
+					<span>Delete vehicle</span><span class="value">›</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2 class="label">App</h2>
+		<ul class="rows">
+			<li><a href={resolve('/garage')}><span>Garage</span><span class="value">›</span></a></li>
+			<li><a href={resolve('/settings')}><span>Settings</span><span class="value">›</span></a></li>
+		</ul>
+	</section>
+</main>
+
+<style>
+	.page {
+		gap: var(--space-5);
+	}
+
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.label {
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	.rows a,
+	.rows button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		width: 100%;
+		min-height: 48px;
+		padding: 0 var(--space-4);
+		border: 0;
+		background: none;
+		color: var(--text);
+		font-size: var(--text-md);
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.value {
+		max-width: 55%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--muted);
+		font-size: var(--text-sm);
+	}
+
+	.danger {
+		color: var(--overdue-ink) !important;
+	}
+
+	.archived-note {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent-text);
+		font-weight: 600;
+		cursor: pointer;
+	}
+</style>

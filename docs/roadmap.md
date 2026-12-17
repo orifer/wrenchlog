@@ -18,18 +18,20 @@ release. Ideas in the backlog are not planned yet.
 Goal: the spreadsheet can be retired for the motorcycle.
 
 - [x] Storage: JSON files, safe writes, schema versions and conversions
-- [ ] First start: set the password (done), create the first vehicle (with a rough km per year)
+- [x] First start: set the password, create the first vehicle (with a rough km per year)
 - [x] Login: 90-day renewing session, rate limiting, log out all devices
-- [ ] Garage: create (empty or from a Wrenchlog file), edit, archive, restore and delete vehicles
-- [ ] Tasks and groups: create and edit, km and/or months intervals
-- [ ] Odometer: quick "update km", list of readings
-- [ ] Log service (job card): due tasks pre-ticked, updates each task's "last done"
-- [ ] History: service records and odometer readings
-- [ ] Dashboard, road ahead: "Behind you" strip, upcoming tasks on a km scale,
-      predicted dates from average km per day, bundles of nearby tasks
-- [ ] Dashboard, systems view
-- [ ] Task detail: km and time limits side by side, "comes first" highlighted
-- [ ] In-app alerts: overdue count badge
+- [ ] Garage: create (empty or from a Wrenchlog file), edit, archive, restore and delete vehicles (all but the file import done)
+- [x] Tasks and groups: create and edit, km and/or months intervals
+- [x] Odometer: quick "update km", list of readings
+- [x] Log service (job card): due tasks pre-ticked, updates each task's "last done"
+- [x] History: service records and odometer readings
+- [x] Dashboard, road ahead: "Behind you" strip, upcoming tasks in the order
+      you'll reach them, spaced by distance and labelled with km and predicted
+      date (from average km per day), bundles of nearby tasks. A true km scale
+      with tick marks is not built
+- [x] Dashboard, systems view
+- [x] Task detail: km and time limits side by side, "comes first" highlighted
+- [x] In-app alerts: overdue count badge
 - [x] Light theme (Paper) by default; dark (Workshop) and auto in settings
 - [ ] Vehicle export and import (Wrenchlog file)
 - [ ] Installable on the phone's home screen

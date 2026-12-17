@@ -1,0 +1,41 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
+	import { Button, JobCard, PageHeader } from '#lib';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+</script>
+
+<svelte:head>
+	<title>Edit service · {data.file.vehicle.name} · Wrenchlog</title>
+</svelte:head>
+
+<PageHeader title="Edit service" back={resolve('/v/[slug]/(tabs)/history', { slug: data.slug })} />
+
+<main class="page">
+	{#key form}
+		<JobCard
+			items={data.overview.items}
+			values={form?.values ?? data.values}
+			ticked={form?.ticked ?? data.ticked}
+			errors={form?.errors}
+			today={data.today}
+			currency={data.currency}
+			action="?/save"
+		/>
+	{/key}
+
+	<form
+		method="POST"
+		action="?/delete"
+		use:enhance={({ cancel }) => {
+			if (
+				!confirm('Delete this service record? The tasks it covered go back to their earlier dates.')
+			)
+				cancel();
+		}}
+	>
+		<Button type="submit" variant="danger" block>Delete this record</Button>
+	</form>
+</main>

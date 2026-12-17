@@ -129,4 +129,5 @@ Environment variables read by the container:
 | `ORIGIN` | none | Public URL of the app. Required |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
+| `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set |
 | `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |

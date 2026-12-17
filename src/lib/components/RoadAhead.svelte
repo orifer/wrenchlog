@@ -1,0 +1,369 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Overview } from '../domain/overview';
+	import type { ScheduledTask } from '../domain/schedule';
+	import { formatKm, formatWhen } from '../format';
+	import { overdueBy, statusLine } from '../status';
+
+	/** Overdue tasks behind you, then upcoming ones in the order you'll reach them. */
+	let { slug, o, today }: { slug: string; o: Overview; today: string } = $props();
+
+	const SHOWN_OVERDUE = 3;
+	/** px per km between entries, so close tasks sit close together. */
+	const PX_PER_KM = 0.08;
+
+	function gapBefore(index: number): number {
+		if (index === 0) return 0;
+		const diff = o.bundles[index].positionKm - o.bundles[index - 1].positionKm;
+		return Math.round(Math.min(96, Math.max(10, diff * PX_PER_KM)));
+	}
+
+	const taskHref = (item: ScheduledTask) =>
+		resolve('/v/[slug]/tasks/[id]', { slug, id: item.task.id });
+
+	/** The short figure on a row: km left, or the date when time comes first. */
+	function figure(item: ScheduledTask): { text: string; time: boolean } {
+		const s = item.schedule;
+		if (s.remainingKm !== undefined && s.comesFirst !== 'time')
+			return { text: `${formatKm(s.remainingKm)} km`, time: false };
+		if (s.nextDate) return { text: formatWhen(s.nextDate, today), time: true };
+		return { text: `${formatKm(s.positionKm ?? 0)} km`, time: false };
+	}
+</script>
+
+{#if o.overdue.length}
+	<section class="behind" aria-labelledby="behind-title">
+		<h2 id="behind-title">Behind you · {o.overdue.length}</h2>
+		<ul class="chips">
+			{#each o.overdue.slice(0, SHOWN_OVERDUE) as item (item.task.id)}
+				<li>
+					<a class="chip" href={taskHref(item)}>
+						{item.task.name} <b class="num">{overdueBy(item.schedule)}</b>
+					</a>
+				</li>
+			{/each}
+		</ul>
+		{#if o.overdue.length > SHOWN_OVERDUE}
+			<details>
+				<summary>+{o.overdue.length - SHOWN_OVERDUE} more</summary>
+				<ul class="chips">
+					{#each o.overdue.slice(SHOWN_OVERDUE) as item (item.task.id)}
+						<li>
+							<a class="chip" href={taskHref(item)}>
+								{item.task.name} <b class="num">{overdueBy(item.schedule)}</b>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</details>
+		{/if}
+	</section>
+{/if}
+
+{#if o.bundles.length}
+	<section class="road" aria-labelledby="road-title">
+		<h2 id="road-title">The road ahead</h2>
+		<ol class="rail">
+			<li class="now"><span class="num">Now</span></li>
+			{#each o.bundles as bundle, i (bundle.items[0].task.id)}
+				<li class="stop" style:margin-top="{gapBefore(i)}px">
+					<div class="where">
+						<span class="num">+{formatKm(Math.max(0, bundle.positionKm))}</span>
+						{#if bundle.predictedDate}
+							<span class="when">{formatWhen(bundle.predictedDate, today)}</span>
+						{/if}
+					</div>
+					<span class="dot {bundle.status}" aria-hidden="true"></span>
+					{#if bundle.items.length > 1 || bundle.status === 'soon'}
+						<div class="card {bundle.status}">
+							<p class="card-label">
+								<span>
+									{bundle.status === 'soon' ? 'Due soon' : 'Coming up'}{bundle.items.length > 1
+										? ' · together'
+										: ''}
+								</span>
+								{#if bundle.items.length > 1}<span class="num">{bundle.items.length}</span>{/if}
+							</p>
+							<ul>
+								{#each bundle.items as item (item.task.id)}
+									<li>
+										<a href={taskHref(item)}>{item.task.name}</a>
+										<span class="num figure">{figure(item).text}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{:else}
+						{@const item = bundle.items[0]}
+						{@const f = figure(item)}
+						<a class="card plain" href={taskHref(item)}>
+							<span class="task-name">{item.task.name}</span>
+							<span class="figure muted" class:num={!f.time}>
+								{#if f.time}
+									<svg
+										width="13"
+										height="13"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2.2"
+										aria-label="by time"
+									>
+										<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+									</svg>
+								{/if}
+								{f.text}
+							</span>
+						</a>
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	</section>
+{/if}
+
+{#if o.unplaced.length}
+	<section class="list-section" aria-labelledby="dates-title">
+		<h2 id="dates-title">By date</h2>
+		<p class="muted small">Without km per day these can't be placed on the road.</p>
+		<ul class="rows">
+			{#each o.unplaced as item (item.task.id)}
+				<li>
+					<a class="row" href={taskHref(item)}>
+						<span>{item.task.name}</span>
+						<span class="muted small">{statusLine(item.schedule, today)}</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
+{#if o.unknown.length}
+	<section class="list-section" aria-labelledby="unknown-title">
+		<h2 id="unknown-title">Not placed yet · {o.unknown.length}</h2>
+		<p class="muted small">
+			Say when these were last done{o.currentKm === undefined ? ', and enter the odometer' : ''}, or
+			log a service with them.
+		</p>
+		<ul class="rows">
+			{#each o.unknown as item (item.task.id)}
+				<li>
+					<a class="row" href={resolve('/v/[slug]/tasks/[id]/edit', { slug, id: item.task.id })}>
+						<span>{item.task.name}</span>
+						<span class="muted small">Set last done ›</span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
+
+<style>
+	section {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	h2 {
+		font-size: var(--text-lg);
+		letter-spacing: 0.05em;
+	}
+
+	.behind {
+		padding: var(--space-3) var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--overdue-bg);
+		border: 1px solid var(--overdue-line);
+		color: var(--overdue-ink);
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-height: 32px;
+		padding: 4px 10px;
+		border-radius: 6px;
+		background: var(--overdue-chip);
+		color: var(--overdue-ink);
+		font-size: var(--text-sm);
+		text-decoration: none;
+	}
+
+	details summary {
+		min-height: 32px;
+		display: flex;
+		align-items: center;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	details[open] summary {
+		margin-bottom: 6px;
+	}
+
+	.rail {
+		position: relative;
+		margin: var(--space-2) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* the road itself */
+	.rail::before {
+		content: '';
+		position: absolute;
+		left: 63px;
+		top: 6px;
+		bottom: 12px;
+		width: 2px;
+		background: var(--line);
+	}
+
+	.now {
+		position: relative;
+		height: 14px;
+		margin-bottom: var(--space-3);
+		color: var(--accent-text);
+		font-size: var(--text-xs);
+		font-weight: 700;
+		text-transform: uppercase;
+	}
+
+	.now::after {
+		content: '';
+		position: absolute;
+		left: 57px;
+		top: 0;
+		width: 14px;
+		height: 14px;
+		border-radius: 7px;
+		background: var(--accent);
+	}
+
+	.stop {
+		position: relative;
+		display: grid;
+		grid-template-columns: 56px 1fr;
+		column-gap: 30px;
+		align-items: start;
+	}
+
+	.where {
+		display: flex;
+		flex-direction: column;
+		padding-top: 8px;
+		font-size: var(--text-xs);
+		line-height: 1.2;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+
+	.dot {
+		position: absolute;
+		left: 59px;
+		top: 12px;
+		width: 10px;
+		height: 10px;
+		border-radius: 5px;
+		background: var(--bg);
+		border: 2px solid var(--muted);
+	}
+
+	.dot.soon {
+		border-color: var(--soon-marker);
+	}
+
+	.card {
+		padding: var(--space-2) var(--space-3);
+		border-radius: 10px;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		margin-bottom: var(--space-2);
+	}
+
+	.card.soon {
+		background: var(--soon-bg);
+		border-color: var(--soon-line);
+	}
+
+	.card-label {
+		display: flex;
+		justify-content: space-between;
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	.card.soon .card-label,
+	.card.soon .figure {
+		color: var(--soon-ink);
+	}
+
+	.card ul {
+		margin: var(--space-1) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card li {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-2);
+		min-height: 32px;
+		align-items: center;
+	}
+
+	.card li a {
+		color: var(--text);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.plain {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--touch);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.task-name {
+		font-weight: 500;
+	}
+
+	.figure {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		flex: none;
+		font-size: var(--text-sm);
+	}
+
+	.row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--touch);
+		padding: var(--space-2) var(--space-4);
+		color: var(--text);
+		text-decoration: none;
+	}
+</style>
