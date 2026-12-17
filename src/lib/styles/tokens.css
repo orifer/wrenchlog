@@ -1,0 +1,121 @@
+/*
+ * Design tokens. Values come from docs/design.md.
+ * Paper (light) is the default. Workshop (dark) applies with data-theme="dark",
+ * or with data-theme="auto" when the device prefers dark.
+ */
+
+:root,
+[data-theme='light'] {
+	color-scheme: light;
+
+	--bg: #f3efe6;
+	--surface: #fffdf8;
+	--nav: #ece6da;
+	--line: #ddd5c5;
+	--text: #1c1a17;
+	--muted: #625b50;
+
+	--accent: #c2410c;
+	--accent-text: #b03a0a; /* accent used as text on bg or surface */
+	--on-accent: #ffffff;
+
+	--overdue-ink: #8e1f12;
+	--overdue-bg: #f8e1dc;
+	--overdue-line: #e6b3a9;
+	--overdue-chip: #f1cfc8;
+	--overdue-marker: #8e1f12;
+
+	--soon-ink: #165a92;
+	--soon-bg: #e3eef8;
+	--soon-line: #1f6fb2;
+	--soon-marker: #1f6fb2;
+
+	--focus: #165a92;
+}
+
+[data-theme='dark'] {
+	color-scheme: dark;
+
+	--bg: #121212;
+	--surface: #1e1e1e;
+	--nav: #161616;
+	--line: #2e2e2e;
+	--text: #f2f2f2;
+	--muted: #a3a3a3;
+
+	--accent: #f5a524;
+	--accent-text: #f5a524;
+	--on-accent: #121212;
+
+	--overdue-ink: #ffb4a8;
+	--overdue-bg: #2a1614;
+	--overdue-line: #5c2620;
+	--overdue-chip: #3a1d1a;
+	--overdue-marker: #ff6b5b;
+
+	--soon-ink: #9ed8f2;
+	--soon-bg: #10242e;
+	--soon-line: #4fb6e8;
+	--soon-marker: #4fb6e8;
+
+	--focus: #9ed8f2;
+}
+
+@media (prefers-color-scheme: dark) {
+	[data-theme='auto'] {
+		color-scheme: dark;
+
+		--bg: #121212;
+		--surface: #1e1e1e;
+		--nav: #161616;
+		--line: #2e2e2e;
+		--text: #f2f2f2;
+		--muted: #a3a3a3;
+
+		--accent: #f5a524;
+		--accent-text: #f5a524;
+		--on-accent: #121212;
+
+		--overdue-ink: #ffb4a8;
+		--overdue-bg: #2a1614;
+		--overdue-line: #5c2620;
+		--overdue-chip: #3a1d1a;
+		--overdue-marker: #ff6b5b;
+
+		--soon-ink: #9ed8f2;
+		--soon-bg: #10242e;
+		--soon-line: #4fb6e8;
+		--soon-marker: #4fb6e8;
+
+		--focus: #9ed8f2;
+	}
+}
+
+/* Theme-independent tokens */
+:root {
+	--font-head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+	--font-body: 'Inter', system-ui, sans-serif;
+	--font-num: 'JetBrains Mono', ui-monospace, monospace;
+
+	--text-xs: 0.75rem; /* 12px */
+	--text-sm: 0.875rem; /* 14px */
+	--text-md: 1rem; /* 16px */
+	--text-lg: 1.25rem; /* 20px */
+	--text-xl: 1.5rem; /* 24px */
+	--text-2xl: 2rem; /* 32px */
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 14px;
+
+	--touch: 44px; /* minimum touch target */
+	--content-max: 40rem;
+}
