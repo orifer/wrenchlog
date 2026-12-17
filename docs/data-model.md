@@ -116,8 +116,9 @@ twice.
 | `title` | |
 | `content` | Depends on the type, see below |
 | `tags`, `pinned`, `taskIds` | |
-| `source` | Optional `{ documentId, page }`. Empty for your own additions |
-| `packId` | Set when the block came from a pack, so re-importing updates it |
+| `source` | Optional `{ documentId, page }`, set automatically when added from the viewer |
+| `packId` | Stable ID from the pack the block came from, so re-importing updates it |
+| `importedHash` | Hash of the content as imported, to tell whether you've edited it since |
 
 Content by type:
 - **value:** `unit` and `values: [{ conditions, value }]`. One value has no
@@ -136,7 +137,14 @@ Content by type:
 | Field | Notes |
 |---|---|
 | `title`, `fileName`, `pageCount` | Stored in `documents/` |
-| `pageLabels` | Optional map from PDF page to printed label, e.g. 338 → "15.6" |
+| `pageLabels` | Optional. Ranges like `{ fromPage: 9, toPage: 44, prefix: "1.", start: 1 }`, set by hand or by a pack. Without them, PDF page numbers are shown |
+| `fingerprint` | SHA-256 of the PDF, so a pack's page links find the right document |
+
+### Pack
+A Wrenchlog file holding only notebook sections, blocks and images, plus
+optional tasks and task groups. Same schema as a vehicle export, without the
+vehicle, odometer or history. Its document references carry the PDF's
+`fingerprint` and page, not a local ID.
 
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.

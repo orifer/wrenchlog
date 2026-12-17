@@ -44,73 +44,93 @@ every procedure using it shows the new value.
 
 ## Manuals
 
-Workshop manuals are long scanned PDFs. They're used in two ways: kept whole in
-the app so any page is one tap away, and mined once for the parts you look up
-often.
+A manual is just a document attached to a vehicle. The app knows nothing about
+any particular manual, brand or model: everything taken from a manual ends up
+as ordinary notebook blocks (and, optionally, tasks) with a link back to the
+page it came from.
 
-### 1. The PDF stays in the app
+### The PDF stays in the app
 - Upload the PDF to the vehicle. It's stored in the vehicle's `documents/`
   folder.
 - The app shows pages with its own PDF viewer (PDF.js), so "open at page" works
   the same on iPhone, Android and desktop. Browser PDF viewers don't reliably
   jump to a page on phones.
-- **Printed page numbers vs PDF pages:** a manual's printed numbers (e.g.
-  "15.6") don't match the PDF's page index (e.g. 338). The app stores the PDF
-  index and shows the printed label.
+- **Printed page numbers:** a manual's printed numbers (e.g. "15.6") rarely
+  match the PDF's page index (e.g. 338). Page labels are optional: without
+  them the app shows PDF page numbers. They can be set by hand per range
+  ("PDF pages 9–44 are section 1, starting at 1.1") or come with a pack.
 - Many manuals carry a text layer from scanning. A later version can search
   inside documents (backlog).
 
-### 2. The useful parts become blocks
-Extracting content is a one-off job per manual, done with Claude outside the
-app. It produces a **pack**: a JSON file (plus cropped images) that the app
-imports.
+### Three ways to add content
+All three produce the same blocks, can be used at any time, and can be mixed.
+Nothing has to be done "once": you add what you need, when you need it.
 
-A pack can hold:
-- **Maintenance schedule:** the manual's maintenance chart as tasks with km and
-  time intervals. When imported into a vehicle that already has tasks, the app
-  shows the differences and you choose what to keep.
-- **Torque tables:** one Table block per area (wheels, final drive, brakes…),
-  plus Value blocks for the ones you need most.
-- **Specifications:** capacities, clearances, pressures, fluids.
-- **Procedures:** only the jobs you actually do yourself (wheel removal, oil
-  change, chain adjustment, brake bleeding, valve clearances…), as Steps
-  blocks with page references and cropped figures. Not the whole manual.
+**1. By hand, from the viewer (the main way).** While looking at a page, tap
+**Add to notebook**. The usual add-block sheet opens with the source (document
+and page) already filled in. From there:
+- **Bookmark the page:** a Manual page block, one tap. Good enough for most
+  procedures you only read.
+- **Crop part of the page:** an Image block of a figure, a table or a whole
+  procedure, kept as a picture. No typing, nothing to get wrong.
+- **Type a value, table or steps:** for things you look up often (a torque
+  value, a pressure), so they're searchable, linkable to tasks and reusable in
+  steps.
+- The new block can be linked to a task straight away, e.g. the oil-change
+  steps to the "Engine oil and filter" task.
 
-Every extracted block keeps its source page, so a value can always be checked
-against the original with one tap.
+**2. Import a pack.** A pack is a Wrenchlog file that holds only notebook
+content (sections, blocks, images) and, optionally, maintenance tasks. It's
+the same format as a vehicle export, so there is one importer and one preview.
+- Anyone can make one: by hand, with a script, or with an AI assistant reading
+  the manual's page images. The format is documented in the repository with
+  made-up examples; real content never is.
+- Packs are small and incremental. A pack with only the oil change is fine;
+  a later pack with the torque tables adds to it.
+- **Import into a vehicle** shows a preview, lets you pick what to take, and
+  never overwrites silently:
+  - items have stable IDs, so importing an updated pack updates them instead
+    of duplicating;
+  - a block you've edited since it was imported shows both versions and you
+    choose;
+  - imported tasks are compared with the vehicle's current tasks, and
+    intervals you've set yourself are kept unless you pick the pack's.
+- **Linking to the PDF:** a pack refers to its document by the PDF's
+  fingerprint (a hash of the file). If that PDF is uploaded, page links open
+  it; if not, you can pick the right document, or the link shows as text
+  ("Service manual, p. 15.6").
 
-**Accuracy:** scanned text often has recognition errors, so values are read
-from the page images and every pack is reviewed before import. Anything can be
-corrected later in the app.
+**3. Draft with AI inside the app (backlog, optional).** Select pages in the
+viewer and ask for draft blocks, using your own AI provider key. Drafts land in
+the same preview as a pack import. Not planned yet: it needs an API key, and
+the first two ways cover everything without one.
 
-**Importing:** the app shows a preview first. Items have stable IDs, so
-importing an updated pack updates them instead of duplicating.
+### Accuracy
+Scanned text often has recognition errors. Values typed or extracted from a
+manual should be read from the page image, and every pack is reviewed in the
+import preview. Every block keeps its source page, so it can be checked
+against the original with one tap, and anything can be corrected later.
 
 ### Copyright
-Manuals and anything extracted from them are copyrighted. They're stored only
-in the appdata folder and never committed to this repository. The pack format
-is documented with made-up examples only.
+Manuals and anything taken from them are copyrighted. They're stored only in
+the appdata folder and never committed to this repository. The pack format is
+documented with made-up examples only.
 
-## First test: the Speed Triple service manual
+## First real use: a motorcycle service manual
 
-The uploaded manual (379 scanned pages, English, with a text layer) has
-everything above in a form that extracts well:
+The first manual used with the app is a 379-page scanned service manual. It
+will be used once the notebook and viewer exist (M2), not before:
 
-| Content | Where (printed page) | What it becomes |
+| Content | What it becomes | How |
 |---|---|---|
-| Specifications | 1.10–1.22 | Value and Table blocks |
-| Torque wrench settings | 1.23–1.26, by area | One Table block per area |
-| Scheduled maintenance chart | 2.3 | Schedule: about 40 tasks with km and time intervals, whichever comes first |
-| Procedures, e.g. front wheel removal | 15.6 onwards | Steps blocks for selected jobs |
+| Procedures: wheel removal and oil change first | Steps blocks, linked to their tasks | Pack, then more by hand as needed |
+| Torque wrench settings, by area | One Table block per area, Value blocks for the common ones | Pack |
+| Specifications | Value and Table blocks | Pack |
+| Scheduled maintenance chart | Tasks with km and time intervals, compared with the current ones | Pack |
+| Everything else | Manual page bookmarks and crops | By hand, from the viewer |
 
-**Check the edition first.** A workshop manual covers specific model years and
-VIN ranges, stated on its cover. Torque values and intervals can change between
-generations, so the edition must match the vehicle before anything is
-extracted.
-
-The schedule comparison matters too: intervals you've chosen yourself (for
-example a shorter oil interval) may differ from the manual on purpose. The
-import shows the differences and never overwrites them silently.
+Before extracting, check the manual's edition (model years, VIN range) against
+the vehicle: values and intervals change between generations.
 
 ## Storage
 

@@ -249,17 +249,25 @@ and a notebook pack. There's no Excel import.
 the original one. That spreadsheet is migrated once, outside the app, into a
 vehicle export file ([migration](migration.md)).
 
-### D18. Manuals: kept whole, useful parts extracted once
+### D18. Manuals: kept whole, content added in generic ways
 
 **Decision:**
-- The manual PDF is stored with the vehicle and shown with the app's own
-  viewer, opening at any page. Printed page labels (e.g. "15.6") are shown
-  instead of PDF page numbers.
-- The parts used often (maintenance schedule, torque tables, specifications,
-  selected procedures) are extracted once with Claude, outside the app, into a
-  reviewed pack that the app imports as notebook blocks and, optionally, as the
-  vehicle's schedule.
-- Every extracted block links back to its source page.
+- A manual is an ordinary document attached to a vehicle, shown with the app's
+  own viewer and opened at any page. Printed page labels (e.g. "15.6") are
+  optional and shown instead of PDF page numbers when set.
+- Content from a manual becomes ordinary notebook blocks (and optionally
+  tasks) that link back to their page. There are three ways to add it, usable
+  at any time:
+  1. by hand from the viewer ("Add to notebook": bookmark, crop or type),
+  2. by importing a pack, which is a Wrenchlog file holding only notebook
+     content and optional tasks, made by hand, by script or with any AI tool,
+  3. later, optionally, by drafting blocks with AI inside the app (backlog).
+- Pack imports are incremental, previewed, and never overwrite your edits or
+  your own intervals silently.
+- The app contains nothing specific to any manual, brand or model.
 - Manuals and packs never go into the repository.
+
+**Why:** content must be addable later, by anyone, for any vehicle, without
+code changes. A one-off extraction tied to one manual would be hardcoding.
 
 Details: [notebook](notebook.md).

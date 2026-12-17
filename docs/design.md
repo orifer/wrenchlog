@@ -106,7 +106,7 @@ One set for both themes, served with the app (no requests to font services):
 | Create / edit task and groups | To design during M1 |
 | Update km (small sheet) | To design during M1 |
 | History (service records and odometer) | To design during M1 |
-| Block editors, document viewer, pack import preview | To design during M2 |
+| Block editors, document viewer with "Add to notebook", pack import preview | To design during M2 |
 | Costs, parts, tools | To design during M3 |
 | Service history report | To design during M4 |
 

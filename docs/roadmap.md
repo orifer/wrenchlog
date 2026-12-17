@@ -39,10 +39,15 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [ ] Sections and blocks: value, table, steps, note, checklist, link, manual page, image
 - [ ] Pinning, and blocks linked to tasks
 - [ ] Search across blocks, tasks and the service log
-- [ ] Documents: upload PDFs, in-app viewer, open at a page, printed page labels
-- [ ] Pack import: blocks, images and a maintenance schedule, with preview and
-      a comparison against the vehicle's current tasks
-- [ ] First pack: the Speed Triple service manual (kept out of the repository)
+- [ ] Documents: upload PDFs, in-app viewer, open at a page, optional printed page labels
+- [ ] "Add to notebook" from the viewer: bookmark a page, crop part of it, or
+      type a value, table or steps with the source page filled in
+- [ ] Pack import into a vehicle: preview, pick items, update by stable ID,
+      show differences for edited blocks and for tasks' intervals
+- [ ] Pack format documented with a made-up example
+- [ ] First real pack for the motorcycle's manual: wheel removal and oil
+      change, then torque tables, specifications and schedule (kept out of
+      the repository)
 
 See [notebook and manuals](notebook.md).
 
@@ -70,6 +75,7 @@ After M3, everything the spreadsheet did is covered.
 
 | Idea | Notes |
 |---|---|
+| AI drafts inside the app | Select manual pages, get draft blocks in the import preview. Needs your own AI provider key ([D18](decisions.md#d18-manuals-kept-whole-content-added-in-generic-ways)) |
 | Search inside documents | Use the PDF's text layer to find manual pages by word |
 | Offline mode | Low priority, only if needed once the app is in use |
 | Web push | Alternative to ntfy, if needed |
