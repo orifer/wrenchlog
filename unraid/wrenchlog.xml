@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>wrenchlog</Name>
+  <Repository>ghcr.io/orifer/wrenchlog:latest</Repository>
+  <Registry>https://github.com/orifer/wrenchlog/pkgs/container/wrenchlog</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/orifer/wrenchlog/issues</Support>
+  <Project>https://github.com/orifer/wrenchlog</Project>
+  <Overview>Self-hosted maintenance log for your vehicles: what's due by km or time, a quick service log, and a notebook for torque values, pressures and procedures. Single user, data stored as plain JSON files in appdata.</Overview>
+  <Category>Tools: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/orifer/wrenchlog/main/unraid/wrenchlog.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/orifer/wrenchlog/main/static/icon-512.png</Icon>
+  <ExtraParams>--user 99:100</ExtraParams>
+  <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Port the web interface listens on." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/wrenchlog" Mode="rw" Description="Vehicles, documents and settings. Back this folder up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/wrenchlog</Config>
+  <Config Name="Public URL" Target="ORIGIN" Default="" Mode="" Description="The address you open the app at, e.g. https://wrenchlog.example.com (your Cloudflare tunnel hostname). Needed for logging in and saving forms." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+</Container>

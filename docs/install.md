@@ -1,0 +1,101 @@
+# Install on Unraid
+
+Wrenchlog runs as one Docker container. These steps install it on Unraid and
+make it reachable through a Cloudflare tunnel.
+
+## Before you start
+
+- **A release must exist.** Images are published when a version tag such as
+  `v2027.1.0` is pushed (see [Releases](#releases)).
+- **While the repository is private, so is the image.** Either make the
+  package public on GitHub (Packages → wrenchlog → Package settings → Change
+  visibility), or log Unraid in to the registry once from its terminal with a
+  GitHub token that has the `read:packages` scope:
+
+  ```bash
+  docker login ghcr.io -u <your GitHub username>
+  ```
+
+## 1. Add the template
+
+1. Open a terminal on Unraid and download the template into your user
+   templates:
+
+   ```bash
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-wrenchlog.xml https://raw.githubusercontent.com/orifer/wrenchlog/main/unraid/wrenchlog.xml
+   ```
+
+   While the repository is private, that link won't work: copy
+   `unraid/wrenchlog.xml` to the same place instead.
+2. In the **Docker** tab, choose **Add Container** and pick **wrenchlog** from
+   the template list.
+
+## 2. Fill in the settings
+
+| Setting | Value |
+|---|---|
+| Web UI port | `3000`, or any free port on the server |
+| Data | `/mnt/user/appdata/wrenchlog` (the default) |
+| Public URL | The address you'll open the app at, e.g. `https://wrenchlog.example.com` |
+
+The container runs as `nobody:users` (99:100), like other Unraid containers, so
+files in appdata keep the usual owner. Unraid's backup of appdata covers
+Wrenchlog's data; the app has no backup of its own.
+
+**Public URL matters.** It's used to check that forms (including the login,
+from the first release on) come from the app itself. Open the app at that
+address. Opening it at the server's local address (`http://<server-ip>:3000`)
+shows pages, but forms will be refused.
+
+## 3. Expose it through the Cloudflare tunnel
+
+In the Cloudflare dashboard (Zero Trust → Networks → Tunnels), add a public
+hostname to your existing tunnel:
+
+| Field | Value |
+|---|---|
+| Subdomain and domain | e.g. `wrenchlog.example.com`, the same as Public URL |
+| Service | `HTTP`, `<server-ip>:3000` |
+
+Wrenchlog has its own login. Cloudflare Access in front of it is optional.
+
+## 4. Check it
+
+- Open the public URL. The page footer shows the version, e.g.
+  "Wrenchlog 2027.1.0 · January 2027".
+- The Docker tab shows the container as healthy after a few seconds. The
+  health check calls `/healthz`.
+
+## Updates
+
+The template uses the `latest` image. When a new release is published, the
+Docker tab shows an update for the container: apply it there. To stay on one
+month's releases, change the repository to e.g. `ghcr.io/orifer/wrenchlog:2027.1`.
+
+## Releases
+
+For maintainers. A release is published by pushing a calendar-version tag,
+`vYEAR.MONTH.N` without leading zeros, starting at 0 each month:
+
+```bash
+git tag v2027.1.0
+```
+
+```bash
+git push origin v2027.1.0
+```
+
+The release workflow checks the tag, runs the tests, publishes the images
+`2027.1.0`, `2027.1` and `latest` for amd64 and arm64, and creates a GitHub
+release with generated notes. A tag that doesn't match the current month only
+produces a warning.
+
+## Settings reference
+
+Environment variables read by the container:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `ORIGIN` | none | Public URL of the app. Required |
+| `PORT` | `3000` | Port inside the container |
+| `DATA_DIR` | `/data` | Where data is stored inside the container (used from the first release on) |

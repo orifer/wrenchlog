@@ -47,6 +47,30 @@ maintenance spreadsheet with something faster to use from a phone in the garage.
 | [Data model](docs/data-model.md) | Entities, fields and how files are stored |
 | [Notebook and manuals](docs/notebook.md) | Sections and blocks, and how manuals are used |
 | [Migration](docs/migration.md) | One-off migration of the original spreadsheet |
+| [Install](docs/install.md) | Installing on Unraid, updates and releases |
+
+## Development
+
+Needs Node.js 22.12 or later and pnpm 10.
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm dev
+```
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Development server with hot reload |
+| `pnpm lint` | Prettier and ESLint |
+| `pnpm check` | Type check |
+| `pnpm test:unit` | Unit tests (Vitest) |
+| `pnpm test:e2e` | End-to-end tests on phone and desktop sizes (Playwright) |
+| `pnpm build` | Production build into `build/`, run with `pnpm start` |
+
+The components page at `/design` shows the base components in both themes.
 
 ## Privacy
 

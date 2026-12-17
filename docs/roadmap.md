@@ -7,11 +7,12 @@ release. Ideas in the backlog are not planned yet.
 - [x] Repository, license, decisions and roadmap
 - [x] Tech stack ([D11](decisions.md#d11-tech-stack))
 - [x] Design direction: themes, typography, main screens ([design](design.md))
-- [ ] Project skeleton: SvelteKit app, shared types, lint, formatting, tests
-- [ ] Design tokens and base components for both themes
-- [ ] CI: lint, type check, tests and Docker build on every push and pull request
-- [ ] Release workflow: a dated version tag (`v2027.1.0`) publishes the image
-- [ ] Unraid template and install guide (port, appdata path, Cloudflare tunnel)
+- [x] Project skeleton: SvelteKit app, shared types, lint, formatting, tests
+- [x] Design tokens and base components for both themes
+- [x] CI: lint, type check, tests and Docker build on every push and pull request
+- [x] Release workflow: a dated version tag (`v2027.1.0`) publishes the image
+- [x] Unraid template and install guide (port, appdata path, Cloudflare tunnel) ([install](install.md))
+- [ ] First release, `vYEAR.MONTH.0`: pushed when the maintainer decides
 
 ## M1 — Usable every day
 Goal: the spreadsheet can be retired for the motorcycle.
