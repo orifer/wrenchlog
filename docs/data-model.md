@@ -38,7 +38,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
 | `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
 | `history` | Vehicle events not tied to maintenance (first registration, import to another country, ownership changes) |
-| `active` | false once sold, kept for reference |
+| `status` | active or archived. Archived vehicles are hidden from the dashboard and can be restored. Deleting removes the folder |
 
 ### Odometer reading
 | Field | Notes |
@@ -61,7 +61,7 @@ A category such as "Brakes" or "Drive chain". Has a `name` and an `order`.
 | `intervalMonths` | Optional. With both intervals, whichever comes first |
 | `lastDone` | `{ date?, km? }`, either may be unknown. Updated by service records |
 | `notes` | e.g. oil type, part numbers |
-| `specIds`, `procedureIds` | Linked reference items |
+| `blockIds` | Linked notebook blocks (values, procedures) |
 | `active` | Inactive tasks are kept but don't show as due |
 
 Calculated, not stored:
@@ -102,28 +102,40 @@ twice.
 | `name`, `price`, `links` | |
 | `owned` | false = on the wishlist |
 
-### Spec
+### Notebook section
 | Field | Notes |
 |---|---|
-| `category`, `name` | |
-| `unit` | e.g. `Nm`, `bar`, or empty for text values |
-| `values` | `[{ conditions, value }]`. A single value has no conditions. Several values cover e.g. solo / passenger, summer / winter: `{ conditions: ["winter", "solo"], value: "2.4" }` |
-| `notes`, `tags`, `pinned` | |
-| `source` | Optional `{ documentId, page }`. Empty for your own additions |
+| `name`, `order` | e.g. "Wheels", "My notes" |
 
-### Procedure
+### Notebook block
 | Field | Notes |
 |---|---|
-| `title`, `summary` | |
-| `steps` | `[{ text, imageIds }]`. The text can reference specs, shown with their current value |
-| `toolIds`, `partIds`, `specIds` | |
-| `difficulty`, `timeMinutes`, `videoLinks` | |
-| `source` | `{ documentId, pages }` |
+| `sectionId`, `order` | |
+| `type` | value, table, steps, note, checklist, link, manualPage, image |
+| `title` | |
+| `content` | Depends on the type, see below |
+| `tags`, `pinned`, `taskIds` | |
+| `source` | Optional `{ documentId, page }`. Empty for your own additions |
+| `packId` | Set when the block came from a pack, so re-importing updates it |
+
+Content by type:
+- **value:** `unit` and `values: [{ conditions, value }]`. One value has no
+  conditions; several cover e.g. `{ conditions: ["winter", "solo"], value: "2.4" }`.
+- **table:** `columns` and `rows` (cells as text).
+- **steps:** `steps: [{ text, imageIds }]`, plus `toolIds`, `partIds`,
+  `difficulty`, `timeMinutes`. Step text can reference value blocks, shown with
+  their current value.
+- **note:** `text`.
+- **checklist:** `items: [{ text }]`.
+- **link:** `url`.
+- **manualPage:** `documentId`, `page`.
+- **image:** `imageId`, `caption`.
 
 ### Document
 | Field | Notes |
 |---|---|
-| `title`, `fileName`, `pages` | Stored in `documents/` |
+| `title`, `fileName`, `pageCount` | Stored in `documents/` |
+| `pageLabels` | Optional map from PDF page to printed label, e.g. 338 → "15.6" |
 
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.

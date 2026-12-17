@@ -1,8 +1,15 @@
-# Excel import
+# Migrating the existing spreadsheet
 
-How the existing maintenance spreadsheet will be imported. The import runs
-inside the app: you upload the file, check a preview, then confirm. The
-spreadsheet itself is never committed to this repository.
+Wrenchlog has **no Excel import**. The app stays generic: most people don't have
+a spreadsheet like this one, and a format-specific importer would be dead
+weight ([D17](decisions.md#d17-generic-app-no-source-specific-importers)).
+
+The existing spreadsheet is migrated **once, outside the app**: a throwaway
+conversion turns it into a standard Wrenchlog vehicle export file, which is
+then loaded with the app's normal **Import vehicle**. The conversion and the
+spreadsheet are never committed to this repository.
+
+The rules below describe how that one-off conversion reads the spreadsheet.
 
 ## Sheet mapping
 
@@ -51,15 +58,11 @@ odometer readings. (Service records entered later in the app do.)
 
 ## Review step
 
-Before saving, the preview lists:
+Before the export file is written, a report lists:
 - the counts of every entity that will be created,
 - every row flagged above, with the original cell value next to the
   interpreted one,
 - rows that couldn't be read at all.
 
-Nothing is saved until the import is confirmed. Importing again into the same
-vehicle asks whether to replace or skip existing items.
-
-## Testing
-
-Tests use a made-up spreadsheet with the same layout and the same quirks.
+The export file is then imported with the app's normal vehicle import, which
+shows its own preview.

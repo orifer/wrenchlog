@@ -89,8 +89,13 @@ home-screen apps have been checked.
 - The code is in a public GitHub repository. (It's created private and will be
   switched to public once the first release is ready.)
 - GitHub Actions runs checks on every push and pull request.
-- Tagging a version (`v1.2.0`) builds the Docker image and publishes it to the
-  GitHub container registry as `1.2.0`, `1.2` and `latest`, with release notes.
+- Tagging a version builds the Docker image and publishes it to the GitHub
+  container registry, with release notes.
+- **Versions are dated (calendar versioning):** `YEAR.MONTH.N`, e.g.
+  `2027.01.0` for the first release of January 2027, `2027.01.1` for the next.
+  The tag is `v2027.01.0`; the image gets `2027.01.0`, `2027.01` and `latest`.
+- The version, its month in words and a link to the release notes on GitHub
+  appear in small text at the bottom of the settings screen.
 - Unraid installs from a template in this repo and updates like any other
   container.
 
@@ -104,17 +109,18 @@ it's due at whichever comes first. This matches how manufacturers write service
 schedules.
 
 All time intervals are stored in months. (The spreadsheet mixed years and months
-in one column. See [Excel import](excel-import.md).)
+in one column. See [migration](migration.md).)
 
 ### D8. Scope exclusions
 
 **Decision:**
 - **No fuel tracking.**
-- **No receipt or part photos.** Images are only used in the reference section
+- **No receipt or part photos.** Images are only used in the notebook
   (diagrams from the manual), see D10.
 - **No copying schedules between vehicles.** Each vehicle's schedule is set up
   on its own (see D13).
 - **No email.** See D14.
+- **No Excel import.** See D17.
 
 ### D9. English interface, data kept as written
 
@@ -124,17 +130,16 @@ is kept exactly as written.
 **Default units:** km, bar, Nm, litres and euros, chosen in settings so they can
 be changed later.
 
-### D10. A reference section for specs, procedures and manual pages
+### D10. A notebook for specs, procedures and manual pages
 
-**Decision:** Each vehicle gets a reference section for answering "how do I…"
-and "what value is it…" questions fast. It holds:
-- **quick specs** (torque values, tyre pressures, fluids, capacities…),
-- **procedures** (steps with images, tools, parts and the specs they use),
-- **documents** (the manual PDF, opened at the right page).
+**Decision:** Each vehicle gets a notebook for answering "how do I…" and "what
+value is it…" questions fast. It's generic: your own **sections**, filled with
+**blocks** of a few types (value, table, steps, note, checklist, link, manual
+page, image).
 
 Everything in it can be added and edited from the app at any time, like
-maintenance tasks. Content extracted from a manual can also be imported as a
-file. See [Reference section](reference-section.md).
+maintenance tasks. Content extracted from a manual is imported as the same
+blocks (D18). See [notebook](notebook.md).
 
 **Why:** Looking up a torque value or a tyre pressure in a long PDF on a phone is
 slow. This was explicitly requested.
@@ -155,7 +160,7 @@ only in the appdata folder, never in this repository.
 | Runtime | **Node.js**, current LTS release | The most stable and best supported server runtime. LTS releases get years of fixes |
 | Data validation | **Zod** | Every file read from disk and every request is checked against a schema, so bad data is rejected instead of corrupting files |
 | Styling | Plain CSS with shared design tokens (colours, spacing, type) | No heavy UI library to fight or upgrade. Light and easy to keep consistent |
-| Excel import | **ExcelJS** | Reads cell values, formulas and merged cells, all needed for the import |
+| PDF viewer | **PDF.js** | Shows manual pages inside the app and opens them at a given page, the same way on every device |
 | Tests | **Vitest** for logic, **Playwright** for end-to-end flows on phone and desktop screen sizes | |
 | Packages | **pnpm**, with a lockfile and pinned versions | Fast and reproducible installs |
 | Container | Multi-stage Docker build on a small Node base image, built for amd64 and arm64 | Small image, runs on Unraid and on ARM boards |
@@ -177,7 +182,7 @@ Can be changed before the repo goes public.
 
 ### D13. Every vehicle is fully independent
 
-**Decision:** Nothing is shared between vehicles: schedule, reference, parts,
+**Decision:** Nothing is shared between vehicles: schedule, notebook, parts,
 tools, costs, budget and workshop price all belong to one vehicle. Only app-wide
 settings (units, login, notifications) are global.
 
@@ -204,3 +209,51 @@ settings, never in the repo.
 
 **To verify when built:** how ntfy and iOS web push behave with an app
 installed on the home screen.
+
+### D15. Design: minimal, light by default
+
+**Decision:**
+- **Light theme "Paper"** is the default; **dark theme "Workshop"** is optional
+  (follows the device or chosen in settings).
+- Same layout, fonts and components in both; only colours change.
+- "Due soon" has its own colour (blue), separate from the accent, so an action
+  never looks like a warning.
+- Minimal: the right information at the right time, details one tap away, no
+  decorative charts or bars.
+- The main dashboard is the **road ahead**, with the **systems** board as a
+  second view.
+
+Details, tokens and the screen list: [design](design.md).
+
+### D16. Archive or delete vehicles
+
+**Decision:** A vehicle you no longer have can be **archived** (hidden from the
+dashboard, history kept, can be restored) or **deleted** (removed for good,
+after confirming). There's no special "sold" state.
+
+**Why:** Simpler and covers more cases (sold, scrapped, stolen, lent out).
+Export a vehicle before deleting it to keep a copy.
+
+### D17. Generic app, no source-specific importers
+
+**Decision:** The app only imports its own formats: a Wrenchlog vehicle export
+and a notebook pack. There's no Excel import.
+
+**Why:** The app should work for anyone, and few people have a spreadsheet like
+the original one. That spreadsheet is migrated once, outside the app, into a
+vehicle export file ([migration](migration.md)).
+
+### D18. Manuals: kept whole, useful parts extracted once
+
+**Decision:**
+- The manual PDF is stored with the vehicle and shown with the app's own
+  viewer, opening at any page. Printed page labels (e.g. "15.6") are shown
+  instead of PDF page numbers.
+- The parts used often (maintenance schedule, torque tables, specifications,
+  selected procedures) are extracted once with Claude, outside the app, into a
+  reviewed pack that the app imports as notebook blocks and, optionally, as the
+  vehicle's schedule.
+- Every extracted block links back to its source page.
+- Manuals and packs never go into the repository.
+
+Details: [notebook](notebook.md).
