@@ -35,8 +35,10 @@ Warm and calm, like a printed service booklet.
 | `line` | `#DDD5C5` | Borders, dividers |
 | `text` | `#1C1A17` | Main text |
 | `muted` | `#625B50` | Secondary text |
+| `nav` | `#ECE6DA` | Bottom tab bar |
 | `accent` | `#C2410C` | Primary action, current tab. Text on it: `#FFFFFF` |
-| `overdue` | ink `#8E1F12` on `#F8E1DC` | Overdue |
+| `accent-text` | `#B03A0A` | Accent used as text (links, current tab label) |
+| `overdue` | ink `#8E1F12` on `#F8E1DC`, border `#E6B3A9`, chip `#F1CFC8` | Overdue |
 | `soon` | ink `#165A92` on `#E3EEF8`, border `#1F6FB2` | Due soon |
 | `ok` | `muted` | OK. Deliberately quiet |
 
@@ -50,14 +52,17 @@ High contrast for the garage.
 | `line` | `#2E2E2E` | Borders, dividers |
 | `text` | `#F2F2F2` | Main text |
 | `muted` | `#A3A3A3` | Secondary text |
-| `accent` | `#F5A524` | Primary action, current tab. Text on it: `#121212` |
-| `overdue` | ink `#FFB4A8` on `#2A1614`, marker `#FF6B5B` | Overdue |
+| `nav` | `#161616` | Bottom tab bar |
+| `accent` | `#F5A524` | Primary action, current tab. Text on it: `#121212`. Also used as text |
+| `overdue` | ink `#FFB4A8` on `#2A1614`, border `#5C2620`, chip `#3A1D1A`, marker `#FF6B5B` | Overdue |
 | `soon` | ink `#9ED8F2` on `#10242E`, marker `#4FB6E8` | Due soon |
 | `ok` | `muted` | OK |
 
 "Due soon" never uses the accent colour, so an action never looks like a
-warning. Target: every text and background pair meets WCAG AA contrast (4.5:1).
-To be measured on the real components.
+warning. Every text and background pair meets WCAG AA contrast (4.5:1); the
+lowest, accent text on the Paper tab bar, is 4.9:1.
+
+The values live in `src/lib/styles/tokens.css`.
 
 ## Typography
 
