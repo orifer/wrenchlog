@@ -5,8 +5,8 @@ make it reachable through a Cloudflare tunnel.
 
 ## Before you start
 
-- **A release must exist.** Images are published when a version tag such as
-  `v2027.1.0` is pushed (see [Releases](#releases)).
+- **A release must exist.** Images are published automatically when a change
+  is merged (see [Releases](#releases)).
 - **While the repository is private, so is the image.** Either make the
   package public on GitHub (Packages → wrenchlog → Package settings → Change
   visibility), or log Unraid in to the registry once from its terminal with a
@@ -104,21 +104,16 @@ month's releases, change the repository to e.g. `ghcr.io/orifer/wrenchlog:2027.1
 
 ## Releases
 
-For maintainers. A release is published by pushing a calendar-version tag,
-`vYEAR.MONTH.N` without leading zeros, starting at 0 each month:
+For maintainers. Every merge to `main` publishes a release, numbered by
+calendar month: `2027.1.0`, `2027.1.1`, and so on, starting again at 0 each
+month. The release workflow runs the tests, publishes the images `2027.1.3`,
+`2027.1` and `latest` for amd64 and arm64, then creates the `v2027.1.3` tag and
+a GitHub release with generated notes.
 
-```bash
-git tag v2027.1.0
-```
-
-```bash
-git push origin v2027.1.0
-```
-
-The release workflow checks the tag, runs the tests, publishes the images
-`2027.1.0`, `2027.1` and `latest` for amd64 and arm64, and creates a GitHub
-release with generated notes. A tag that doesn't match the current month only
-produces a warning.
+- Merges that only change `docs/`, Markdown files or `unraid/` don't release.
+- Put `[skip release]` in a merge commit's title to skip a release.
+- To release by hand, run the **Release** workflow from the Actions tab.
+- A failed release leaves no tag; the next run reuses the number.
 
 ## Settings reference
 

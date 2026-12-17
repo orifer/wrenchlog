@@ -1,38 +1,48 @@
 name: Release
 
-# Push a tag like v2027.1.0 (YEAR.MONTH.N, no leading zeros) to publish a release.
+# Every merge to main publishes a release with the next calendar version:
+# YEAR.MONTH.N, where N counts up within the month starting at 0
+# (2027.1.0, 2027.1.1, ...). Changes that only touch documentation or the
+# Unraid template don't release, and neither does a commit whose title
+# contains [skip release]. "Run workflow" in the Actions tab releases by hand.
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'unraid/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# One release at a time, so version numbers never collide.
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
   version:
-    name: Check the version tag
+    name: Work out the version
     runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]')
     outputs:
-      version: ${{ steps.parse.outputs.version }}
+      version: ${{ steps.next.outputs.version }}
     steps:
-      - id: parse
-        env:
-          TAG: ${{ github.ref_name }}
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - id: next
         run: |
-          if [[ ! "$TAG" =~ ^v([0-9]{4})\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Tag '$TAG' is not a calendar version like v2027.1.0 (YEAR.MONTH.N, no leading zeros)."
-            exit 1
-          fi
-          year="${BASH_REMATCH[1]}"; month="${BASH_REMATCH[2]}"
-          if [[ "$year.$month" != "$(date -u +%Y).$(date -u +%-m)" ]]; then
-            echo "::warning::Tag '$TAG' does not match the current month ($(date -u +%Y.%-m))."
-          fi
-          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          prefix="$(date -u +%Y).$(date -u +%-m)"
+          last="$(git tag --list "v${prefix}.*" | sed -E "s/^v${prefix}\.//" | grep -E '^(0|[1-9][0-9]*)$' | sort -n | tail -1 || true)"
+          if [ -z "$last" ]; then n=0; else n=$((last + 1)); fi
+          echo "Next version: ${prefix}.${n}"
+          echo "version=${prefix}.${n}" >> "$GITHUB_OUTPUT"
 
   test:
     name: Tests
@@ -51,6 +61,8 @@ jobs:
       VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
 
       - uses: docker/setup-qemu-action@v4
 
@@ -87,5 +99,6 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" --verify-tag --title "Wrenchlog $VERSION" --generate-notes
+          SHA: ${{ github.sha }}
+        # Creates the tag on this commit together with the release.
+        run: gh release create "v$VERSION" --target "$SHA" --title "Wrenchlog $VERSION" --generate-notes

@@ -35,7 +35,7 @@ maintenance spreadsheet with something faster to use from a phone in the garage.
 - Data is stored as plain JSON files in the container's appdata folder. No
   database, and the server's own backup covers it.
 - New versions are published automatically to the GitHub container registry
-  when a release is tagged.
+  when a change is merged.
 
 ## Documentation
 
