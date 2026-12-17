@@ -4,6 +4,7 @@ import { hashPassword, passwordProblem, verifyPassword } from '#lib/server/auth/
 import { endAllSessions, readSessions, SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
+import { isHttps } from '#lib/server/request-origin.js';
 import { field } from '#lib/forms.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -45,6 +46,7 @@ export const actions: Actions = {
 		cookies.set(THEME_COOKIE, theme, {
 			path: '/',
 			httpOnly: false,
+			secure: isHttps(request),
 			sameSite: 'lax',
 			maxAge: 60 * 60 * 24 * 365 * 5
 		});
@@ -113,9 +115,9 @@ export const actions: Actions = {
 		return { section: 'devices', success: 'Other devices have been logged out.' };
 	},
 
-	logoutAll: async ({ cookies }) => {
+	logoutAll: async ({ cookies, request }) => {
 		await endAllSessions();
-		cookies.delete(SESSION_COOKIE, { path: '/' });
+		cookies.delete(SESSION_COOKIE, { path: '/', secure: isHttps(request) });
 		redirect(303, '/login');
 	}
 };

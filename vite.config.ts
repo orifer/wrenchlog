@@ -13,7 +13,10 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// The app is opened at its public URL and at its local address, but SvelteKit's
+			// check only knows one. hooks.server.ts checks form posts against both instead.
+			csrf: { trustedOrigins: ['*'] }
 		})
 	],
 	test: {

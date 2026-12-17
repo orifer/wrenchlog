@@ -1,3 +1,4 @@
+import { isHttps } from '#lib/server/request-origin.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { clientAddress } from '#lib/server/auth/client.js';
 import { hashPassword, passwordProblem } from '#lib/server/auth/password.js';
@@ -68,7 +69,7 @@ export const actions: Actions = {
 		// After a reset (password removed by hand), devices logged in before must log in again.
 		await endAllSessions();
 		const { token } = await createSession(event.request.headers.get('user-agent'));
-		event.cookies.set(SESSION_COOKIE, token, cookieOptions(event.url.protocol === 'https:'));
+		event.cookies.set(SESSION_COOKIE, token, cookieOptions(isHttps(event.request)));
 		redirect(303, '/');
 	}
 };
