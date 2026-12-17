@@ -17,9 +17,9 @@ release. Ideas in the backlog are not planned yet.
 ## M1 — Usable every day
 Goal: the spreadsheet can be retired for the motorcycle.
 
-- [ ] Storage: JSON files, safe writes, schema versions and conversions
-- [ ] First start: set the password, create the first vehicle (with a rough km per year)
-- [ ] Login: 90-day renewing session, rate limiting, log out all devices
+- [x] Storage: JSON files, safe writes, schema versions and conversions
+- [ ] First start: set the password (done), create the first vehicle (with a rough km per year)
+- [x] Login: 90-day renewing session, rate limiting, log out all devices
 - [ ] Garage: create (empty or from a Wrenchlog file), edit, archive, restore and delete vehicles
 - [ ] Tasks and groups: create and edit, km and/or months intervals
 - [ ] Odometer: quick "update km", list of readings
@@ -30,7 +30,7 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [ ] Dashboard, systems view
 - [ ] Task detail: km and time limits side by side, "comes first" highlighted
 - [ ] In-app alerts: overdue count badge
-- [ ] Light theme (Paper) by default; dark (Workshop) and auto in settings
+- [x] Light theme (Paper) by default; dark (Workshop) and auto in settings
 - [ ] Vehicle export and import (Wrenchlog file)
 - [ ] Installable on the phone's home screen
 - [ ] Migration of the original spreadsheet, first pass: vehicle, schedule,

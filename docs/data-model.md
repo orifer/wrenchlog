@@ -10,8 +10,8 @@ All data lives in the container's appdata volume (on Unraid, by default
 
 ```
 data/
-├── settings.json               # units, password hash, session secret
-├── sessions.json               # active login sessions
+├── settings.json               # password hash, "due soon" thresholds, later units
+├── sessions.json               # logged-in devices (only a hash of each token)
 └── vehicles/
     └── my-motorcycle/          # one folder per vehicle (example name)
         ├── vehicle.json        # everything below except binary files
@@ -20,6 +20,12 @@ data/
 ```
 
 A vehicle folder is self-contained: zip it and you have the complete vehicle.
+
+Each JSON file has a `schemaVersion`. Files are written safely (a temporary
+file, then a rename), so a crash or power cut leaves either the old or the new
+version, never half a file. When the app reads a file with an older version, it
+keeps a copy as `<name>.v<version>.bak` and converts it. A file from a newer
+version of the app is refused rather than overwritten.
 
 ## Entities
 
@@ -60,12 +66,13 @@ A category such as "Brakes" or "Drive chain". Has a `name` and an `order`.
 | `name` | e.g. "Engine oil – renew" |
 | `intervalKm` | Optional |
 | `intervalMonths` | Optional. With both intervals, whichever comes first |
-| `lastDone` | `{ date?, km? }`, either may be unknown. Updated by service records |
+| `baseline` | `{ date?, km? }`: when it was last done before any service record exists, e.g. from the old spreadsheet. Either may be unknown |
 | `notes` | e.g. oil type, part numbers |
 | `blockIds` | Linked notebook blocks (values, procedures) |
 | `active` | Inactive tasks are kept but don't show as due |
 
 Calculated, not stored:
+- **last done:** the latest of the baseline and the service records that include the task, date and km each on their own. Deleting or correcting a record fixes it automatically,
 - **next due:** km and/or date,
 - **status:** overdue, due soon or OK, with configurable "soon" thresholds,
 - **predicted due date:** from the average km per day.
@@ -74,7 +81,7 @@ Calculated, not stored:
 | Field | Notes |
 |---|---|
 | `date`, `km` | `dateEstimated` flag when the date had to be guessed |
-| `taskIds` | Tasks done. Each one's `lastDone` is updated |
+| `taskIds` | Tasks done. They count towards each task's "last done" |
 | `title`, `notes` | |
 | `cost`, `vendor`, `diy` | |
 | `parts` | `[{ partId?, name, quantity, price }]` |
@@ -152,4 +159,12 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 - Notification settings (e.g. ntfy URL and topic), once push notifications exist.
 - Units (distance, pressure, torque, volume, currency) and date format.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
-- Period used for the average km per day.
+- Period used for the average km per day (default 365 days). The average needs
+  readings at least 30 days apart; until then the vehicle's expected km per year
+  is used.
+
+### Sessions
+`sessions.json` lists logged-in devices: a SHA-256 hash of the session token
+(the token itself is only in the browser's cookie), a device description from
+the browser, and when it was created and last seen. A session lasts 90 days from
+its last use; changing the password or "log out all devices" removes entries.

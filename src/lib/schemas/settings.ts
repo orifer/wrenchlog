@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+export const SETTINGS_SCHEMA_VERSION = 1;
+
+export const dueSoonSchema = z.object({
+	/** Share of the interval at its end that counts as "due soon". */
+	share: z.number().min(0).max(0.5).default(0.1),
+	/** The due-soon window is never longer than this many km… */
+	capKm: z.number().int().min(0).max(100_000).default(500),
+	/** …or this many days. */
+	capDays: z.number().int().min(0).max(365).default(30)
+});
+
+export const scheduleSettingsSchema = z.object({
+	dueSoon: dueSoonSchema.default({ share: 0.1, capKm: 500, capDays: 30 }),
+	/** Recent period used to work out the average km per day. */
+	kmPerDayWindowDays: z.number().int().min(30).max(3650).default(365)
+});
+
+export const settingsFileSchema = z.object({
+	schemaVersion: z.literal(SETTINGS_SCHEMA_VERSION),
+	/** scrypt hash of the password. Missing until first start is completed. */
+	passwordHash: z.string().optional(),
+	schedule: scheduleSettingsSchema.default({
+		dueSoon: { share: 0.1, capKm: 500, capDays: 30 },
+		kmPerDayWindowDays: 365
+	})
+});
+
+export type DueSoonSettings = z.infer<typeof dueSoonSchema>;
+export type ScheduleSettings = z.infer<typeof scheduleSettingsSchema>;
+export type SettingsFile = z.infer<typeof settingsFileSchema>;
+
+export const DEFAULT_SCHEDULE_SETTINGS: ScheduleSettings = scheduleSettingsSchema.parse({});

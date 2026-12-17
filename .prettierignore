@@ -10,3 +10,4 @@ bun.lockb
 
 # Hand-formatted documentation
 *.md
+test-data/

@@ -1,0 +1,112 @@
+import { z } from 'zod';
+import { isIsoDate } from '../domain/dates';
+
+/** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
+export const VEHICLE_SCHEMA_VERSION = 1;
+
+export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
+export const id = z
+	.string()
+	.min(1)
+	.max(64)
+	.regex(/^[A-Za-z0-9_-]+$/, 'Invalid id');
+const text = (max: number) => z.string().trim().max(max);
+const km = z.number().int().min(0).max(10_000_000);
+const timestamp = z.iso.datetime();
+
+export const VEHICLE_TYPES = ['motorcycle', 'car', 'other'] as const;
+
+export const odometerReadingSchema = z.object({
+	id,
+	date: isoDate,
+	km,
+	source: z.enum(['manual', 'import']).default('manual'),
+	note: text(500).optional()
+});
+
+export const taskGroupSchema = z.object({
+	id,
+	name: text(80).min(1),
+	order: z.number().int()
+});
+
+/**
+ * When the task was last done before any service record in Wrenchlog: the
+ * starting point of its schedule. Either part may be unknown.
+ */
+export const lastDoneSchema = z.object({
+	date: isoDate.optional(),
+	km: km.optional()
+});
+
+export const taskSchema = z.object({
+	id,
+	groupId: id.nullable(),
+	name: text(120).min(1),
+	intervalKm: z.number().int().min(1).max(1_000_000).optional(),
+	intervalMonths: z.number().int().min(1).max(600).optional(),
+	baseline: lastDoneSchema.default({}),
+	notes: text(5000).default(''),
+	blockIds: z.array(id).default([]),
+	active: z.boolean().default(true),
+	order: z.number().int()
+});
+
+export const serviceRecordSchema = z.object({
+	id,
+	date: isoDate,
+	dateEstimated: z.boolean().default(false),
+	km: km.optional(),
+	taskIds: z.array(id).max(500).default([]),
+	title: text(160).default(''),
+	notes: text(5000).default(''),
+	cost: z.number().min(0).max(10_000_000).optional(),
+	vendor: text(120).optional(),
+	diy: z.boolean().optional()
+});
+
+export const vehicleEventSchema = z.object({
+	id,
+	date: isoDate.optional(),
+	text: text(500).min(1)
+});
+
+export const vehicleSchema = z.object({
+	id,
+	type: z.enum(VEHICLE_TYPES),
+	name: text(80).min(1),
+	make: text(80).optional(),
+	model: text(80).optional(),
+	year: z.number().int().min(1885).max(2200).optional(),
+	manufactureDate: isoDate.optional(),
+	ownedSince: isoDate.optional(),
+	licensePlate: text(32).optional(),
+	vin: text(32).optional(),
+	rangeKm: z.number().int().min(0).max(100_000).optional(),
+	expectedKmPerYear: z.number().int().min(0).max(1_000_000).optional(),
+	notes: text(10_000).default(''),
+	maintenanceBudget: z.number().min(0).max(10_000_000).optional(),
+	workshopPrice: z.number().min(0).max(10_000_000).optional(),
+	history: z.array(vehicleEventSchema).default([]),
+	status: z.enum(['active', 'archived']).default('active'),
+	createdAt: timestamp,
+	updatedAt: timestamp
+});
+
+export const vehicleFileSchema = z.object({
+	schemaVersion: z.literal(VEHICLE_SCHEMA_VERSION),
+	vehicle: vehicleSchema,
+	odometer: z.array(odometerReadingSchema).default([]),
+	groups: z.array(taskGroupSchema).default([]),
+	tasks: z.array(taskSchema).default([]),
+	services: z.array(serviceRecordSchema).default([])
+});
+
+export type OdometerReading = z.infer<typeof odometerReadingSchema>;
+export type TaskGroup = z.infer<typeof taskGroupSchema>;
+export type LastDone = z.infer<typeof lastDoneSchema>;
+export type Task = z.infer<typeof taskSchema>;
+export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
+export type Vehicle = z.infer<typeof vehicleSchema>;
+export type VehicleType = Vehicle['type'];
+export type VehicleFile = z.infer<typeof vehicleFileSchema>;

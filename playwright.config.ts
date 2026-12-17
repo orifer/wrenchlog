@@ -2,30 +2,55 @@ import { defineConfig, devices } from '@playwright/test';
 
 // A pre-installed Chromium can be used instead of a downloaded one.
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
+const PORT = 4173;
+export const SETUP_CODE = 'TEST-CDEF';
+export const PASSWORD = 'test password 123';
+const AUTH_STATE = 'test-results/.auth/state.json';
 
 export default defineConfig({
 	testDir: 'tests',
-	testMatch: '**/*.e2e.ts',
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [['github'], ['list']] : 'list',
 	use: {
-		baseURL: 'http://localhost:4173',
+		baseURL: `http://localhost:${PORT}`,
 		trace: 'off'
 	},
 	webServer: {
-		command: 'pnpm run build && pnpm run preview',
-		port: 4173,
-		reuseExistingServer: !process.env.CI
+		// A fresh, empty data folder for every run, served by the production build.
+		command:
+			"node -e \"require('fs').rmSync('test-data',{recursive:true,force:true})\" && pnpm run build && node build",
+		port: PORT,
+		reuseExistingServer: false,
+		env: {
+			PORT: String(PORT),
+			ORIGIN: `http://localhost:${PORT}`,
+			DATA_DIR: 'test-data',
+			SETUP_CODE
+		}
 	},
 	projects: [
 		{
+			// First start: sets the password once and keeps the login for the other projects.
+			name: 'first-start',
+			testMatch: /first-start\.setup\.ts/,
+			use: { launchOptions: { executablePath } }
+		},
+		{
 			name: 'phone',
-			use: { ...devices['Pixel 7'], launchOptions: { executablePath } }
+			testMatch: /\.e2e\.ts/,
+			dependencies: ['first-start'],
+			use: { ...devices['Pixel 7'], storageState: AUTH_STATE, launchOptions: { executablePath } }
 		},
 		{
 			name: 'desktop',
-			use: { ...devices['Desktop Chrome'], launchOptions: { executablePath } }
+			testMatch: /\.e2e\.ts/,
+			dependencies: ['first-start'],
+			use: {
+				...devices['Desktop Chrome'],
+				storageState: AUTH_STATE,
+				launchOptions: { executablePath }
+			}
 		}
 	]
 });
