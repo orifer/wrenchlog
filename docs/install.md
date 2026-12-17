@@ -86,7 +86,7 @@ git push origin v2027.1.0
 ```
 
 The release workflow checks the tag, runs the tests, publishes the images
-`2027.1.0`, `2027.1` and `latest` for amd64 and arm64, and creates a GitHub
+`2027.1.0`, `2027.1` and `latest` for amd64 (x86-64), and creates a GitHub
 release with generated notes. A tag that doesn't match the current month only
 produces a warning.
 
