@@ -27,14 +27,28 @@ jobs:
   version:
     name: Work out the version
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]')
     outputs:
       version: ${{ steps.next.outputs.version }}
+      skip: ${{ steps.skip.outputs.skip }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
+
+      # Only the commit title counts: a message body may mention the marker.
+      - id: skip
+        env:
+          EVENT: ${{ github.event_name }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          title="$(printf '%s\n' "$MESSAGE" | head -n 1)"
+          if [ "$EVENT" = "push" ] && [[ "$title" == *"[skip release]"* ]]; then
+            echo "Skipping: the commit title contains [skip release]"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - id: next
         run: |
@@ -47,11 +61,13 @@ jobs:
   test:
     name: Tests
     needs: version
+    if: needs.version.outputs.skip != 'true'
     uses: ./.github/workflows/ci.yml
 
   publish:
     name: Publish image
     needs: [version, test]
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
