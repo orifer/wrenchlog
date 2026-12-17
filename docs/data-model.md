@@ -117,8 +117,7 @@ twice.
 | `content` | Depends on the type, see below |
 | `tags`, `pinned`, `taskIds` | |
 | `source` | Optional `{ documentId, page }`, set automatically when added from the viewer |
-| `packId` | Stable ID from the pack the block came from, so re-importing updates it |
-| `importedHash` | Hash of the content as imported, to tell whether you've edited it since |
+| `packRef` | Optional `{ packId, itemId, importedHash }` when the block came from a pack: re-importing updates it by `itemId`, and `importedHash` tells whether you've edited it since |
 
 Content by type:
 - **value:** `unit` and `values: [{ conditions, value }]`. One value has no
@@ -142,7 +141,8 @@ Content by type:
 
 ### Pack
 A Wrenchlog file holding only notebook sections, blocks and images, plus
-optional tasks and task groups. Same schema as a vehicle export, without the
+optional tasks and task groups. Every item carries a stable `itemId`; imported
+tasks get the same `packRef` as blocks. Same schema as a vehicle export, without the
 vehicle, odometer or history. Its document references carry the PDF's
 `fingerprint` and page, not a local ID.
 

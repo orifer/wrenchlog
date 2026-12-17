@@ -144,8 +144,8 @@ value is it…" questions fast. It's generic: your own **sections**, filled with
 page, image).
 
 Everything in it can be added and edited from the app at any time, like
-maintenance tasks. Content extracted from a manual is imported as the same
-blocks (D18). See [notebook](notebook.md).
+maintenance tasks. Content from a manual becomes the same blocks, added from
+the viewer or imported as a pack (D18). See [notebook](notebook.md).
 
 **Why:** Looking up a torque value or a tyre pressure in a long PDF on a phone is
 slow. This was explicitly requested.

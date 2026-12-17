@@ -17,7 +17,7 @@ maintenance spreadsheet with something faster to use from a phone in the garage.
 - **Answer "how do I…" fast.** A per-vehicle notebook of your own sections and
   blocks: values (torque, pressures, clearances), tables, step-by-step
   procedures, notes, links and manual pages. Content can be typed in or
-  extracted from the workshop manual, and it's all searchable.
+  added from the workshop manual's pages, and it's all searchable.
 - **Track costs, parts and tools.** Recurring costs (tax, insurance), one-off
   costs, part numbers and links, and a tool wishlist.
 - **Hand it over when you sell.** Export a vehicle as one portable file plus a
