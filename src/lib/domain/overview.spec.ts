@@ -45,7 +45,7 @@ describe('overview', () => {
 			{ id: 'e', groupId: null, name: 'Valves', intervalKm: 20_000, order: 4 },
 			// no interval
 			{ id: 'f', groupId: null, name: 'Wash', order: 5 }
-		].map((t) => ({ notes: '', blockIds: [], active: true, baseline: {}, ...t }))
+		].map((t) => ({ notes: '', active: true, baseline: {}, ...t }))
 	});
 	const o = overview(data, DEFAULT_SCHEDULE_SETTINGS, TODAY);
 
@@ -113,7 +113,7 @@ describe('serviceTitle', () => {
 		tasks: [
 			{ id: 'a', groupId: null, name: 'Oil', order: 0 },
 			{ id: 'b', groupId: null, name: 'Filter', order: 1 }
-		].map((t) => ({ notes: '', blockIds: [], active: true, baseline: {}, ...t }))
+		].map((t) => ({ notes: '', active: true, baseline: {}, ...t }))
 	}).tasks;
 	const record = {
 		id: 's',

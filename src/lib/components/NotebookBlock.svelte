@@ -1,0 +1,351 @@
+<script lang="ts">
+	import {
+		blockTitle,
+		hostOf,
+		kindName,
+		stepParts,
+		valueSummary,
+		withUnit
+	} from '../domain/notebook';
+	import type { Block } from '../schemas/notebook';
+
+	/**
+	 * One notebook block. "card" is the compact form used in lists (the whole
+	 * card links to the block); "full" shows everything, on the block's page.
+	 */
+	let {
+		block,
+		blocks,
+		sectionName,
+		mode = 'card',
+		href,
+		valueHref
+	}: {
+		block: Block;
+		/** All the vehicle's blocks, to show the values steps refer to. */
+		blocks: Block[];
+		sectionName?: string;
+		mode?: 'card' | 'full';
+		href?: string;
+		/** Link to a value block, from a step that refers to it. */
+		valueHref?: (id: string) => string;
+	} = $props();
+
+	const card = $derived(mode === 'card');
+	const STEPS_IN_CARD = 3;
+	const ROWS_IN_CARD = 6;
+	const conditional = $derived(
+		block.type === 'value' &&
+			(block.values.length > 1 || block.values.some((v) => v.conditions.length))
+	);
+</script>
+
+{#snippet steptext(text: string)}
+	{#each stepParts(text, blocks) as part, i (i)}
+		{#if part.kind === 'text'}{part.text}{:else if part.kind === 'value'}
+			{#if valueHref && !card}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+				<a class="ref num" href={valueHref(part.blockId)} title={part.title}>{part.text}</a>
+			{:else}<span class="ref num" title={part.title}>{part.text}</span>{/if}
+		{:else}<span class="ref missing num" title="This value was removed">[—]</span>{/if}
+	{/each}
+{/snippet}
+
+<article class="block" class:card class:pinned={block.pinned && card}>
+	<p class="kind">
+		<span>{sectionName ? `${kindName(block.type)} · ${sectionName}` : kindName(block.type)}</span>
+		{#if block.pinned}<span class="pin" aria-label="Pinned">Pinned</span>{/if}
+	</p>
+
+	{#if block.type === 'value' && !conditional}
+		<div class="value-row">
+			<h3 class="title">
+				{#if card && href}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+					<a class="cover" {href}>{blockTitle(block)}</a>
+				{:else}{blockTitle(block)}{/if}
+			</h3>
+			<p class="big num">{valueSummary(block)}</p>
+		</div>
+	{:else}
+		{#if block.title || block.type !== 'note'}
+			<h3 class="title">
+				{#if card && href}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+					<a class="cover" {href}>{blockTitle(block)}</a>
+				{:else}{blockTitle(block)}{/if}
+			</h3>
+		{:else if card && href}
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+			<a class="cover visually-hidden" {href}>{blockTitle(block)}</a>
+		{/if}
+
+		{#if block.type === 'value'}
+			<dl class="values">
+				{#each block.values as v, i (i)}
+					<div>
+						<dt>{v.conditions.join(', ') || '—'}</dt>
+						<dd class="num">{withUnit(v.value, block.unit)}</dd>
+					</div>
+				{/each}
+			</dl>
+		{:else if block.type === 'table'}
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							{#each block.columns as c, i (i)}<th scope="col">{c}</th>{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each card ? block.rows.slice(0, ROWS_IN_CARD) : block.rows as row, r (r)}
+							<tr>
+								{#each row as cell, i (i)}
+									{#if i === 0}<th scope="row">{cell}</th>{:else}<td class="num">{cell}</td>{/if}
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			{#if card && block.rows.length > ROWS_IN_CARD}
+				<p class="muted small">+{block.rows.length - ROWS_IN_CARD} more rows</p>
+			{/if}
+		{:else if block.type === 'steps'}
+			{#if !card && (block.timeMinutes || block.difficulty)}
+				<p class="muted small">
+					{#if block.timeMinutes}About {block.timeMinutes} min{/if}
+					{#if block.timeMinutes && block.difficulty}·{/if}
+					{#if block.difficulty}{block.difficulty[0].toUpperCase() + block.difficulty.slice(1)}{/if}
+				</p>
+			{/if}
+			<ol class="steps">
+				{#each card ? block.steps.slice(0, STEPS_IN_CARD) : block.steps as step, i (i)}
+					<li>{@render steptext(step.text)}</li>
+				{/each}
+			</ol>
+			{#if card && block.steps.length > STEPS_IN_CARD}
+				<p class="muted small">+{block.steps.length - STEPS_IN_CARD} more steps</p>
+			{/if}
+		{:else if block.type === 'note'}
+			<p class="note" class:clamp={card}>{block.text}</p>
+		{:else if block.type === 'checklist'}
+			{@const done = block.items.filter((i) => i.done).length}
+			{#if card}
+				<p class="small">
+					{block.items.length} item{block.items.length === 1 ? '' : 's'}{#if done}
+						· {done} ticked{/if}
+				</p>
+			{/if}
+		{:else if block.type === 'link'}
+			<p class="small">
+				{#if card}<span class="muted">{hostOf(block.url)}</span>{:else}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- an outside address -->
+					<a href={block.url} target="_blank" rel="noopener noreferrer">{block.url}</a>
+				{/if}
+			</p>
+			{#if block.note}<p class="note" class:clamp={card}>{block.note}</p>{/if}
+		{:else if block.type === 'manualPage'}
+			<p class="small muted">Manual page {block.page}. The document isn't in this app yet.</p>
+		{:else if block.type === 'image'}
+			<p class="small muted">{block.caption || 'Image'}</p>
+		{/if}
+	{/if}
+
+	{#if !card && block.tags.length}
+		<ul class="tags" aria-label="Tags">
+			{#each block.tags as tag (tag)}<li>{tag}</li>{/each}
+		</ul>
+	{/if}
+</article>
+
+<style>
+	.block {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		min-width: 0;
+	}
+
+	.card {
+		position: relative;
+		padding: var(--space-4);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.card:has(.cover:focus-visible) {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+
+	.kind {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-2);
+		font-size: var(--text-xs);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.pin {
+		color: var(--accent-text);
+		font-weight: 600;
+	}
+
+	.title {
+		font-family: var(--font-body);
+		text-transform: none;
+		letter-spacing: normal;
+		font-size: var(--text-md);
+		font-weight: 600;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
+
+	.block:not(.card) .title {
+		font-size: var(--text-lg);
+	}
+
+	/* The whole card is the link; links inside stay clickable above it. */
+	.cover {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.cover::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.cover:focus-visible {
+		outline: none;
+	}
+
+	.value-row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: var(--space-1) var(--space-3);
+	}
+
+	.big {
+		font-size: var(--text-lg);
+		font-weight: 700;
+		color: var(--accent-text);
+	}
+
+	.values div {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-1) 0;
+	}
+
+	.values div + div {
+		border-top: 1px solid var(--line);
+	}
+
+	.values dd {
+		font-weight: 700;
+		color: var(--accent-text);
+		text-align: right;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	table {
+		border-collapse: collapse;
+		width: 100%;
+		font-size: var(--text-sm);
+	}
+
+	th,
+	td {
+		padding: var(--space-1) var(--space-2);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	th:first-child,
+	td:first-child {
+		padding-left: 0;
+	}
+
+	thead th {
+		color: var(--muted);
+		font-weight: 500;
+	}
+
+	tbody th {
+		font-weight: 500;
+	}
+
+	tbody td {
+		font-weight: 700;
+		color: var(--accent-text);
+	}
+
+	tbody tr + tr > * {
+		border-top: 1px solid var(--line);
+	}
+
+	.steps {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding-left: 1.4em;
+		line-height: 1.45;
+	}
+
+	.ref {
+		font-weight: 700;
+		color: var(--accent-text);
+	}
+
+	a.ref {
+		position: relative;
+		z-index: 1;
+	}
+
+	.missing {
+		color: var(--muted);
+	}
+
+	.note {
+		white-space: pre-wrap;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+	}
+
+	.clamp {
+		display: -webkit-box;
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-1);
+		list-style: none;
+		padding: 0;
+	}
+
+	.tags li {
+		padding: 2px var(--space-2);
+		border-radius: 999px;
+		border: 1px solid var(--line);
+		font-size: var(--text-xs);
+		color: var(--muted);
+	}
+</style>

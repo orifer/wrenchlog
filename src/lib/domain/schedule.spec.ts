@@ -21,7 +21,6 @@ function task(partial: Partial<Task> = {}): Task {
 		name: 'Engine oil – renew',
 		baseline: {},
 		notes: '',
-		blockIds: [],
 		active: true,
 		order: 0,
 		...partial

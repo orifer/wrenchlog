@@ -81,10 +81,8 @@ One set for both themes, served with the app (no requests to font services):
   **Import a Wrenchlog file**. The vehicle name at the top of every
   vehicle screen leads back to the garage.
 - **Bottom tabs** inside a vehicle: Status, History, Notebook, More. "Log
-  service" is a large button, always within reach. The Notebook tab arrives
-  with the notebook (M2); until then the tabs are Status, History and More, and
-  the task list is under More → Schedule & tasks, as in the vehicle settings
-  design.
+  service" is a large button, always within reach. The task list is under
+  More → Schedule & tasks, as in the vehicle settings design.
 - **Status** has two views, switched at the top:
   - **Road ahead** (default): overdue tasks in a "Behind you" strip, then
     upcoming tasks placed on a km scale from today's odometer, with

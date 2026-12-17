@@ -16,6 +16,7 @@
 			badgeLabel: `${o.counts.overdue} overdue`
 		},
 		{ href: resolve('/v/[slug]/(tabs)/history', { slug: data.slug }), label: 'History' },
+		{ href: resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }), label: 'Notebook' },
 		{ href: resolve('/v/[slug]/(tabs)/more', { slug: data.slug }), label: 'More' }
 	]);
 </script>

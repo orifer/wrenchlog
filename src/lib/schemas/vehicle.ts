@@ -1,8 +1,15 @@
 import { z } from 'zod';
 import { isIsoDate } from '../domain/dates';
+import {
+	blockSchema,
+	documentSchema,
+	imageSchema,
+	notebookSectionSchema,
+	packRefSchema
+} from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 1;
+export const VEHICLE_SCHEMA_VERSION = 2;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -27,7 +34,8 @@ export const odometerReadingSchema = z.object({
 export const taskGroupSchema = z.object({
 	id,
 	name: text(80).min(1),
-	order: z.number().int()
+	order: z.number().int(),
+	packRef: packRefSchema.optional()
 });
 
 /**
@@ -47,9 +55,9 @@ export const taskSchema = z.object({
 	intervalMonths: z.number().int().min(1).max(600).optional(),
 	baseline: lastDoneSchema.default({}),
 	notes: text(5000).default(''),
-	blockIds: z.array(id).default([]),
 	active: z.boolean().default(true),
-	order: z.number().int()
+	order: z.number().int(),
+	packRef: packRefSchema.optional()
 });
 
 export const serviceRecordSchema = z.object({
@@ -99,7 +107,11 @@ export const vehicleFileSchema = z.object({
 	odometer: z.array(odometerReadingSchema).default([]),
 	groups: z.array(taskGroupSchema).default([]),
 	tasks: z.array(taskSchema).default([]),
-	services: z.array(serviceRecordSchema).default([])
+	services: z.array(serviceRecordSchema).default([]),
+	sections: z.array(notebookSectionSchema).default([]),
+	blocks: z.array(blockSchema).default([]),
+	documents: z.array(documentSchema).default([]),
+	images: z.array(imageSchema).default([])
 });
 
 export type OdometerReading = z.infer<typeof odometerReadingSchema>;

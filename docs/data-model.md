@@ -68,7 +68,6 @@ A category such as "Brakes" or "Drive chain". Has a `name` and an `order`.
 | `intervalMonths` | Optional. With both intervals, whichever comes first |
 | `baseline` | `{ date?, km? }`: when it was last done before any service record exists, e.g. from the old spreadsheet. Either may be unknown |
 | `notes` | e.g. oil type, part numbers |
-| `blockIds` | Linked notebook blocks (values, procedures) |
 | `active` | Inactive tasks are kept but don't show as due |
 
 Calculated, not stored:
@@ -122,7 +121,8 @@ twice.
 | `type` | value, table, steps, note, checklist, link, manualPage, image |
 | `title` | |
 | `content` | Depends on the type, see below |
-| `tags`, `pinned`, `taskIds` | |
+| `tags`, `pinned` | |
+| `taskIds` | Tasks the block belongs to. The link is stored here only; a task finds its blocks from them |
 | `source` | Optional `{ documentId, page }`, set automatically when added from the viewer |
 | `packRef` | Optional `{ packId, itemId, importedHash }` when the block came from a pack: re-importing updates it by `itemId`, and `importedHash` tells whether you've edited it since |
 
@@ -131,11 +131,12 @@ Content by type:
   conditions; several cover e.g. `{ conditions: ["winter", "solo"], value: "2.4" }`.
 - **table:** `columns` and `rows` (cells as text).
 - **steps:** `steps: [{ text, imageIds }]`, plus `toolIds`, `partIds`,
-  `difficulty`, `timeMinutes`. Step text can reference value blocks, shown with
-  their current value.
+  `difficulty`, `timeMinutes`. Step text refers to value blocks as
+  `{{value:<blockId>}}`, shown with the block's current value. Deleting a value
+  block writes its value into the steps that showed it.
 - **note:** `text`.
-- **checklist:** `items: [{ text }]`.
-- **link:** `url`.
+- **checklist:** `items: [{ text, done }]`. Ticks are kept until untick all.
+- **link:** `url`, `note`.
 - **manualPage:** `documentId`, `page`.
 - **image:** `imageId`, `caption`.
 
@@ -163,16 +164,18 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 1,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 1, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [] }
+  "vehicle": { "schemaVersion": 2, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "sections": [], "blocks": [], "documents": [], "images": [] }
 }
 ```
 
 `vehicle` is the stored vehicle file, so the same conversions bring older
-exports up to date. Importing refuses files from newer versions and files that
+exports up to date. Since schema version 2 it includes the notebook's sections
+and blocks. Importing refuses files from newer versions and files that
 don't match the schema (the message says where). It also tidies references to
-groups or tasks that aren't in the file, gives the vehicle a new id, and
+groups, tasks or notebook sections that aren't in the file, gives the vehicle a new id, and
 derives the folder name from the vehicle's name. Importing the same file twice
-gives two vehicles. When documents and images arrive (M2), they'll be added to
+gives two vehicles. Images and documents aren't in the file yet: image blocks are
+left out on import, and manual page blocks show as text. They'll be added to
 this format under a new `formatVersion`.
 
 ## Settings
