@@ -21,7 +21,7 @@ reference for building.
 
 ## Themes
 
-Light is the default. Dark follows the device setting or can be chosen in
+**Light is the default.** Dark, or "auto" (follow the device), can be chosen in
 settings. Both themes share the same layout, fonts and components; only colours
 change.
 
@@ -56,8 +56,8 @@ High contrast for the garage.
 | `ok` | `muted` | OK |
 
 "Due soon" never uses the accent colour, so an action never looks like a
-warning. All text pairs meet WCAG AA contrast (4.5:1); to be checked again with
-the real components.
+warning. Target: every text and background pair meets WCAG AA contrast (4.5:1).
+To be measured on the real components.
 
 ## Typography
 
@@ -65,14 +65,15 @@ One set for both themes, served with the app (no requests to font services):
 
 | Role | Font | Style |
 |---|---|---|
-| Screen titles, section labels | **Archivo** (variable) | Semi-condensed, bold. Section labels small and uppercase |
-| Body text | **Archivo** | Regular and medium, 14–16 px |
+| Screen titles, section labels | **Barlow Condensed** | Bold, uppercase. Section labels small |
+| Body text | **Inter** | Regular and medium, 14–16 px |
 | Numbers (km, Nm, bar, dates, costs) | **JetBrains Mono** | Medium and bold, so columns of numbers line up |
 
 ## Navigation
 
 - **Garage** is the starting screen with more than one vehicle; with one, the
-  app opens straight on its dashboard. The vehicle name at the top of every
+  app opens straight on its dashboard. "Add vehicle" offers **Start empty** or
+  **Import a Wrenchlog file**. The vehicle name at the top of every
   vehicle screen leads back to the garage.
 - **Bottom tabs** inside a vehicle: Status, History, Notebook, More. "Log
   service" is a large button, always within reach.
@@ -81,6 +82,9 @@ One set for both themes, served with the app (no requests to font services):
     upcoming tasks placed on a km scale from today's odometer, with
     approximate dates. Time-based tasks are placed using the average km per
     day. Tasks close together are bundled.
+  - A new vehicle has no odometer history yet, so its km per day comes from a
+    rough "km per year" entered when creating it, until enough readings
+    exist.
   - **Systems**: one tile per task group, coloured by its worst task.
 
 ## Screens

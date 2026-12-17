@@ -34,6 +34,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `manufactureDate`, `ownedSince` | |
 | `licensePlate`, `vin` | |
 | `range` | Typical range on a full tank, for reference |
+| `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
 | `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
@@ -142,5 +143,5 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
 - Notification settings (e.g. ntfy URL and topic), once push notifications exist.
 - Units (distance, pressure, torque, volume, currency) and date format.
-- "Due soon" thresholds (e.g. 500 km or 30 days).
+- "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
 - Period used for the average km per day.

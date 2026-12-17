@@ -92,8 +92,10 @@ home-screen apps have been checked.
 - Tagging a version builds the Docker image and publishes it to the GitHub
   container registry, with release notes.
 - **Versions are dated (calendar versioning):** `YEAR.MONTH.N`, e.g.
-  `2027.01.0` for the first release of January 2027, `2027.01.1` for the next.
-  The tag is `v2027.01.0`; the image gets `2027.01.0`, `2027.01` and `latest`.
+  `2027.1.0` for the first release of January 2027, `2027.1.1` for the next.
+  No leading zero in the month, so the number stays valid for `package.json`
+  and tooling. The tag is `v2027.1.0`; the image gets `2027.1.0`, `2027.1`
+  and `latest`.
 - The version, its month in words and a link to the release notes on GitHub
   appear in small text at the bottom of the settings screen.
 - Unraid installs from a template in this repo and updates like any other
@@ -108,7 +110,11 @@ The `.gitignore` excludes spreadsheets, PDFs and the data folder.
 it's due at whichever comes first. This matches how manufacturers write service
 schedules.
 
-All time intervals are stored in months. (The spreadsheet mixed years and months
+All time intervals are stored in months.
+
+**"Due soon"** starts when a task enters the last part of its interval: by
+default the last 10%, capped at 500 km and 30 days. A fixed window doesn't work:
+a 300 km chain lubrication would be "due soon" the moment it's done. (The spreadsheet mixed years and months
 in one column. See [migration](migration.md).)
 
 ### D8. Scope exclusions
@@ -213,8 +219,8 @@ installed on the home screen.
 ### D15. Design: minimal, light by default
 
 **Decision:**
-- **Light theme "Paper"** is the default; **dark theme "Workshop"** is optional
-  (follows the device or chosen in settings).
+- **Light theme "Paper"** is the default; **dark theme "Workshop"** is optional,
+  chosen in settings, as is "auto" (follow the device).
 - Same layout, fonts and components in both; only colours change.
 - "Due soon" has its own colour (blue), separate from the accent, so an action
   never looks like a warning.

@@ -103,10 +103,14 @@ everything above in a form that extracts well:
 | Scheduled maintenance chart | 2.3 | Schedule: about 40 tasks with km and time intervals, whichever comes first |
 | Procedures, e.g. front wheel removal | 15.6 onwards | Steps blocks for selected jobs |
 
-It also shows why the schedule comparison matters: some intervals in the manual
-differ from the existing spreadsheet. For example, the spreadsheet renews the
-air filter every 15,000 km, while the manual says 20,000 km or 2 years,
-whichever comes first.
+**Check the edition first.** A workshop manual covers specific model years and
+VIN ranges, stated on its cover. Torque values and intervals can change between
+generations, so the edition must match the vehicle before anything is
+extracted.
+
+The schedule comparison matters too: intervals you've chosen yourself (for
+example a shorter oil interval) may differ from the manual on purpose. The
+import shows the differences and never overwrites them silently.
 
 ## Storage
 

@@ -9,7 +9,10 @@ conversion turns it into a standard Wrenchlog vehicle export file, which is
 then loaded with the app's normal **Import vehicle**. The conversion and the
 spreadsheet are never committed to this repository.
 
-The rules below describe how that one-off conversion reads the spreadsheet.
+It happens in two passes, following the roadmap: vehicle, schedule, history and
+odometer in M1; costs, parts, tools and links once M3 adds them.
+
+The rules below describe how the conversion reads the spreadsheet.
 
 ## Sheet mapping
 
