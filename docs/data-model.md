@@ -1,0 +1,155 @@
+# Data model
+
+A first draft. Field names may change during development. Every change to the
+stored format bumps the schema version and comes with an automatic conversion.
+
+## Storage layout
+
+All data lives in the container's appdata volume (on Unraid, by default
+`/mnt/user/appdata/wrenchlog/`):
+
+```
+data/
+├── settings.json               # units, password hash, session secret
+├── sessions.json               # active login sessions
+└── vehicles/
+    └── my-motorcycle/          # one folder per vehicle (example name)
+        ├── vehicle.json        # everything below except binary files
+        ├── assets/             # images used by procedures
+        └── documents/          # uploaded manuals (PDF)
+```
+
+A vehicle folder is self-contained: zip it and you have the complete vehicle.
+
+## Entities
+
+Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
+
+### Vehicle
+| Field | Notes |
+|---|---|
+| `type` | motorcycle, car, other |
+| `name` | Display name, e.g. "My motorcycle" |
+| `make`, `model`, `year` | |
+| `manufactureDate`, `ownedSince` | |
+| `licensePlate`, `vin` | |
+| `range` | Typical range on a full tank, for reference |
+| `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
+| `notes` | Free text, e.g. pending work |
+| `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
+| `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
+| `history` | Vehicle events not tied to maintenance (first registration, import to another country, ownership changes) |
+| `status` | active or archived. Archived vehicles are hidden from the dashboard and can be restored. Deleting removes the folder |
+
+### Odometer reading
+| Field | Notes |
+|---|---|
+| `date`, `km` | |
+| `source` | manual entry, service record, import |
+
+The current km is the latest reading. The average km per day (over a
+configurable recent period) is used to predict due dates.
+
+### Task group
+A category such as "Brakes" or "Drive chain". Has a `name` and an `order`.
+
+### Maintenance task
+| Field | Notes |
+|---|---|
+| `groupId` | |
+| `name` | e.g. "Engine oil – renew" |
+| `intervalKm` | Optional |
+| `intervalMonths` | Optional. With both intervals, whichever comes first |
+| `lastDone` | `{ date?, km? }`, either may be unknown. Updated by service records |
+| `notes` | e.g. oil type, part numbers |
+| `blockIds` | Linked notebook blocks (values, procedures) |
+| `active` | Inactive tasks are kept but don't show as due |
+
+Calculated, not stored:
+- **next due:** km and/or date,
+- **status:** overdue, due soon or OK, with configurable "soon" thresholds,
+- **predicted due date:** from the average km per day.
+
+### Service record
+| Field | Notes |
+|---|---|
+| `date`, `km` | `dateEstimated` flag when the date had to be guessed |
+| `taskIds` | Tasks done. Each one's `lastDone` is updated |
+| `title`, `notes` | |
+| `cost`, `vendor`, `diy` | |
+| `parts` | `[{ partId?, name, quantity, price }]` |
+| `levels` | Optional `[{ fluid, before, after }]` on a 0–100 % scale, replacing the Max/Min drawings |
+
+### Cost
+| Field | Notes |
+|---|---|
+| `category` | tax, insurance, inspection, tyres, parts, other… |
+| `amount`, `date` | |
+| `recurrence` | none, monthly or yearly. Recurring costs count towards every year they cover |
+
+Service records with a cost count as maintenance spending without being entered
+twice.
+
+### Part
+| Field | Notes |
+|---|---|
+| `name`, `partNumbers`, `brand` | Alternatives allowed, e.g. "HF204 or HF204RC" |
+| `price`, `links` | |
+| `taskIds` | Tasks that use it |
+
+### Tool
+| Field | Notes |
+|---|---|
+| `name`, `price`, `links` | |
+| `owned` | false = on the wishlist |
+
+### Notebook section
+| Field | Notes |
+|---|---|
+| `name`, `order` | e.g. "Wheels", "My notes" |
+
+### Notebook block
+| Field | Notes |
+|---|---|
+| `sectionId`, `order` | |
+| `type` | value, table, steps, note, checklist, link, manualPage, image |
+| `title` | |
+| `content` | Depends on the type, see below |
+| `tags`, `pinned`, `taskIds` | |
+| `source` | Optional `{ documentId, page }`, set automatically when added from the viewer |
+| `packRef` | Optional `{ packId, itemId, importedHash }` when the block came from a pack: re-importing updates it by `itemId`, and `importedHash` tells whether you've edited it since |
+
+Content by type:
+- **value:** `unit` and `values: [{ conditions, value }]`. One value has no
+  conditions; several cover e.g. `{ conditions: ["winter", "solo"], value: "2.4" }`.
+- **table:** `columns` and `rows` (cells as text).
+- **steps:** `steps: [{ text, imageIds }]`, plus `toolIds`, `partIds`,
+  `difficulty`, `timeMinutes`. Step text can reference value blocks, shown with
+  their current value.
+- **note:** `text`.
+- **checklist:** `items: [{ text }]`.
+- **link:** `url`.
+- **manualPage:** `documentId`, `page`.
+- **image:** `imageId`, `caption`.
+
+### Document
+| Field | Notes |
+|---|---|
+| `title`, `fileName`, `pageCount` | Stored in `documents/` |
+| `pageLabels` | Optional. Ranges like `{ fromPage: 9, toPage: 44, prefix: "1.", start: 1 }`, set by hand or by a pack. Without them, PDF page numbers are shown |
+| `fingerprint` | SHA-256 of the PDF, so a pack's page links find the right document |
+
+### Pack
+A Wrenchlog file holding only notebook sections, blocks and images, plus
+optional tasks and task groups. Every item carries a stable `itemId`; imported
+tasks get the same `packRef` as blocks. Same schema as a vehicle export, without the
+vehicle, odometer or history. Its document references carry the PDF's
+`fingerprint` and page, not a local ID.
+
+## Settings
+App-wide only. Anything that differs between vehicles is stored on the vehicle.
+
+- Notification settings (e.g. ntfy URL and topic), once push notifications exist.
+- Units (distance, pressure, torque, volume, currency) and date format.
+- "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
+- Period used for the average km per day.

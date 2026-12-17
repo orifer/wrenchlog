@@ -1,0 +1,273 @@
+# Decisions
+
+Decisions made while planning Wrenchlog, with the reasoning behind each. New
+decisions are added at the end. A changed decision is marked *superseded* and
+points to the one that replaces it.
+
+---
+
+### D1. Build a custom app instead of using an existing one
+
+**Decision:** Build Wrenchlog from scratch.
+
+**Why:**
+- Phone apps (Drivvo, Fuelio, Simply Auto…) need accounts, lock the data in, and
+  handle custom schedules poorly. That breaks the "easy to hand over when selling"
+  requirement.
+- LubeLogger (self-hosted, open source) was considered. Its interface felt dated
+  and hard to use.
+- Google Sheets with AppSheet or Glide needs a Google account and doesn't give a
+  buyer their own copy.
+
+### D2. Self-host as a container on Unraid
+
+**Decision:** One Docker container on the existing Unraid server, exposed through
+the existing Cloudflare tunnel.
+
+**Why:**
+- Phone and PC share one copy of the data, so there's no sync logic to write or
+  get wrong.
+- The server and remote access already exist, so it adds almost nothing to run.
+  An idle container like this uses very little memory and CPU.
+- Keeping data only on the device was rejected: it needs manual exports or sync
+  code, and a lost phone loses data.
+- GitHub as a storage back-end (data in a private repo, written through the API)
+  was considered. It's no longer needed now that the app has a server.
+
+**Trade-off:** The app needs the tunnel to be reachable. An offline mode is on the
+roadmap if that turns out to be a problem.
+
+### D3. Store data as plain JSON files, not a database
+
+**Decision:** Each vehicle is a folder in the appdata volume with a JSON file and
+its attachments (see [data model](data-model.md)).
+
+**Why:**
+- Unraid's backup covers it without extra steps.
+- Readable and fixable by hand in an emergency.
+- One vehicle is a self-contained unit, which makes export and hand-over trivial.
+- The data is small (hundreds of records per vehicle), so a database brings no
+  real benefit.
+
+**Rules:**
+- Writes go to a temporary file first, then replace the original, so a crash
+  mid-save can't corrupt it.
+- Each file has a schema version. When an update changes the format, the app
+  converts the file on startup.
+
+### D4. No backups inside the app
+
+**Decision:** The app doesn't schedule or keep backups. Unraid handles them.
+
+**Exception:** Right before converting a file to a new schema version, the app
+keeps one copy of the old file. That's a safety net for a failed upgrade, not a
+backup system.
+
+### D5. Single user, login once per device, 90-day session
+
+**Decision:**
+- One user. The password is set on first start and only stored as a hash.
+- After login, a secure cookie keeps the session for **90 days**, extended every
+  time the app is used, so regular use never asks for the password again.
+- Repeated wrong passwords are rate-limited and lead to a temporary lockout.
+- A "log out all devices" action is available, for a lost phone.
+
+**Why:** The Cloudflare tunnel makes the URL public, so a login is required.
+Logging in often would be annoying, so the session is long and renews itself.
+
+**Note:** On iPhone, an app added to the home screen keeps its own cookies,
+separate from Safari, so it probably needs its own one-time login. To be
+verified during M1.
+
+**Not chosen for now:** Cloudflare Access in front of the app. It could be added
+later as an extra layer, once its session length and its behaviour with
+home-screen apps have been checked.
+
+### D6. Public GitHub repo, releases published by CI/CD
+
+**Decision:**
+- The code is in a public GitHub repository. (It's created private and will be
+  switched to public once the first release is ready.)
+- GitHub Actions runs checks on every push and pull request.
+- Tagging a version builds the Docker image and publishes it to the GitHub
+  container registry, with release notes.
+- **Versions are dated (calendar versioning):** `YEAR.MONTH.N`, e.g.
+  `2027.1.0` for the first release of January 2027, `2027.1.1` for the next.
+  No leading zero in the month, so the number stays valid for `package.json`
+  and tooling. The tag is `v2027.1.0`; the image gets `2027.1.0`, `2027.1`
+  and `latest`.
+- The version, its month in words and a link to the release notes on GitHub
+  appear in small text at the bottom of the settings screen.
+- Unraid installs from a template in this repo and updates like any other
+  container.
+
+**Rule:** No real vehicle data, manuals or personal details are ever committed.
+The `.gitignore` excludes spreadsheets, PDFs and the data folder.
+
+### D7. Intervals: whichever comes first
+
+**Decision:** A task can have a km interval, a time interval, or both. With both,
+it's due at whichever comes first. This matches how manufacturers write service
+schedules.
+
+All time intervals are stored in months.
+
+**"Due soon"** starts when a task enters the last part of its interval: by
+default the last 10%, capped at 500 km and 30 days. A fixed window doesn't work:
+a 300 km chain lubrication would be "due soon" the moment it's done. (The spreadsheet mixed years and months
+in one column. See [migration](migration.md).)
+
+### D8. Scope exclusions
+
+**Decision:**
+- **No fuel tracking.**
+- **No receipt or part photos.** Images are only used in the notebook
+  (diagrams from the manual), see D10.
+- **No copying schedules between vehicles.** Each vehicle's schedule is set up
+  on its own (see D13).
+- **No email.** See D14.
+- **No Excel import.** See D17.
+
+### D9. English interface, data kept as written
+
+**Decision:** The interface is in English. Imported text (some of it in Spanish)
+is kept exactly as written.
+
+**Default units:** km, bar, Nm, litres and euros, chosen in settings so they can
+be changed later.
+
+### D10. A notebook for specs, procedures and manual pages
+
+**Decision:** Each vehicle gets a notebook for answering "how do I…" and "what
+value is it…" questions fast. It's generic: your own **sections**, filled with
+**blocks** of a few types (value, table, steps, note, checklist, link, manual
+page, image).
+
+Everything in it can be added and edited from the app at any time, like
+maintenance tasks. Content from a manual becomes the same blocks, added from
+the viewer or imported as a pack (D18). See [notebook](notebook.md).
+
+**Why:** Looking up a torque value or a tyre pressure in a long PDF on a phone is
+slow. This was explicitly requested.
+
+**Rule:** Manuals are copyrighted. They and anything taken from them are stored
+only in the appdata folder, never in this repository.
+
+### D11. Tech stack
+
+**Requirement:** clean, fast, modern, compatible, stable and robust.
+
+**Decision:**
+
+| Part | Choice | Why |
+|---|---|---|
+| Language | **TypeScript** (strict mode), everywhere | One language for server and app. Types catch mistakes before they ship |
+| Framework | **SvelteKit** (Svelte 5) with the Node adapter | One framework for both the server (API, login, files) and the web app, so one project and one container. Svelte compiles to small, fast pages with little code, which suits phones. Mature and widely used |
+| Runtime | **Node.js**, current LTS release | The most stable and best supported server runtime. LTS releases get years of fixes |
+| Data validation | **Zod** | Every file read from disk and every request is checked against a schema, so bad data is rejected instead of corrupting files |
+| Styling | Plain CSS with shared design tokens (colours, spacing, type) | No heavy UI library to fight or upgrade. Light and easy to keep consistent |
+| PDF viewer | **PDF.js** | Shows manual pages inside the app and opens them at a given page, the same way on every device |
+| Tests | **Vitest** for logic, **Playwright** for end-to-end flows on phone and desktop screen sizes | |
+| Packages | **pnpm**, with a lockfile and pinned versions | Fast and reproducible installs |
+| Container | Multi-stage Docker build on a small Node base image, built for amd64 and arm64 | Small image, runs on Unraid and on ARM boards |
+
+**Compatibility target:** current Safari on iOS, current Chrome on Android, and
+current desktop browsers (Chrome, Edge, Firefox, Safari). Installable on the
+home screen on iOS and Android.
+
+**Not chosen:** a separate API server (Hono, Fastify) plus a separate frontend.
+That's two projects to keep in step for no gain at this size. React-based
+frameworks were also considered; they're heavier for the same result.
+
+### D12. MIT license
+
+**Decision:** The code is released under the MIT license.
+
+**Why:** Simple and permissive, fine for a personal project in a public repo.
+Can be changed before the repo goes public.
+
+### D13. Every vehicle is fully independent
+
+**Decision:** Nothing is shared between vehicles: schedule, notebook, parts,
+tools, costs, budget and workshop price all belong to one vehicle. Only app-wide
+settings (units, login, notifications) are global.
+
+**Why:** Keeps each vehicle folder self-contained, which makes export and
+hand-over simple, and avoids a change on one vehicle affecting another.
+
+### D14. Notifications: in-app alerts first, push later
+
+**Decision:**
+- **First version:** in-app alerts only. The dashboard shows overdue and
+  due-soon tasks, with a count badge and a banner for overdue ones.
+- **Later:** push notifications that arrive when the app is closed, via
+  **ntfy** (works well with a self-hosted ntfy on Unraid) or browser web push.
+- **No email, no calendar feed.** A calendar view isn't useful here: what
+  matters is the overall status and what's next.
+
+**What alerts say:** the next check and how far away it is, e.g. "Next check:
+  chain lubrication in 3 days or 120 km", plus anything overdue.
+
+**How push would work:** the server checks once a day and sends one message
+when a task becomes due soon and one when it becomes overdue. It remembers what
+it already sent so it doesn't nag. The ntfy URL and topic live in the appdata
+settings, never in the repo.
+
+**To verify when built:** how ntfy and iOS web push behave with an app
+installed on the home screen.
+
+### D15. Design: minimal, light by default
+
+**Decision:**
+- **Light theme "Paper"** is the default; **dark theme "Workshop"** is optional,
+  chosen in settings, as is "auto" (follow the device).
+- Same layout, fonts and components in both; only colours change.
+- "Due soon" has its own colour (blue), separate from the accent, so an action
+  never looks like a warning.
+- Minimal: the right information at the right time, details one tap away, no
+  decorative charts or bars.
+- The main dashboard is the **road ahead**, with the **systems** board as a
+  second view.
+
+Details, tokens and the screen list: [design](design.md).
+
+### D16. Archive or delete vehicles
+
+**Decision:** A vehicle you no longer have can be **archived** (hidden from the
+dashboard, history kept, can be restored) or **deleted** (removed for good,
+after confirming). There's no special "sold" state.
+
+**Why:** Simpler and covers more cases (sold, scrapped, stolen, lent out).
+Export a vehicle before deleting it to keep a copy.
+
+### D17. Generic app, no source-specific importers
+
+**Decision:** The app only imports its own formats: a Wrenchlog vehicle export
+and a notebook pack. There's no Excel import.
+
+**Why:** The app should work for anyone, and few people have a spreadsheet like
+the original one. That spreadsheet is migrated once, outside the app, into a
+vehicle export file ([migration](migration.md)).
+
+### D18. Manuals: kept whole, content added in generic ways
+
+**Decision:**
+- A manual is an ordinary document attached to a vehicle, shown with the app's
+  own viewer and opened at any page. Printed page labels (e.g. "15.6") are
+  optional and shown instead of PDF page numbers when set.
+- Content from a manual becomes ordinary notebook blocks (and optionally
+  tasks) that link back to their page. There are three ways to add it, usable
+  at any time:
+  1. by hand from the viewer ("Add to notebook": bookmark, crop or type),
+  2. by importing a pack, which is a Wrenchlog file holding only notebook
+     content and optional tasks, made by hand, by script or with any AI tool,
+  3. later, optionally, by drafting blocks with AI inside the app (backlog).
+- Pack imports are incremental, previewed, and never overwrite your edits or
+  your own intervals silently.
+- The app contains nothing specific to any manual, brand or model.
+- Manuals and packs never go into the repository.
+
+**Why:** content must be addable later, by anyone, for any vehicle, without
+code changes. A one-off extraction tied to one manual would be hardcoding.
+
+Details: [notebook](notebook.md).
