@@ -160,6 +160,11 @@ describe('search', () => {
 	});
 
 	it('finds nothing for an empty query', () => {
-		expect(search(file, '   ')).toEqual({ blocks: [], taskIds: [], serviceIds: [] });
+		expect(search(file, '   ')).toEqual({
+			blocks: [],
+			taskIds: [],
+			serviceIds: [],
+			partIds: []
+		});
 	});
 });

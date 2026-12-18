@@ -119,6 +119,7 @@ export function readImport(text: string): Import {
 		['groups', file.groups],
 		['tasks', file.tasks],
 		['service records', file.services],
+		['parts', file.parts],
 		['odometer readings', file.odometer],
 		['notebook sections', file.sections],
 		['notebook blocks', file.blocks]
@@ -137,6 +138,9 @@ export function readImport(text: string): Import {
 	}
 	for (const record of file.services) {
 		record.taskIds = record.taskIds.filter((id) => taskIds.has(id));
+	}
+	for (const part of file.parts) {
+		part.taskIds = part.taskIds.filter((id) => taskIds.has(id));
 	}
 
 	// Images whose file is missing or isn't a picture are dropped, with the blocks
