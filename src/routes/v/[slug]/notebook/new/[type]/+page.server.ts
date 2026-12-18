@@ -11,7 +11,7 @@ export const load: PageServerLoad = ({ params, url }) => {
 		type: params.type,
 		section: url.searchParams.get('section') ?? '',
 		task: url.searchParams.get('task') ?? '',
-		// From the viewer: the document and page to bookmark.
+		// From the viewer: the document and page to bookmark, or that the block comes from.
 		document: url.searchParams.get('document') ?? '',
 		page: url.searchParams.get('page') ?? ''
 	};
@@ -43,6 +43,11 @@ export const actions: Actions = {
 			if (image) await deleteImageFiles(params.slug, [image.id]);
 			throw e;
 		}
+		// Back to the manual page it was added from, to add more from it.
+		const from = documents.find((d) => d.id === url.searchParams.get('document'));
+		const page = Number(url.searchParams.get('page'));
+		if (from && Number.isInteger(page) && page >= 1 && page <= from.pageCount)
+			redirect(303, `/v/${params.slug}/documents/${from.id}?page=${page}&added=${id}`);
 		// Back to the task it was added from, if any.
 		const task = url.searchParams.get('task');
 		if (task && fields.taskIds.includes(task)) redirect(303, `/v/${params.slug}/tasks/${task}`);

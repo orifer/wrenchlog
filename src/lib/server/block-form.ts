@@ -51,6 +51,8 @@ export interface BlockFields {
 	section: string;
 	newSection?: string;
 	taskIds: string[];
+	/** The manual page it was taken from, when added from the viewer. */
+	source?: { documentId: string; page: number };
 	/** Everything of the block except id, section, order and timestamps. */
 	content: Record<string, unknown>;
 }
@@ -174,7 +176,32 @@ export function readBlockFields(
 			break;
 	}
 
-	return { section, newSection, taskIds: f.all('tasks'), content };
+	return {
+		section,
+		newSection,
+		taskIds: f.all('tasks'),
+		source: readSource(f, type, documents),
+		content
+	};
+}
+
+/**
+ * The page a block was taken from: hidden fields set when it's added from the
+ * viewer. A document or page that isn't there is ignored, not an error: the
+ * block is still worth keeping.
+ */
+function readSource(
+	f: Form,
+	type: EditableType,
+	documents: VehicleDocument[]
+): BlockFields['source'] {
+	if (type === 'manualPage') return undefined; // It points at the page already.
+	const documentId = f.text('sourceDocument', { label: 'the source', max: 64 });
+	const page = Number(f.text('sourcePage', { label: 'the source page', max: 8 }));
+	const document = documents.find((d) => d.id === documentId);
+	if (!document || !Number.isInteger(page) || page < 1 || page > document.pageCount)
+		return undefined;
+	return { documentId: document.id, page };
 }
 
 /**
@@ -212,7 +239,7 @@ export function buildBlock(file: VehicleFile, fields: BlockFields, existing?: Bl
 		sectionId,
 		order,
 		taskIds: [...new Set(fields.taskIds)].filter((id) => taskIds.has(id)),
-		source: existing?.source,
+		source: fields.source ?? existing?.source,
 		packRef: existing?.packRef,
 		createdAt: existing?.createdAt ?? now,
 		updatedAt: now

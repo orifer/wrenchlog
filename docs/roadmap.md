@@ -45,7 +45,7 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Search across blocks, tasks and the service log
 - [x] Documents: upload PDFs, in-app viewer, open at a page, optional printed page labels,
       manual page blocks, carried in the Wrenchlog file
-- [ ] "Add to notebook" from the viewer: ~~bookmark a page~~ (done), crop part of it, or
+- [x] "Add to notebook" from the viewer: bookmark a page, crop part of it, or
       type a value, table or steps with the source page filled in
 - [ ] Pack import into a vehicle: preview, pick items, update by stable ID,
       show differences for edited blocks and for tasks' intervals

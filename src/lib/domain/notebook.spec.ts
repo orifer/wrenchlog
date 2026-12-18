@@ -112,6 +112,9 @@ describe('titles, tags and order', () => {
 		expect(blockTitle(block({ id: 'n', type: 'note', text: 'Check the bearing\nnext time' }))).toBe(
 			'Check the bearing'
 		);
+		expect(blockTitle(block({ id: 'i', type: 'image', imageId: 'x', caption: 'Fuse box' }))).toBe(
+			'Fuse box'
+		);
 		expect(blockTitle(block({ id: 'l', type: 'link', url: 'https://www.example.com/video' }))).toBe(
 			'example.com'
 		);

@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { BlockForm, Button, PageHeader } from '#lib';
 	import { kindName } from '#lib/domain/notebook.js';
-	import { pageLabel } from '#lib/domain/page-labels.js';
+	import { page as current } from '$app/state';
+	import { pageLabel, pageText } from '#lib/domain/page-labels.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -20,6 +21,13 @@
 					: ''
 		}
 	);
+	/** The page the new block is taken from (not for bookmarks: they are that page). */
+	const sourcePage = $derived(
+		startDocument && Number.isInteger(Number(data.page)) && Number(data.page) >= 1
+			? Number(data.page)
+			: undefined
+	);
+	const showSource = $derived(!!startDocument && !!sourcePage && data.type !== 'manualPage');
 	const taskIds = $derived(form?.taskIds ?? (data.task ? [data.task] : []));
 </script>
 
@@ -29,12 +37,21 @@
 
 <PageHeader
 	title="Add {kindName(data.type).toLowerCase()}"
-	back={resolve('/v/[slug]/notebook/new', { slug: data.slug })}
+	back="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}{current.url.search}"
 />
 
 <main class="page">
+	{#if showSource && startDocument && sourcePage}
+		<p class="muted small">
+			From <strong>{startDocument.title}, {pageText(sourcePage, startDocument.pageLabels)}</strong>
+		</p>
+	{/if}
 	{#key form}
 		<form method="POST" class="stack" enctype="multipart/form-data" use:enhance>
+			{#if showSource && startDocument && sourcePage}
+				<input type="hidden" name="sourceDocument" value={startDocument.id} />
+				<input type="hidden" name="sourcePage" value={sourcePage} />
+			{/if}
 			<BlockForm
 				type={data.type}
 				sections={data.file.sections}

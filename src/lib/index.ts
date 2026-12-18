@@ -20,3 +20,4 @@ export { default as TaskForm } from './components/TaskForm.svelte';
 export { default as NotebookBlock } from './components/NotebookBlock.svelte';
 export { default as BlockForm } from './components/BlockForm.svelte';
 export { default as PdfViewer } from './components/PdfViewer.svelte';
+export { default as PageCropper } from './components/PageCropper.svelte';

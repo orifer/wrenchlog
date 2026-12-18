@@ -210,7 +210,9 @@
 					</a>
 				{/if}
 			{/if}
-			{#if block.caption}<p class="note" class:clamp={card}>{block.caption}</p>{/if}
+			{#if block.caption && block.caption !== heading}<p class="note" class:clamp={card}>
+					{block.caption}
+				</p>{/if}
 		{/if}
 	{/if}
 

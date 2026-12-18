@@ -20,6 +20,7 @@
 		taskIds = [],
 		self,
 		currentImage,
+		presetImage,
 		documents = []
 	}: {
 		type: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link' | 'image' | 'manualPage';
@@ -35,6 +36,8 @@
 		self?: string;
 		/** Address of the current picture, when editing an image block. */
 		currentImage?: string;
+		/** A picture made in the app (a crop of a manual page), sent instead of choosing one. */
+		presetImage?: File;
 	} = $props();
 
 	const NEW_SECTION = '__new';
@@ -60,6 +63,19 @@
 		return `As printed, e.g. ${pageLabel(first.fromPage, d.pageLabels)} to ${pageLabel(last.toPage, d.pageLabels)}, or a PDF page number`;
 	});
 	let preview = $state<string>();
+	let imageInput = $state<HTMLInputElement>();
+
+	// Puts the preset picture in the file field, so it's sent with the form.
+	$effect(() => {
+		if (!presetImage || !imageInput) return;
+		const list = new DataTransfer();
+		list.items.add(presetImage);
+		imageInput.files = list.files;
+		const shown = URL.createObjectURL(presetImage);
+		preview = shown;
+		note = `${Math.max(1, Math.round(presetImage.size / 1024))} KB`;
+		return () => URL.revokeObjectURL(shown);
+	});
 	let shrinking = $state(false);
 	let note = $state('');
 
@@ -251,15 +267,16 @@
 		error={errors.items}
 	/>
 {:else if type === 'image'}
-	<div class="field">
+	<div class="field" class:visually-hidden={!!presetImage}>
 		<label for="image-file">{currentImage ? 'Replace the picture (optional)' : 'Picture'}</label>
 		<input
+			bind:this={imageInput}
 			id="image-file"
 			class="file"
 			type="file"
 			name="image"
 			accept="image/jpeg,image/png,image/webp"
-			required={!currentImage}
+			required={!currentImage && !presetImage}
 			onchange={choose}
 			aria-invalid={errors.image ? true : undefined}
 			aria-describedby="image-hint"

@@ -53,7 +53,7 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 	await expect(page.getByText(/Ready to save/)).toBeVisible();
 	await page.getByLabel('Caption (optional)').fill('Fuse box layout');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Fuse box layout')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Fuse box layout' })).toBeVisible();
 	await expect.poll(() => naturalWidth(page)).toBe(2000);
 	const firstSrc = await page.getByRole('main').getByRole('img').getAttribute('src');
 	const first = await page.request.get(firstSrc!);
@@ -64,7 +64,10 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 	await expect(page.getByRole('img', { name: 'Fuse box layout' })).toBeVisible();
 
 	// Replace it: the old picture is gone.
-	await page.getByRole('link', { name: 'Image' }).first().click();
+	await page
+		.getByRole('link', { name: /Fuse box layout/ })
+		.first()
+		.click();
 	await page.getByRole('link', { name: 'Edit' }).click();
 	await page.getByLabel('Replace the picture (optional)').setInputFiles({
 		name: 'tiny.png',
@@ -80,7 +83,7 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 	await page.getByRole('link', { name: 'Edit' }).click();
 	await page.getByLabel('Caption (optional)').fill('Fuse box, under the seat');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Fuse box, under the seat')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Fuse box, under the seat' })).toBeVisible();
 	await expect.poll(() => naturalWidth(page)).toBe(1);
 
 	// The export carries the picture; importing it brings it back.
