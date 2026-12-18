@@ -193,9 +193,6 @@ describe('yearCosts', () => {
 describe('format 2 files', () => {
 	it('get an empty list of costs', () => {
 		const old = { schemaVersion: 2, vehicle: {}, services: [] };
-		expect(convert('vehicle', old, VEHICLE_SCHEMA_VERSION).data).toMatchObject({
-			schemaVersion: 3,
-			costs: []
-		});
+		expect(convert('vehicle', old, 3).data).toMatchObject({ schemaVersion: 3, costs: [] });
 	});
 });

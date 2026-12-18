@@ -69,6 +69,11 @@
 					<span>Groups</span><span class="value num">{data.file.groups.length}</span>
 				</a>
 			</li>
+			<li>
+				<a href={resolve('/v/[slug]/parts', { slug: data.slug })}>
+					<span>Parts</span><span class="value num">{data.file.parts.length || '›'}</span>
+				</a>
+			</li>
 		</ul>
 	</section>
 

@@ -2,8 +2,9 @@
 	import { resolve } from '$app/paths';
 	import { Button, NotebookBlock, PageHeader } from '#lib';
 	import { sortBlocks } from '#lib/domain/notebook.js';
+	import { taskParts } from '#lib/domain/parts.js';
 	import { daysBetween } from '#lib/domain/dates.js';
-	import { formatDate, formatDays, formatKm, formatMonths } from '#lib/format.js';
+	import { formatDate, formatDays, formatKm, formatMoney, formatMonths } from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
 	import type { PageProps } from './$types';
 
@@ -55,6 +56,9 @@
 			data.file.sections
 		)
 	);
+
+	/** Parts linked to this task, with their estimated total. */
+	const needs = $derived(taskParts(data.file, task.id));
 
 	const overdueKm = $derived(s.remainingKm !== undefined && s.remainingKm < 0);
 	const overdueTime = $derived(s.remainingDays !== undefined && s.remainingDays < 0);
@@ -136,6 +140,47 @@
 		</section>
 	{/if}
 
+	<section class="needs" class:card={needs.parts.length > 0} aria-label="What you need">
+		<h2 class="label">
+			<span>What you need</span>
+			{#if needs.total > 0}
+				<span class="num total">
+					≈ {formatMoney(needs.total, data.currency)}{#if needs.unpriced}
+						+ {needs.unpriced} unpriced{/if}
+				</span>
+			{/if}
+		</h2>
+		{#if needs.parts.length}
+			<ul class="parts">
+				{#each needs.parts as p (p.id)}
+					<li>
+						<a href={resolve('/v/[slug]/parts/[id]', { slug: data.slug, id: p.id })}>
+							<span class="what">
+								<span>
+									{p.name}{#if p.quantity}<span class="muted">{` · ${p.quantity}`}</span>{/if}
+								</span>
+								{#if p.partNumbers.length}
+									<span class="numbers num">{p.partNumbers.join(' or ')}</span>
+								{/if}
+							</span>
+							{#if p.price !== undefined}
+								<span class="num price">{formatMoney(p.price, data.currency)}</span>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<p class="small">
+			<a href="{resolve('/v/[slug]/parts/new', { slug: data.slug })}?task={task.id}">
+				+ Add a part for this task
+			</a>
+			{#if !needs.parts.length}<span class="muted">
+					· oil, filters, pads with their numbers
+				</span>{/if}
+		</p>
+	</section>
+
 	<section class="notebook" aria-label="From the notebook">
 		<h2 class="label">From the notebook</h2>
 		{#if blocks.length}
@@ -215,6 +260,70 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+	}
+
+	.needs {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.needs.card {
+		border: 2px solid var(--accent);
+	}
+
+	.needs .label {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--space-2);
+		margin: 0;
+	}
+
+	.needs.card .label {
+		color: var(--accent-text);
+	}
+
+	.total {
+		color: var(--muted);
+		letter-spacing: 0;
+	}
+
+	.parts {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.parts li {
+		border-top: 1px solid var(--line);
+	}
+
+	.parts a {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding: var(--space-2) 0;
+		min-height: 44px;
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.what {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.numbers {
+		font-size: var(--text-sm);
+		color: var(--accent-text);
+	}
+
+	.price {
+		flex: none;
+		font-weight: 600;
 	}
 
 	.blocks {

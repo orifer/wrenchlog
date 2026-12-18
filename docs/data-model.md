@@ -105,11 +105,20 @@ odometer readings (between readings, the km are worked out from the days; no
 guess before the first reading or after the last).
 
 ### Part
+What a job needs (schema version 4).
+
 | Field | Notes |
 |---|---|
-| `name`, `partNumbers`, `brand` | Alternatives allowed, e.g. "HF204 or HF204RC" |
-| `price`, `links` | |
-| `taskIds` | Tasks that use it |
+| `name` | What you'd ask for at the shop, brand included, e.g. "Engine oil 10W-40" |
+| `partNumbers` | Alternatives that fit, e.g. "HF204 or HF204RC". Search finds them with or without dashes |
+| `quantity` | Optional free text: "1", "4 L", "2 sets" |
+| `price` | Optional, for that quantity |
+| `links` | Where to buy, up to 10 web addresses |
+| `notes` | |
+| `taskIds` | Tasks that use it. One part can serve several tasks |
+
+Each task shows the parts it needs and the sum of their known prices. Deleting
+a task removes it from its parts; the parts stay.
 
 ### Tool
 | Field | Notes |
@@ -171,7 +180,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 3, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 4, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }]
 }

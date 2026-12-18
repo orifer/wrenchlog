@@ -30,6 +30,7 @@
 	const results = $derived(query ? search(file, query) : undefined);
 	const tasks = $derived(new Map(file.tasks.map((t) => [t.id, t])));
 	const services = $derived(new Map(file.services.map((s) => [s.id, s])));
+	const parts = $derived(new Map(file.parts.map((p) => [p.id, p])));
 
 	const chips = $derived([
 		{ value: '', label: 'All' },
@@ -85,7 +86,11 @@
 	</form>
 
 	{#if results}
-		{@const count = results.blocks.length + results.taskIds.length + results.serviceIds.length}
+		{@const count =
+			results.blocks.length +
+			results.taskIds.length +
+			results.serviceIds.length +
+			results.partIds.length}
 		<p class="muted small" aria-live="polite">
 			{count === 0 ? 'Nothing found' : `${count} found`} for “{query}”.
 			<a href={here}>Clear</a>
@@ -119,6 +124,24 @@
 						<li>
 							<a class="row" href={resolve('/v/[slug]/tasks/[id]', { slug: data.slug, id })}>
 								{t.name}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if results.partIds.length}
+			<section class="results" aria-label="Parts">
+				<h2 class="label">Parts</h2>
+				<ul class="rows">
+					{#each results.partIds as id (id)}
+						{@const p = parts.get(id)!}
+						<li>
+							<a class="row" href={resolve('/v/[slug]/parts/[id]', { slug: data.slug, id })}>
+								<span>{p.name}</span>
+								{#if p.partNumbers.length}
+									<span class="muted small num">{p.partNumbers.join(' or ')}</span>
+								{/if}
 							</a>
 						</li>
 					{/each}

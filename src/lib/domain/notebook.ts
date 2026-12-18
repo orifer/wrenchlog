@@ -6,6 +6,7 @@
 
 import type { Block, BlockOf, BlockType, NotebookSection, ValueEntry } from '../schemas/notebook';
 import type { VehicleFile } from '../schemas/vehicle';
+import { partText } from './parts';
 
 export const BLOCK_KINDS: {
 	type: BlockType;
@@ -273,12 +274,13 @@ export interface SearchResults {
 	blocks: Block[];
 	taskIds: string[];
 	serviceIds: string[];
+	partIds: string[];
 }
 
 /** Every word must appear somewhere in the item (in any order, any case, accents ignored). */
 export function search(file: VehicleFile, query: string): SearchResults {
 	const words = fold(query).split(/\s+/).filter(Boolean);
-	const empty = { blocks: [], taskIds: [], serviceIds: [] };
+	const empty = { blocks: [], taskIds: [], serviceIds: [], partIds: [] };
 	if (!words.length) return empty;
 	const matches = (text: string) => {
 		const folded = fold(text);
@@ -295,6 +297,13 @@ export function search(file: VehicleFile, query: string): SearchResults {
 		serviceIds: [...file.services]
 			.sort((a, b) => b.date.localeCompare(a.date))
 			.filter((s) => matches([s.title, s.notes, s.vendor ?? ''].join('\n')))
-			.map((s) => s.id)
+			.map((s) => s.id),
+		// Part numbers also match without their spaces, dots and dashes: HF204 finds HF-204.
+		partIds: [...file.parts]
+			.sort((a, b) => a.name.localeCompare(b.name))
+			.filter((p) =>
+				matches([partText(p), ...p.partNumbers.map((n) => n.replace(/[\s.-]/g, ''))].join('\n'))
+			)
+			.map((p) => p.id)
 	};
 }

@@ -59,7 +59,7 @@ See [notebook and manuals](notebook.md).
 ## M3 — Costs, parts and tools
 - [x] Recurring and one-off costs
 - [x] Yearly totals, cost per km, spending by category, yearly budget
-- [ ] Parts with part numbers, prices and links, linked to tasks
+- [x] Parts with part numbers, prices and links, linked to tasks
 - [ ] Tools and wishlist
 - [ ] DIY vs workshop comparison
 

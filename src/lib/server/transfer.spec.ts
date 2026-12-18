@@ -20,7 +20,8 @@ function sample(): VehicleFile {
 			{ id: 't1', groupId: 'g1', name: 'Oil', intervalKm: 6000, order: 0 },
 			{ id: 't2', groupId: 'gone', name: 'Chain', order: 1 }
 		],
-		services: [{ id: 's1', date: '2027-02-01', km: 1200, taskIds: ['t1', 'missing'] }]
+		services: [{ id: 's1', date: '2027-02-01', km: 1200, taskIds: ['t1', 'missing'] }],
+		parts: [{ id: 'p1', name: 'Oil filter', partNumbers: ['XF204'], taskIds: ['t1', 'missing'] }]
 	});
 }
 
@@ -42,6 +43,7 @@ describe('export and import', () => {
 		const { file: imported } = readImport(text(exportVehicle(sample(), 'dev')));
 		expect(imported.tasks.find((t) => t.id === 't2')?.groupId).toBeNull();
 		expect(imported.services[0].taskIds).toEqual(['t1']);
+		expect(imported.parts[0]).toMatchObject({ name: 'Oil filter', taskIds: ['t1'] });
 	});
 
 	it('refuses files that are not Wrenchlog files', () => {

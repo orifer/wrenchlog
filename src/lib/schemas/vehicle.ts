@@ -9,7 +9,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 3;
+export const VEHICLE_SCHEMA_VERSION = 4;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -94,6 +94,32 @@ export const costSchema = z.object({
 	notes: text(5000).default('')
 });
 
+/**
+ * A part a job needs: oil, a filter, pads. Part numbers are alternatives that
+ * fit. One part can serve several tasks; each task lists its parts.
+ */
+export const partSchema = z.object({
+	id,
+	name: text(120).min(1),
+	partNumbers: z.array(text(60).min(1)).max(20).default([]),
+	/** Free text: "1", "4 L", "2 sets". */
+	quantity: text(40).optional(),
+	/** The price for that quantity. */
+	price: z.number().min(0).max(10_000_000).optional(),
+	links: z
+		.array(
+			z
+				.string()
+				.trim()
+				.max(2000)
+				.refine((v) => /^https?:\/\/[^\s]+$/i.test(v), 'Use a web address starting with https://')
+		)
+		.max(10)
+		.default([]),
+	notes: text(5000).default(''),
+	taskIds: z.array(id).max(500).default([])
+});
+
 export const vehicleEventSchema = z.object({
 	id,
 	date: isoDate.optional(),
@@ -130,6 +156,7 @@ export const vehicleFileSchema = z.object({
 	tasks: z.array(taskSchema).default([]),
 	services: z.array(serviceRecordSchema).default([]),
 	costs: z.array(costSchema).default([]),
+	parts: z.array(partSchema).default([]),
 	sections: z.array(notebookSectionSchema).default([]),
 	blocks: z.array(blockSchema).default([]),
 	documents: z.array(documentSchema).default([]),
@@ -143,6 +170,7 @@ export type Task = z.infer<typeof taskSchema>;
 export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
 export type Cost = z.infer<typeof costSchema>;
 export type CostRecurrence = Cost['recurrence'];
+export type Part = z.infer<typeof partSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type VehicleType = Vehicle['type'];
 export type VehicleFile = z.infer<typeof vehicleFileSchema>;

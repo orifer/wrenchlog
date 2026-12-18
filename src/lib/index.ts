@@ -22,3 +22,4 @@ export { default as BlockForm } from './components/BlockForm.svelte';
 export { default as PdfViewer } from './components/PdfViewer.svelte';
 export { default as PageCropper } from './components/PageCropper.svelte';
 export { default as CostForm } from './components/CostForm.svelte';
+export { default as PartForm } from './components/PartForm.svelte';

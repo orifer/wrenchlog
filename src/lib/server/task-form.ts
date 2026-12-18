@@ -77,7 +77,7 @@ export function applyTask(task: Task, fields: TaskFields, groupId: string | null
 	task.active = fields.active;
 }
 
-/** Removes a task. Service records keep its name in their title. */
+/** Removes a task. Service records keep its name in their title; parts lose the link. */
 export function removeTask(file: VehicleFile, taskId: string): void {
 	const task = file.tasks.find((t) => t.id === taskId);
 	if (!task) return;
@@ -94,6 +94,7 @@ export function removeTask(file: VehicleFile, taskId: string): void {
 			record.title = names.slice(0, 160);
 		}
 	}
+	for (const part of file.parts) part.taskIds = part.taskIds.filter((id) => id !== taskId);
 	file.tasks = file.tasks.filter((t) => t.id !== taskId);
 }
 
