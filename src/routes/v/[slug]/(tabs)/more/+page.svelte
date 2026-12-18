@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { yearCosts } from '#lib/domain/costs.js';
 	import { formatDate, formatMoney } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -9,6 +10,8 @@
 	const v = $derived(data.file.vehicle);
 	const makeModel = $derived([v.make, v.model, v.year].filter(Boolean).join(' '));
 	const masked = (value?: string) => (value ? `•••• ${value.slice(-3)}` : '');
+	const year = $derived(Number(data.today.slice(0, 4)));
+	const spent = $derived(yearCosts(data.file, year, data.today).spent);
 	const edit = $derived(resolve('/v/[slug]/edit', { slug: data.slug }));
 </script>
 
@@ -66,12 +69,32 @@
 					<span>Groups</span><span class="value num">{data.file.groups.length}</span>
 				</a>
 			</li>
+		</ul>
+	</section>
+
+	<section>
+		<h2 class="label">Money</h2>
+		<ul class="rows">
+			<li>
+				<a href={resolve('/v/[slug]/costs', { slug: data.slug })}>
+					<span>Costs</span><span class="value num">
+						{spent ? `${formatMoney(spent, data.currency)} in ${year}` : '›'}
+					</span>
+				</a>
+			</li>
 			<li>
 				<a href={edit}>
 					<span>Yearly budget</span><span class="value num">
 						{v.maintenanceBudget !== undefined
 							? formatMoney(v.maintenanceBudget, data.currency)
 							: '›'}
+					</span>
+				</a>
+			</li>
+			<li>
+				<a href={edit}>
+					<span>Workshop price</span><span class="value num">
+						{v.workshopPrice !== undefined ? formatMoney(v.workshopPrice, data.currency) : '›'}
 					</span>
 				</a>
 			</li>

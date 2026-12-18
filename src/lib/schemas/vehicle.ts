@@ -9,7 +9,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 2;
+export const VEHICLE_SCHEMA_VERSION = 3;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -73,6 +73,27 @@ export const serviceRecordSchema = z.object({
 	diy: z.boolean().optional()
 });
 
+export const COST_RECURRENCES = ['once', 'monthly', 'yearly'] as const;
+
+/**
+ * Money spent on the vehicle outside the service log: insurance, tax, gear…
+ * A recurring cost counts on its date and every month or year after it, up to
+ * its end date. A new price is a new cost, so past years keep their amounts.
+ */
+export const costSchema = z.object({
+	id,
+	/** Empty: shown by its category. */
+	title: text(120).default(''),
+	category: text(40).min(1),
+	amount: z.number().min(0).max(10_000_000),
+	date: isoDate,
+	recurrence: z.enum(COST_RECURRENCES).default('once'),
+	/** The last day a recurring cost counts on. */
+	endDate: isoDate.optional(),
+	vendor: text(120).optional(),
+	notes: text(5000).default('')
+});
+
 export const vehicleEventSchema = z.object({
 	id,
 	date: isoDate.optional(),
@@ -108,6 +129,7 @@ export const vehicleFileSchema = z.object({
 	groups: z.array(taskGroupSchema).default([]),
 	tasks: z.array(taskSchema).default([]),
 	services: z.array(serviceRecordSchema).default([]),
+	costs: z.array(costSchema).default([]),
 	sections: z.array(notebookSectionSchema).default([]),
 	blocks: z.array(blockSchema).default([]),
 	documents: z.array(documentSchema).default([]),
@@ -119,6 +141,8 @@ export type TaskGroup = z.infer<typeof taskGroupSchema>;
 export type LastDone = z.infer<typeof lastDoneSchema>;
 export type Task = z.infer<typeof taskSchema>;
 export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
+export type Cost = z.infer<typeof costSchema>;
+export type CostRecurrence = Cost['recurrence'];
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type VehicleType = Vehicle['type'];
 export type VehicleFile = z.infer<typeof vehicleFileSchema>;
