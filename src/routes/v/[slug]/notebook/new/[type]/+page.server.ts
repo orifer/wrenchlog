@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
-import { buildBlock, isEditable, readBlockFields } from '#lib/server/block-form.js';
+import { buildBlock, isEditable, readBlockFields, withImage } from '#lib/server/block-form.js';
 import { readForm } from '#lib/server/form.js';
+import { deleteImageFiles } from '#lib/server/images.js';
 import { changeVehicle } from '#lib/server/vehicle-page.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -20,14 +21,24 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const f = readForm(form);
 		const fields = readBlockFields(f, type);
-		if (!f.ok())
+		const image = await withImage(params.slug, form, f, fields);
+		if (!f.ok()) {
+			if (image) await deleteImageFiles(params.slug, [image.id]);
 			return fail(400, { values: f.values(), errors: f.errors, taskIds: fields.taskIds });
+		}
 
-		const id = await changeVehicle(params.slug, (file) => {
-			const block = buildBlock(file, fields);
-			file.blocks.push(block);
-			return block.id;
-		});
+		let id: string;
+		try {
+			id = await changeVehicle(params.slug, (file) => {
+				if (image) file.images.push(image);
+				const block = buildBlock(file, fields);
+				file.blocks.push(block);
+				return block.id;
+			});
+		} catch (e) {
+			if (image) await deleteImageFiles(params.slug, [image.id]);
+			throw e;
+		}
 		// Back to the task it was added from, if any.
 		const task = url.searchParams.get('task');
 		if (task && fields.taskIds.includes(task)) redirect(303, `/v/${params.slug}/tasks/${task}`);

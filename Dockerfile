@@ -31,11 +31,12 @@ LABEL org.opencontainers.image.title="Wrenchlog" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${APP_VERSION}"
 
-# BODY_SIZE_LIMIT: room for importing Wrenchlog files (the default is 512 KB).
+# BODY_SIZE_LIMIT: room for Wrenchlog files with pictures (the default is 512 KB).
+# Cloudflare's free plan stops uploads at 100 MB anyway.
 ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data \
-    BODY_SIZE_LIMIT=16M
+    BODY_SIZE_LIMIT=100M
 
 WORKDIR /app
 COPY --from=build /app/build ./build

@@ -3,6 +3,7 @@ import { inlineReferences } from '#lib/domain/notebook.js';
 import type { Block } from '#lib/schemas/notebook.js';
 import type { VehicleFile } from '#lib/schemas/vehicle.js';
 import { readForm } from '#lib/server/form.js';
+import { deleteImageFiles, forgetUnusedImages } from '#lib/server/images.js';
 import { changeVehicle } from '#lib/server/vehicle-page.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -72,11 +73,13 @@ export const actions: Actions = {
 	},
 
 	delete: async ({ params }) => {
-		await changeBlock(params.slug, params.id, (block, file) => {
+		const unused = await changeBlock(params.slug, params.id, (block, file) => {
 			// Steps that show this value get it written in, so they still read correctly.
 			if (block.type === 'value') inlineReferences(file.blocks, block);
 			file.blocks = file.blocks.filter((b) => b.id !== block.id);
+			return forgetUnusedImages(file);
 		});
+		await deleteImageFiles(params.slug, unused);
 		redirect(303, `/v/${params.slug}/notebook`);
 	}
 };

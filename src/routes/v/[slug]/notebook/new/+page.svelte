@@ -45,7 +45,7 @@
 			</li>
 		{/each}
 	</ul>
-	<p class="muted small">Images and manual pages come with document uploads.</p>
+	<p class="muted small">Manual pages come with document uploads.</p>
 </main>
 
 <style>

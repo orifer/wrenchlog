@@ -33,7 +33,7 @@ export const BLOCK_KINDS: {
 		hint: 'A page of a document',
 		later: true
 	},
-	{ type: 'image', name: 'Image', glyph: '◧', hint: 'Diagram or photo', later: true }
+	{ type: 'image', name: 'Image', glyph: '◧', hint: 'Diagram or photo for reference' }
 ];
 
 export function kindName(type: BlockType): string {

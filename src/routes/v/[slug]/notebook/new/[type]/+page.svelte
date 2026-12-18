@@ -22,7 +22,7 @@
 
 <main class="page">
 	{#key form}
-		<form method="POST" class="stack" use:enhance>
+		<form method="POST" class="stack" enctype="multipart/form-data" use:enhance>
 			<BlockForm
 				type={data.type}
 				sections={data.file.sections}

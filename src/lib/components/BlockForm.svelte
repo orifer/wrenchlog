@@ -2,6 +2,7 @@
 	import { blockTitle, valueReference, valueSummary } from '../domain/notebook';
 	import type { Block, NotebookSection } from '../schemas/notebook';
 	import type { Task, TaskGroup } from '../schemas/vehicle';
+	import { shrinkImage } from '../shrink-image';
 	import SelectField from './SelectField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
@@ -16,9 +17,10 @@
 		values = {},
 		errors = {},
 		taskIds = [],
-		self
+		self,
+		currentImage
 	}: {
-		type: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link';
+		type: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link' | 'image';
 		sections: NotebookSection[];
 		blocks: Block[];
 		tasks: Task[];
@@ -28,6 +30,8 @@
 		taskIds?: string[];
 		/** The block being edited: it can't refer to itself. */
 		self?: string;
+		/** Address of the current picture, when editing an image block. */
+		currentImage?: string;
 	} = $props();
 
 	const NEW_SECTION = '__new';
@@ -40,6 +44,33 @@
 	let steps = $state(values.steps ?? '');
 	let stepsArea = $state<HTMLTextAreaElement>();
 	let pick = $state('');
+	let preview = $state<string>();
+	let shrinking = $state(false);
+	let note = $state('');
+
+	/** Shows the chosen picture and swaps it for a smaller copy before it's sent. */
+	async function choose(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const original = input.files?.[0];
+		if (preview) URL.revokeObjectURL(preview);
+		preview = undefined;
+		note = '';
+		if (!original) return;
+		shrinking = true;
+		try {
+			const smaller = await shrinkImage(original);
+			if (smaller !== original && typeof DataTransfer !== 'undefined') {
+				const list = new DataTransfer();
+				list.items.add(smaller);
+				input.files = list.files;
+			}
+			const sent = input.files?.[0] ?? original;
+			note = `${Math.max(1, Math.round(sent.size / 1024))} KB`;
+			preview = URL.createObjectURL(sent);
+		} finally {
+			shrinking = false;
+		}
+	}
 
 	const sectionOptions = $derived([
 		{ value: '', label: 'No section' },
@@ -81,9 +112,9 @@
 </script>
 
 <TextField
-	label={type === 'note' || type === 'link' ? 'Title (optional)' : 'Title'}
+	label={type === 'note' || type === 'link' || type === 'image' ? 'Title (optional)' : 'Title'}
 	name="title"
-	required={type !== 'note' && type !== 'link'}
+	required={type !== 'note' && type !== 'link' && type !== 'image'}
 	maxlength={160}
 	hint={type === 'value'
 		? 'What it is, e.g. “Rear spindle nut torque”'
@@ -202,6 +233,39 @@
 		value={values.items ?? ''}
 		error={errors.items}
 	/>
+{:else if type === 'image'}
+	<div class="field">
+		<label for="image-file">{currentImage ? 'Replace the picture (optional)' : 'Picture'}</label>
+		<input
+			id="image-file"
+			class="file"
+			type="file"
+			name="image"
+			accept="image/jpeg,image/png,image/webp"
+			required={!currentImage}
+			onchange={choose}
+			aria-invalid={errors.image ? true : undefined}
+			aria-describedby="image-hint"
+		/>
+		<p id="image-hint" class="message" class:error={!!errors.image}>
+			{errors.image ??
+				(shrinking
+					? 'Making it smaller…'
+					: note
+						? `Ready to save: ${note}`
+						: 'A photo or a diagram. Photos are made smaller before they’re sent.')}
+		</p>
+	</div>
+	{#if preview || currentImage}
+		<img class="preview" src={preview ?? currentImage} alt="" />
+	{/if}
+	<TextAreaField
+		label="Caption (optional)"
+		name="caption"
+		rows={2}
+		value={values.caption ?? ''}
+		error={errors.caption}
+	/>
 {:else if type === 'link'}
 	<TextField
 		label="Web address"
@@ -275,7 +339,8 @@
 		gap: var(--space-1);
 	}
 
-	label[for='steps-area'] {
+	label[for='steps-area'],
+	label[for='image-file'] {
 		font-size: var(--text-sm);
 		font-weight: 600;
 	}
@@ -294,6 +359,20 @@
 
 	textarea[aria-invalid='true'] {
 		border-color: var(--overdue-ink);
+	}
+
+	.file {
+		min-height: var(--touch);
+		font: inherit;
+	}
+
+	.preview {
+		display: block;
+		max-width: 100%;
+		max-height: 320px;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--line);
+		object-fit: contain;
 	}
 
 	.message {

@@ -1,5 +1,13 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { listVehicles, createVehicle, emptyVehicleFile, newId } from '#lib/server/vehicles.js';
+import {
+	listVehicles,
+	createVehicle,
+	deleteVehicle,
+	emptyVehicleFile,
+	newId
+} from '#lib/server/vehicles.js';
+import { writeFileAtomic } from '#lib/server/storage/files.js';
+import { imagePath } from '#lib/server/storage/paths.js';
 import { readForm } from '#lib/server/form.js';
 import { readVehicleFields } from '#lib/server/vehicle-form.js';
 import { todayHere } from '#lib/server/vehicle-page.js';
@@ -34,14 +42,23 @@ export const actions: Actions = {
 		if (upload.size > MAX_IMPORT_BYTES) {
 			return fail(400, { importError: 'That file is too large for a Wrenchlog vehicle file' });
 		}
-		let file;
+		let imported;
 		try {
-			file = readImport(await upload.text());
+			imported = readImport(await upload.text());
 		} catch (error) {
 			if (error instanceof ImportError) return fail(400, { importError: error.message });
 			throw error;
 		}
-		const slug = await createVehicle(file);
+		const slug = await createVehicle(imported.file);
+		try {
+			for (const image of imported.images) {
+				await writeFileAtomic(imagePath(slug, image.id), image.bytes);
+			}
+		} catch (error) {
+			// All or nothing: a vehicle without its pictures would look complete but isn't.
+			await deleteVehicle(slug);
+			throw error;
+		}
 		redirect(303, `/v/${slug}`);
 	}
 };

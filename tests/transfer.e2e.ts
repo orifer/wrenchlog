@@ -31,7 +31,7 @@ test('export a vehicle and import it again as a new one', async ({ page }, info)
 		formatVersion: number;
 		vehicle: { vehicle: { name: string } };
 	};
-	expect(content).toMatchObject({ format: 'wrenchlog-vehicle', formatVersion: 1 });
+	expect(content).toMatchObject({ format: 'wrenchlog-vehicle', formatVersion: 2 });
 	expect(content.vehicle.vehicle.name).toBe(name);
 
 	await page.goto('/garage/new');
