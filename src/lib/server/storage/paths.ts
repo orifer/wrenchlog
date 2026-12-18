@@ -45,6 +45,12 @@ export function slugify(name: string): string {
 	return slug || 'vehicle';
 }
 
+/** A pack waiting in the import preview: kept until it's imported or cancelled. */
+export function stagingPath(slug: string, token: string): string {
+	if (!FILE_ID.test(token)) throw new Error(`Invalid staging id: ${token}`);
+	return join(vehicleDir(slug), 'staging', `${token}.json`);
+}
+
 /** A document (PDF) of a vehicle: documents/<id>.pdf. */
 export function documentPath(slug: string, id: string): string {
 	if (!FILE_ID.test(id)) throw new Error(`Invalid document id: ${id}`);

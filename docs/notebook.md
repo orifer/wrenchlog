@@ -83,9 +83,10 @@ and page) already filled in. From there:
 - The Notebook tab lists the vehicle's manuals under the search box, so they
   open in one tap without bookmarking anything first.
 
-**2. Import a pack.** A pack is a Wrenchlog file that holds only notebook
-content (sections, blocks, images) and, optionally, maintenance tasks. It's
-the same format as a vehicle export, so there is one importer and one preview.
+**2. Import a pack.** A pack is a small file that holds notebook content
+(sections, blocks, images) and, optionally, maintenance tasks. Its items use
+the notebook's own fields and refer to each other by ids of their own, so it's
+easy to write by hand or with a tool. See [packs](packs.md) for the format.
 - Anyone can make one: by hand, with a script, or with an AI assistant reading
   the manual's page images. The format is documented in the repository with
   made-up examples; real content never is.

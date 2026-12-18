@@ -78,6 +78,11 @@ export function readImport(text: string): Import {
 	} catch {
 		throw new ImportError("This isn't a Wrenchlog file: it can't be read as JSON.");
 	}
+	if (isObject(data) && data.format === 'wrenchlog-pack') {
+		throw new ImportError(
+			'This is a pack, not a vehicle. Open the vehicle, then Notebook → Import a pack.'
+		);
+	}
 	if (!isObject(data) || data.format !== EXPORT_FORMAT) {
 		throw new ImportError("This isn't a Wrenchlog vehicle file.");
 	}

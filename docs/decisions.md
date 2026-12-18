@@ -277,8 +277,9 @@ vehicle export file ([migration](migration.md)).
   tasks) that link back to their page. There are three ways to add it, usable
   at any time:
   1. by hand from the viewer ("Add to notebook": bookmark, crop or type),
-  2. by importing a pack, which is a Wrenchlog file holding only notebook
-     content and optional tasks, made by hand, by script or with any AI tool,
+  2. by importing a pack, a small file of notebook content and optional
+     tasks, made by hand, by script or with any AI tool
+     ([format](packs.md)),
   3. later, optionally, by drafting blocks with AI inside the app (backlog).
 - Pack imports are incremental, previewed, and never overwrite your edits or
   your own intervals silently.

@@ -148,11 +148,10 @@ Content by type:
 | `fingerprint` | SHA-256 of the PDF, so a pack's page links find the right document |
 
 ### Pack
-A Wrenchlog file holding only notebook sections, blocks and images, plus
-optional tasks and task groups. Every item carries a stable `itemId`; imported
-tasks get the same `packRef` as blocks. Same schema as a vehicle export, without the
-vehicle, odometer or history. Its document references carry the PDF's
-`fingerprint` and page, not a local ID.
+A separate file of notebook sections, blocks and images, plus optional tasks
+and task groups, with ids of its own; documents are referred to by the PDF's
+`fingerprint`. Imported items keep `packRef` (`packId`, `itemId`,
+`importedHash`) so a newer pack updates them. See [packs](packs.md).
 
 ## Wrenchlog file (export)
 
