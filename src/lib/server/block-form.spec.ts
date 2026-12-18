@@ -121,3 +121,33 @@ describe('block form', () => {
 		});
 	});
 });
+
+describe('manual page blocks', () => {
+	const doc = {
+		id: 'd1',
+		title: 'Manual',
+		fileName: 'm.pdf',
+		pageCount: 10,
+		pageLabels: [{ fromPage: 3, toPage: 10, prefix: '1.', start: 1 }],
+		fingerprint: 'a'.repeat(64),
+		createdAt: T
+	};
+
+	it('reads the page by its printed number', () => {
+		const f = form({ document: 'd1', page: '1.4' });
+		const fields = readBlockFields(f, 'manualPage', undefined, [doc]);
+		expect(f.ok()).toBe(true);
+		expect(fields.content).toMatchObject({ type: 'manualPage', documentId: 'd1', page: 6 });
+		const block = buildBlock(file(), fields);
+		expect(blockValues(block, [doc])).toMatchObject({ document: 'd1', page: '1.4' });
+	});
+
+	it('refuses pages and documents that are not there', () => {
+		const f = form({ document: 'd1', page: '40' });
+		readBlockFields(f, 'manualPage', undefined, [doc]);
+		expect(f.errors.page).toBeTruthy();
+		const g = form({ document: 'gone', page: '1' });
+		readBlockFields(g, 'manualPage', undefined, [doc]);
+		expect(g.errors.document).toBeTruthy();
+	});
+});

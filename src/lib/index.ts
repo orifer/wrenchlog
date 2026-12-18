@@ -19,3 +19,4 @@ export { default as JobCard } from './components/JobCard.svelte';
 export { default as TaskForm } from './components/TaskForm.svelte';
 export { default as NotebookBlock } from './components/NotebookBlock.svelte';
 export { default as BlockForm } from './components/BlockForm.svelte';
+export { default as PdfViewer } from './components/PdfViewer.svelte';

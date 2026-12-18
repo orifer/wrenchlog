@@ -30,8 +30,7 @@ export const BLOCK_KINDS: {
 		type: 'manualPage',
 		name: 'Manual page',
 		glyph: 'PDF',
-		hint: 'A page of a document',
-		later: true
+		hint: 'Jump straight to a page of a manual'
 	},
 	{ type: 'image', name: 'Image', glyph: '◧', hint: 'Diagram or photo for reference' }
 ];

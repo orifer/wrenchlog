@@ -30,6 +30,8 @@
 		}) =>
 			update({ reset: false });
 	const imageHref = (id: string) => resolve('/v/[slug]/images/[id]', { slug: data.slug, id });
+	const documentHref = (id: string, page: number, block?: string) =>
+		`${resolve('/v/[slug]/documents/[id]', { slug: data.slug, id })}?page=${page}${block ? `&block=${block}` : ''}`;
 </script>
 
 <svelte:head>
@@ -50,6 +52,8 @@
 <main class="page">
 	<NotebookBlock
 		{imageHref}
+		{documentHref}
+		documents={data.file.documents}
 		{block}
 		blocks={file.blocks}
 		sectionName={section?.name ?? 'No section'}

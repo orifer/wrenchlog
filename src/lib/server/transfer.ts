@@ -5,6 +5,7 @@
  */
 
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
+import { checkPdf, DocumentError, fingerprint } from './documents';
 import { checkImage, ImageError } from './images';
 import { convert } from './storage/conversions';
 import { newId } from './vehicles';
@@ -13,8 +14,9 @@ export const EXPORT_FORMAT = 'wrenchlog-vehicle';
 /**
  * The wrapper's own version; the vehicle inside carries its schema version.
  * 2: the notebook's images travel in the file, as base64 in `images`.
+ * 3: so do documents (PDF manuals), in `documents`; an export can leave them out.
  */
-export const EXPORT_VERSION = 2;
+export const EXPORT_VERSION = 3;
 /** Imports larger than this are refused before reading. Cloudflare's free plan stops uploads at 100 MB. */
 export const MAX_IMPORT_BYTES = 95 * 1024 * 1024;
 
@@ -26,20 +28,28 @@ export interface VehicleExport {
 	vehicle: VehicleFile;
 	/** The image files described in vehicle.images, by id. */
 	images: { id: string; data: string }[];
+	/** The PDF files described in vehicle.documents, by id; documents without one aren't imported. */
+	documents: { id: string; data: string }[];
 }
 
 /** A Wrenchlog file read for import: the vehicle and the image files to store with it. */
 export interface Import {
 	file: VehicleFile;
 	images: { id: string; bytes: Buffer }[];
+	documents: { id: string; bytes: Buffer }[];
 }
+
+type Files = { id: string; bytes: Uint8Array }[];
+const base64 = (files: Files) =>
+	files.map((f) => ({ id: f.id, data: Buffer.from(f.bytes).toString('base64') }));
 
 export class ImportError extends Error {}
 
 export function exportVehicle(
 	file: VehicleFile,
 	appVersion: string,
-	images: { id: string; bytes: Uint8Array }[] = []
+	images: Files = [],
+	documents: Files = []
 ): VehicleExport {
 	return {
 		format: EXPORT_FORMAT,
@@ -47,7 +57,8 @@ export function exportVehicle(
 		exportedAt: new Date().toISOString(),
 		appVersion,
 		vehicle: file,
-		images: images.map((i) => ({ id: i.id, data: Buffer.from(i.bytes).toString('base64') }))
+		images: base64(images),
+		documents: base64(documents)
 	};
 }
 
@@ -124,17 +135,20 @@ export function readImport(text: string): Import {
 	}
 
 	// Images whose file is missing or isn't a picture are dropped, with the blocks
-	// that show them. PDFs don't travel (yet): manual page blocks show as text.
+	// that show them. Documents left out of the export are dropped too, but their
+	// manual page blocks stay: they say the document is missing.
 	const images = readImages(data.images, file);
 	const imageIds = new Set(images.map((i) => i.id));
 	file.images = file.images.filter((i) => imageIds.has(i.id));
-	file.documents = [];
+	const documents = readDocuments(data.documents, file);
+	const documentIds = new Set(documents.map((d) => d.id));
+	file.documents = file.documents.filter((d) => documentIds.has(d.id));
 	file.blocks = file.blocks.filter((b) => b.type !== 'image' || imageIds.has(b.imageId));
 	const sectionIds = new Set(file.sections.map((s) => s.id));
 	for (const block of file.blocks) {
 		if (block.sectionId !== null && !sectionIds.has(block.sectionId)) block.sectionId = null;
 		block.taskIds = block.taskIds.filter((id) => taskIds.has(id));
-		if (block.source) delete block.source;
+		if (block.source && !documentIds.has(block.source.documentId)) delete block.source;
 		if (block.type === 'steps')
 			for (const step of block.steps)
 				step.imageIds = step.imageIds.filter((id) => imageIds.has(id));
@@ -142,7 +156,30 @@ export function readImport(text: string): Import {
 
 	const now = new Date().toISOString();
 	file.vehicle = { ...file.vehicle, id: newId(), status: 'active', updatedAt: now };
-	return { file, images };
+	return { file, images, documents };
+}
+
+/** The PDF files of a Wrenchlog file that match the vehicle's list of documents. */
+function readDocuments(raw: unknown, file: VehicleFile): Import['documents'] {
+	if (!Array.isArray(raw)) return [];
+	const listed = new Map(file.documents.map((d) => [d.id, d]));
+	const documents: Import['documents'] = [];
+	for (const entry of raw) {
+		if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.data !== 'string')
+			continue;
+		const meta = listed.get(entry.id);
+		if (!meta || documents.some((d) => d.id === entry.id)) continue;
+		const bytes = Buffer.from(entry.data, 'base64');
+		try {
+			checkPdf(bytes);
+		} catch (error) {
+			if (error instanceof DocumentError) continue;
+			throw error;
+		}
+		meta.fingerprint = fingerprint(bytes);
+		documents.push({ id: entry.id, bytes });
+	}
+	return documents;
 }
 
 /** The image files of a Wrenchlog file that match the vehicle's list of images. */

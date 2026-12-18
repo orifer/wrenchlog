@@ -69,8 +69,8 @@ Nothing has to be done "once": you add what you need, when you need it.
 **1. By hand, from the viewer (the main way).** While looking at a page, tap
 **Add to notebook**. The usual add-block sheet opens with the source (document
 and page) already filled in. From there:
-- **Bookmark the page:** a Manual page block, one tap. Good enough for most
-  procedures you only read.
+- **Bookmark the page:** a Manual page block, one tap (built: **Bookmark** in
+  the viewer's top bar). Good enough for most procedures you only read.
 - **Crop part of the page:** an Image block of a figure, a table or a whole
   procedure, kept as a picture. No typing, nothing to get wrong.
 - **Type a value, table or steps:** for things you look up often (a torque

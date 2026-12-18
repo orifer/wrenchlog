@@ -54,5 +54,8 @@
 	"packageManager": "pnpm@10.28.0",
 	"engines": {
 		"node": ">=22.12"
+	},
+	"dependencies": {
+		"pdfjs-dist": "6.5.438"
 	}
 }

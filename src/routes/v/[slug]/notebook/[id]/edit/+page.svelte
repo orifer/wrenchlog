@@ -29,6 +29,7 @@
 				blocks={data.file.blocks}
 				tasks={data.file.tasks}
 				groups={data.file.groups}
+				documents={data.file.documents}
 				{values}
 				errors={form?.errors}
 				{taskIds}

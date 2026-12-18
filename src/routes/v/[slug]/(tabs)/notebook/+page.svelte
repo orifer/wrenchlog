@@ -44,6 +44,8 @@
 	);
 	const blockHref = (id: string) => resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id });
 	const imageHref = (id: string) => resolve('/v/[slug]/images/[id]', { slug: data.slug, id });
+	const documentHref = (id: string, page: number, block?: string) =>
+		`${resolve('/v/[slug]/documents/[id]', { slug: data.slug, id })}?page=${page}${block ? `&block=${block}` : ''}`;
 </script>
 
 <svelte:head>
@@ -96,6 +98,8 @@
 						<li>
 							<NotebookBlock
 								{imageHref}
+								{documentHref}
+								documents={data.file.documents}
 								block={b}
 								blocks={file.blocks}
 								sectionName={sectionName.get(b.sectionId ?? '')}
@@ -170,6 +174,8 @@
 					<li>
 						<NotebookBlock
 							{imageHref}
+							{documentHref}
+							documents={data.file.documents}
 							block={b}
 							blocks={file.blocks}
 							sectionName={view && view !== 'pinned'

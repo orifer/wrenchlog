@@ -79,6 +79,24 @@
 	</section>
 
 	<section>
+		<h2 class="label">Notebook</h2>
+		<ul class="rows">
+			<li>
+				<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
+					<span>Manuals &amp; documents</span><span class="value num">
+						{data.file.documents.length || '›'}
+					</span>
+				</a>
+			</li>
+			<li>
+				<a href={resolve('/v/[slug]/notebook/sections', { slug: data.slug })}>
+					<span>Sections</span><span class="value num">{data.file.sections.length}</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+
+	<section>
 		<h2 class="label">Data</h2>
 		<ul class="rows">
 			<li>
@@ -86,6 +104,17 @@
 					<span>Export vehicle</span><span class="value">Wrenchlog file</span>
 				</a>
 			</li>
+			{#if data.file.documents.length}
+				<li>
+					<a
+						href="{resolve('/v/[slug]/export', { slug: data.slug })}?documents=0"
+						download
+						data-sveltekit-reload
+					>
+						<span>Export without documents</span><span class="value">Smaller file</span>
+					</a>
+				</li>
+			{/if}
 			{#if v.status === 'active'}
 				<li>
 					<form

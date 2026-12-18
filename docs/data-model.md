@@ -161,18 +161,22 @@ One vehicle, to move it to another installation or give it to a new owner:
 ```json
 {
   "format": "wrenchlog-vehicle",
-  "formatVersion": 2,
+  "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
   "vehicle": { "schemaVersion": 2, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "sections": [], "blocks": [], "documents": [], "images": [] },
-  "images": [{ "id": "…", "data": "<base64>" }]
+  "images": [{ "id": "…", "data": "<base64>" }],
+  "documents": [{ "id": "…", "data": "<base64>" }]
 }
 ```
 
 `vehicle` is the stored vehicle file, so the same conversions bring older
 exports up to date. Since schema version 2 it includes the notebook's sections
 and blocks. `images` holds the picture files that `vehicle.images` describes
-(format version 2; version 1 files have none and still import).
+(format version 2), and `documents` the PDF files that `vehicle.documents`
+describes (format version 3). Older files have neither and still import. An
+export can leave the PDFs out (`?documents=0`, "Export without documents" in
+More) to keep the file small.
 
 Importing refuses files from newer versions and files that don't match the
 schema (the message says where). It also tidies references to groups, tasks or
@@ -180,8 +184,9 @@ notebook sections that aren't in the file, gives the vehicle a new id, and
 derives the folder name from the vehicle's name. Pictures are checked by their
 content (JPEG, PNG or WebP); a missing or unreadable picture is left out with
 the blocks that show it. Importing the same file twice gives two vehicles.
-Documents (PDFs) aren't in the file yet: manual page blocks show as text. They'll
-be added under a new `formatVersion`.
+PDFs are checked by their content too and their fingerprint is worked out again;
+a document whose PDF is missing is left out, but its manual page blocks stay and
+say the document is missing, so another one can be picked.
 
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.

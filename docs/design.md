@@ -112,7 +112,9 @@ One set for both themes, served with the app (no requests to font services):
 | Create / edit task and groups | Built in M1, following the components above |
 | Update km (small sheet) | Built in M1, following the components above |
 | History (service records and odometer) | Built in M1, following the components above |
-| Block editors, document viewer with "Add to notebook", pack import preview | To design during M2 |
+| Block editors | Built in M2, following the notebook mockups |
+| Documents list, document viewer, document settings | Built in M2 without a mockup: to review |
+| "Add to notebook" beyond bookmarks (crop, typed blocks), pack import preview | To design during M2 |
 | Costs, parts, tools | To design during M3 |
 | Service history report | To design during M4 |
 

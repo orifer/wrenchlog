@@ -16,17 +16,18 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const block = file.blocks.find((b) => b.id === params.id);
 	if (!block) error(404, 'Block not found');
 	if (!isEditable(block.type)) error(404, "This block can't be edited yet");
-	return { block, type: block.type, values: blockValues(block) };
+	return { block, type: block.type, values: blockValues(block, file.documents) };
 };
 
 export const actions: Actions = {
 	default: async ({ request, params }) => {
 		const form = await request.formData();
 		const f = readForm(form);
-		const existing = (await requireVehicle(params.slug)).blocks.find((b) => b.id === params.id);
+		const vehicle = await requireVehicle(params.slug);
+		const existing = vehicle.blocks.find((b) => b.id === params.id);
 		if (!existing || !isEditable(existing.type)) error(404, 'Block not found');
 
-		const fields = readBlockFields(f, existing.type, existing);
+		const fields = readBlockFields(f, existing.type, existing, vehicle.documents);
 		const image = await withImage(params.slug, form, f, fields);
 		if (!f.ok()) {
 			if (image) await deleteImageFiles(params.slug, [image.id]);

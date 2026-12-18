@@ -92,7 +92,7 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 		formatVersion: number;
 		images: { data: string }[];
 	};
-	expect(exported.formatVersion).toBe(2);
+	expect(exported.formatVersion).toBe(3);
 	expect(exported.images).toHaveLength(1);
 	await page.goto('/garage/new');
 	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles(path);

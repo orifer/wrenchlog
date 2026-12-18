@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { blockTitle, valueReference, valueSummary } from '../domain/notebook';
-	import type { Block, NotebookSection } from '../schemas/notebook';
+	import type { Block, NotebookSection, VehicleDocument } from '../schemas/notebook';
+	import { pageLabel } from '../domain/page-labels';
 	import type { Task, TaskGroup } from '../schemas/vehicle';
 	import { shrinkImage } from '../shrink-image';
 	import SelectField from './SelectField.svelte';
@@ -18,9 +19,11 @@
 		errors = {},
 		taskIds = [],
 		self,
-		currentImage
+		currentImage,
+		documents = []
 	}: {
-		type: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link' | 'image';
+		type: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link' | 'image' | 'manualPage';
+		documents?: VehicleDocument[];
 		sections: NotebookSection[];
 		blocks: Block[];
 		tasks: Task[];
@@ -44,6 +47,18 @@
 	let steps = $state(values.steps ?? '');
 	let stepsArea = $state<HTMLTextAreaElement>();
 	let pick = $state('');
+	// svelte-ignore state_referenced_locally
+	let documentId = $state(values.document || (documents.length === 1 ? documents[0].id : ''));
+	const chosenDocument = $derived(documents.find((d) => d.id === documentId));
+	/** e.g. "1.1–15.12, or PDF pages 1–379". */
+	const pageHint = $derived.by(() => {
+		const d = chosenDocument;
+		if (!d) return 'Choose the document first';
+		if (!d.pageLabels.length) return `PDF page, 1 to ${d.pageCount}`;
+		const first = d.pageLabels[0];
+		const last = d.pageLabels[d.pageLabels.length - 1];
+		return `As printed, e.g. ${pageLabel(first.fromPage, d.pageLabels)} to ${pageLabel(last.toPage, d.pageLabels)}, or a PDF page number`;
+	});
 	let preview = $state<string>();
 	let shrinking = $state(false);
 	let note = $state('');
@@ -112,9 +127,11 @@
 </script>
 
 <TextField
-	label={type === 'note' || type === 'link' || type === 'image' ? 'Title (optional)' : 'Title'}
+	label={type === 'note' || type === 'link' || type === 'image' || type === 'manualPage'
+		? 'Title (optional)'
+		: 'Title'}
 	name="title"
-	required={type !== 'note' && type !== 'link' && type !== 'image'}
+	required={type !== 'note' && type !== 'link' && type !== 'image' && type !== 'manualPage'}
 	maxlength={160}
 	hint={type === 'value'
 		? 'What it is, e.g. “Rear spindle nut torque”'
@@ -266,6 +283,29 @@
 		value={values.caption ?? ''}
 		error={errors.caption}
 	/>
+{:else if type === 'manualPage'}
+	<div class="fields">
+		<SelectField
+			label="Document"
+			name="document"
+			bind:value={documentId}
+			error={errors.document}
+			options={[
+				...(documents.length === 1 ? [] : [{ value: '', label: 'Choose…' }]),
+				...documents.map((d) => ({ value: d.id, label: d.title }))
+			]}
+		/>
+		<TextField
+			label="Page"
+			name="page"
+			required
+			maxlength={40}
+			inputmode="decimal"
+			hint={pageHint}
+			value={values.page ?? ''}
+			error={errors.page}
+		/>
+	</div>
 {:else if type === 'link'}
 	<TextField
 		label="Web address"
