@@ -115,7 +115,7 @@ One set for both themes, served with the app (no requests to font services):
 | Block editors | Built in M2, following the notebook mockups |
 | Documents list, document viewer, document settings | Built in M2 without a mockup: to review |
 | "Add to notebook" choices and the crop screen | Built in M2 without a mockup: to review |
-| Pack import preview | To design during M2 |
+| Pack import preview | Built in M2 without a mockup: to review |
 | Costs, parts, tools | To design during M3 |
 | Service history report | To design during M4 |
 

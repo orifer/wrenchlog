@@ -204,6 +204,8 @@
 		<p class="small">
 			<a href={resolve('/v/[slug]/notebook/sections', { slug: data.slug })}>Sections</a>
 			<span class="muted">· rename, reorder, add</span>
+			<span class="muted">·</span>
+			<a href={resolve('/v/[slug]/notebook/import', { slug: data.slug })}>Import a pack</a>
 		</p>
 	{/if}
 </main>

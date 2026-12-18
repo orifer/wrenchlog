@@ -1,0 +1,164 @@
+{
+	"format": "wrenchlog-pack",
+	"formatVersion": 1,
+	"pack": {
+		"id": "example-roadster-basics",
+		"name": "Example Roadster 900: basics",
+		"version": "1",
+		"description": "A made-up pack showing the format. None of these values belong to a real motorcycle."
+	},
+	"documents": [
+		{
+			"id": "manual",
+			"title": "Example Roadster service manual",
+			"fingerprint": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+			"pageLabels": [
+				{
+					"fromPage": 5,
+					"toPage": 24,
+					"prefix": "1.",
+					"start": 1
+				},
+				{
+					"fromPage": 25,
+					"toPage": 60,
+					"prefix": "2.",
+					"start": 1
+				}
+			]
+		}
+	],
+	"groups": [
+		{
+			"id": "engine",
+			"name": "Engine"
+		}
+	],
+	"tasks": [
+		{
+			"id": "engine-oil",
+			"groupId": "engine",
+			"name": "Engine oil and filter",
+			"intervalKm": 10000,
+			"intervalMonths": 12,
+			"notes": "Made-up interval."
+		}
+	],
+	"sections": [
+		{
+			"id": "engine",
+			"name": "Engine"
+		},
+		{
+			"id": "wheels",
+			"name": "Wheels"
+		}
+	],
+	"blocks": [
+		{
+			"id": "drain-plug-torque",
+			"sectionId": "engine",
+			"type": "value",
+			"title": "Sump drain plug",
+			"unit": "Nm",
+			"values": [
+				{
+					"value": "30"
+				}
+			],
+			"tags": ["torque"],
+			"taskIds": ["engine-oil"],
+			"source": {
+				"documentId": "manual",
+				"page": 12
+			}
+		},
+		{
+			"id": "oil-capacity",
+			"sectionId": "engine",
+			"type": "value",
+			"title": "Oil capacity",
+			"unit": "L",
+			"values": [
+				{
+					"conditions": ["with filter"],
+					"value": "3.5"
+				},
+				{
+					"conditions": ["without filter"],
+					"value": "3.2"
+				}
+			],
+			"taskIds": ["engine-oil"],
+			"source": {
+				"documentId": "manual",
+				"page": 12
+			}
+		},
+		{
+			"id": "oil-change",
+			"sectionId": "engine",
+			"type": "steps",
+			"title": "Oil and filter change",
+			"steps": [
+				{
+					"text": "Warm the engine, then stop it and wait five minutes."
+				},
+				{
+					"text": "Remove the drain plug and let the oil drain."
+				},
+				{
+					"text": "Fit a new washer and tighten the drain plug to {{value:drain-plug-torque}}."
+				},
+				{
+					"text": "Fill with {{value:oil-capacity}} of oil and check the level."
+				}
+			],
+			"difficulty": "easy",
+			"timeMinutes": 45,
+			"taskIds": ["engine-oil"],
+			"source": {
+				"documentId": "manual",
+				"page": 13
+			}
+		},
+		{
+			"id": "oil-change-page",
+			"sectionId": "engine",
+			"type": "manualPage",
+			"title": "Oil and filter change",
+			"documentId": "manual",
+			"page": 13,
+			"taskIds": ["engine-oil"]
+		},
+		{
+			"id": "tyre-pressures",
+			"sectionId": "wheels",
+			"type": "table",
+			"title": "Tyre pressures",
+			"columns": ["Load", "Front (bar)", "Rear (bar)"],
+			"rows": [
+				["Solo", "2.3", "2.5"],
+				["With passenger", "2.5", "2.8"]
+			],
+			"tags": ["tyres"],
+			"source": {
+				"documentId": "manual",
+				"page": 40
+			}
+		},
+		{
+			"id": "wheel-diagram",
+			"sectionId": "wheels",
+			"type": "image",
+			"caption": "Front wheel parts (placeholder picture)",
+			"imageId": "wheel-diagram-picture"
+		}
+	],
+	"images": [
+		{
+			"id": "wheel-diagram-picture",
+			"data": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR4nGNoAAMGCAUAKg4GARWeQtcAAAAASUVORK5CYII="
+		}
+	]
+}

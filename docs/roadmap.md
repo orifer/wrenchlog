@@ -47,9 +47,9 @@ Goal: the spreadsheet can be retired for the motorcycle.
       manual page blocks, carried in the Wrenchlog file
 - [x] "Add to notebook" from the viewer: bookmark a page, crop part of it, or
       type a value, table or steps with the source page filled in
-- [ ] Pack import into a vehicle: preview, pick items, update by stable ID,
+- [x] Pack import into a vehicle: preview, pick items, update by stable ID,
       show differences for edited blocks and for tasks' intervals
-- [ ] Pack format documented with a made-up example
+- [x] Pack format documented with a made-up example ([packs](packs.md))
 - [ ] First real pack for the motorcycle's manual: wheel removal and oil
       change, then torque tables, specifications and schedule (kept out of
       the repository)

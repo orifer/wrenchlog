@@ -1,0 +1,102 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { madeUpPdf } from './helpers';
+
+// The made-up example pack from the docs.
+const EXAMPLE = JSON.parse(readFileSync('docs/examples/example.wrenchlog-pack.json', 'utf8')) as {
+	documents: { fingerprint: string }[];
+};
+const asFile = (pack: unknown) => ({
+	name: 'example.wrenchlog-pack.json',
+	mimeType: 'application/json',
+	buffer: Buffer.from(JSON.stringify(pack))
+});
+
+async function newVehicle(page: Page, project: string): Promise<string> {
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(`Packs ${project} ${Date.now().toString(36)}`);
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	return new URL(page.url()).pathname;
+}
+
+async function preview(page: Page, v: string, pack: unknown) {
+	await page.goto(`${v}/notebook`);
+	await page.getByRole('link', { name: 'Import a pack' }).click();
+	await page.getByLabel('Pack file').setInputFiles(asFile(pack));
+	await page.getByRole('button', { name: 'Preview' }).click();
+	await expect(page).toHaveURL(/\/notebook\/import\?pack=/);
+}
+
+test('import a pack: preview, choose, import, nothing new the second time', async ({
+	page
+}, info) => {
+	const v = await newVehicle(page, info.project.name);
+
+	// The PDF the pack refers to, uploaded under its fingerprint.
+	const pdf = madeUpPdf(60, `pack ${info.project.name}`);
+	const pack = structuredClone(EXAMPLE);
+	pack.documents[0].fingerprint = createHash('sha256').update(pdf).digest('hex');
+	await page.goto(`${v}/documents`);
+	await page.getByLabel('PDF file').setInputFiles({
+		name: 'made-up.pdf',
+		mimeType: 'application/pdf',
+		buffer: pdf
+	});
+	await expect(page.getByText('60 pages')).toBeVisible();
+	await page.getByRole('button', { name: 'Upload' }).click();
+	await expect(page).toHaveURL(/\/edit\?new=1$/);
+
+	await preview(page, v, pack);
+	await expect(page.getByRole('heading', { name: 'Example Roadster 900: basics' })).toBeVisible();
+	await expect(page.getByText(/Its printed page numbers will be added too/)).toBeVisible();
+	await expect(page.getByLabel('What to do with Engine oil and filter')).toHaveValue('new');
+	// Leave the tyre pressures out.
+	await page.getByRole('checkbox', { name: /Tyre pressures/ }).uncheck();
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('status')).toContainText('5 blocks added, 0 updated');
+	await expect(page.getByRole('status')).toContainText('1 added');
+
+	// In the notebook: the steps show the value, the manual page opens at the printed page.
+	await page.getByRole('link', { name: 'Open the notebook' }).click();
+	await expect(page.getByText('Tyre pressures')).toHaveCount(0);
+	await page
+		.getByRole('link', { name: /^Oil and filter change/ })
+		.first()
+		.click();
+	await expect(page.getByText('tighten the drain plug to 30 Nm')).toBeVisible();
+	await page.goto(`${v}/notebook`);
+	// The manual page block (titled like the steps) opens the viewer at PDF page 13, printed 1.9.
+	await page.locator('a[href*="page=13&block="]').first().click();
+	await expect(page.locator('canvas')).toHaveAttribute('aria-label', 'Page 13 of 60');
+
+	// Again: the left-out block is offered, everything else is up to date.
+	await preview(page, v, pack);
+	await expect(page.getByRole('checkbox', { name: /Tyre pressures/ })).toBeChecked();
+	await expect(page.getByText('5 blocks already up to date')).toBeVisible();
+	await page.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page).toHaveURL(`${v}/notebook`);
+});
+
+test('a pack without its PDF leaves manual pages out; packs are refused at the garage', async ({
+	page
+}, info) => {
+	const v = await newVehicle(page, info.project.name);
+	await preview(page, v, EXAMPLE);
+	await expect(page.getByText(/so its manual pages are left out/)).toBeVisible();
+	await expect(page.getByText(/Opens “Example Roadster service manual”/)).toBeVisible();
+
+	// Broken packs say what's wrong.
+	await page.goto(`${v}/notebook/import`);
+	await page
+		.getByLabel('Pack file')
+		.setInputFiles(asFile({ format: 'wrenchlog-pack', formatVersion: 1 }));
+	await page.getByRole('button', { name: 'Preview' }).click();
+	await expect(page.getByRole('alert')).toContainText("The pack can't be read");
+
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles(asFile(EXAMPLE));
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByText(/This is a pack, not a vehicle/)).toBeVisible();
+});
