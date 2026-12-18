@@ -19,7 +19,8 @@
 		sectionName,
 		mode = 'card',
 		href,
-		valueHref
+		valueHref,
+		imageHref
 	}: {
 		block: Block;
 		/** All the vehicle's blocks, to show the values steps refer to. */
@@ -29,6 +30,8 @@
 		href?: string;
 		/** Link to a value block, from a step that refers to it. */
 		valueHref?: (id: string) => string;
+		/** Address of a stored image. */
+		imageHref?: (id: string) => string;
 	} = $props();
 
 	const card = $derived(mode === 'card');
@@ -148,7 +151,26 @@
 		{:else if block.type === 'manualPage'}
 			<p class="small muted">Manual page {block.page}. The document isn't in this app yet.</p>
 		{:else if block.type === 'image'}
-			<p class="small muted">{block.caption || 'Image'}</p>
+			{#if imageHref}
+				{#if card}
+					<img
+						class="picture thumb"
+						src={imageHref(block.imageId)}
+						alt={block.caption || blockTitle(block)}
+						loading="lazy"
+					/>
+				{:else}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+					<a href={imageHref(block.imageId)} target="_blank" rel="noopener" class="picture-link">
+						<img
+							class="picture"
+							src={imageHref(block.imageId)}
+							alt={block.caption || blockTitle(block)}
+						/>
+					</a>
+				{/if}
+			{/if}
+			{#if block.caption}<p class="note" class:clamp={card}>{block.caption}</p>{/if}
 		{/if}
 	{/if}
 
@@ -331,6 +353,23 @@
 		line-clamp: 4;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
+	}
+
+	.picture {
+		display: block;
+		width: 100%;
+		border-radius: var(--radius-md);
+		border: 1px solid var(--line);
+		background: var(--bg);
+	}
+
+	.thumb {
+		max-height: 220px;
+		object-fit: contain;
+	}
+
+	.picture-link {
+		display: block;
 	}
 
 	.tags {

@@ -29,6 +29,7 @@
 			update: (o?: { reset?: boolean; invalidateAll?: boolean }) => Promise<void>;
 		}) =>
 			update({ reset: false });
+	const imageHref = (id: string) => resolve('/v/[slug]/images/[id]', { slug: data.slug, id });
 </script>
 
 <svelte:head>
@@ -48,6 +49,7 @@
 
 <main class="page">
 	<NotebookBlock
+		{imageHref}
 		{block}
 		blocks={file.blocks}
 		sectionName={section?.name ?? 'No section'}

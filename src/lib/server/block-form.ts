@@ -14,10 +14,12 @@ import {
 	MAX_BLOCK_TITLE,
 	MAX_TAGS,
 	type Block,
-	type BlockType
+	type BlockType,
+	type StoredImage
 } from '../schemas/notebook';
 import type { VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
+import { ImageError, saveImage } from './images';
 import { newId } from './vehicles';
 
 type Form = ReturnType<typeof readForm>;
@@ -25,7 +27,15 @@ type Form = ReturnType<typeof readForm>;
 export const NEW_SECTION = '__new';
 
 /** Types that can be added by hand so far. */
-export const EDITABLE_TYPES = ['value', 'table', 'steps', 'note', 'checklist', 'link'] as const;
+export const EDITABLE_TYPES = [
+	'value',
+	'table',
+	'steps',
+	'note',
+	'checklist',
+	'link',
+	'image'
+] as const;
 export type EditableType = (typeof EDITABLE_TYPES)[number];
 
 export function isEditable(type: string): type is EditableType {
@@ -135,6 +145,13 @@ export function readBlockFields(f: Form, type: EditableType, previous?: Block): 
 			Object.assign(content, { url, note: f.text('note', { label: 'the note', max: 500 }) ?? '' });
 			break;
 		}
+		case 'image':
+			// The picture itself is uploaded separately (see withImage); editing keeps it unless replaced.
+			Object.assign(content, {
+				caption: f.text('caption', { label: 'the caption', max: 500 }) ?? '',
+				imageId: previous?.type === 'image' ? previous.imageId : undefined
+			});
+			break;
 	}
 
 	return { section, newSection, taskIds: f.all('tasks'), content };
@@ -213,6 +230,41 @@ export function blockValues(block: Block): Record<string, string> {
 			values.url = block.url;
 			values.note = block.note;
 			break;
+		case 'image':
+			values.caption = block.caption;
+			break;
 	}
 	return values;
+}
+
+/**
+ * For image blocks: stores an uploaded picture and puts it in the block. A new
+ * block needs one; an edited block keeps its picture when none is chosen.
+ * Returns the stored image to add to the vehicle file, if any.
+ */
+export async function withImage(
+	slug: string,
+	form: FormData,
+	f: Form,
+	fields: BlockFields
+): Promise<StoredImage | undefined> {
+	if (fields.content.type !== 'image') return undefined;
+	const upload = form.get('image');
+	const chosen = upload instanceof File && upload.size > 0;
+	if (!chosen) {
+		if (!fields.content.imageId) f.fail('image', 'Choose a photo or picture');
+		return undefined;
+	}
+	if (!f.ok()) return undefined;
+	try {
+		const image = await saveImage(slug, new Uint8Array(await upload.arrayBuffer()));
+		fields.content.imageId = image.id;
+		return image;
+	} catch (error) {
+		if (error instanceof ImageError) {
+			f.fail('image', error.message);
+			return undefined;
+		}
+		throw error;
+	}
 }

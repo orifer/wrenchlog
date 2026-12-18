@@ -22,7 +22,7 @@
 
 <main class="page">
 	{#key form}
-		<form method="POST" class="stack" use:enhance>
+		<form method="POST" class="stack" enctype="multipart/form-data" use:enhance>
 			<BlockForm
 				type={data.type}
 				sections={data.file.sections}
@@ -33,6 +33,9 @@
 				errors={form?.errors}
 				{taskIds}
 				self={data.block.id}
+				currentImage={data.block.type === 'image'
+					? resolve('/v/[slug]/images/[id]', { slug: data.slug, id: data.block.imageId })
+					: undefined}
 			/>
 			<div class="actions">
 				<Button type="submit" variant="primary">Save</Button>

@@ -143,6 +143,6 @@ Environment variables read by the container:
 | `ORIGIN` | none | Public URL of the app (the tunnel hostname). Required. The app also works at the server's own address on your network, e.g. `http://192.168.1.20:3002`; you log in separately at each address |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
-| `BODY_SIZE_LIMIT` | `16M` | Largest upload, e.g. an imported Wrenchlog file |
+| `BODY_SIZE_LIMIT` | `100M` | Largest upload, e.g. an imported Wrenchlog file with pictures. Cloudflare's free plan stops uploads at 100 MB |
 | `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set |
 | `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |

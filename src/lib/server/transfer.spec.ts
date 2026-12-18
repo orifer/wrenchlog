@@ -29,7 +29,7 @@ const text = (value: unknown) => JSON.stringify(value);
 describe('export and import', () => {
 	it('round-trips a vehicle as a new, active one', () => {
 		const original = sample();
-		const imported = readImport(text(exportVehicle(original, '2027.1.0')));
+		const { file: imported } = readImport(text(exportVehicle(original, '2027.1.0')));
 		expect(imported.vehicle.id).not.toBe('original-id');
 		expect(imported.vehicle.status).toBe('active');
 		expect(imported.vehicle.name).toBe('Test bike');
@@ -39,7 +39,7 @@ describe('export and import', () => {
 	});
 
 	it('tidies references to groups and tasks that are not in the file', () => {
-		const imported = readImport(text(exportVehicle(sample(), 'dev')));
+		const { file: imported } = readImport(text(exportVehicle(sample(), 'dev')));
 		expect(imported.tasks.find((t) => t.id === 't2')?.groupId).toBeNull();
 		expect(imported.services[0].taskIds).toEqual(['t1']);
 	});
@@ -77,7 +77,7 @@ describe('export and import', () => {
 	it('marks the wrapper with its format', () => {
 		expect(exportVehicle(sample(), 'dev')).toMatchObject({
 			format: EXPORT_FORMAT,
-			formatVersion: 1,
+			formatVersion: 2,
 			appVersion: 'dev'
 		});
 	});
@@ -98,7 +98,7 @@ describe('notebook in Wrenchlog files', () => {
 				tasks: [{ id: 't1', groupId: null, name: 'Oil', blockIds: [], order: 0 }]
 			}
 		};
-		const imported = readImport(text(old));
+		const { file: imported } = readImport(text(old));
 		expect(imported.schemaVersion).toBe(VEHICLE_SCHEMA_VERSION);
 		expect(imported.tasks[0]).not.toHaveProperty('blockIds');
 		expect(imported.blocks).toEqual([]);
@@ -131,7 +131,7 @@ describe('notebook in Wrenchlog files', () => {
 				caption: ''
 			}
 		];
-		const imported = readImport(text(exportVehicle(file, 'dev')));
+		const { file: imported } = readImport(text(exportVehicle(file, 'dev')));
 		expect(imported.blocks.map((b) => b.id)).toEqual(['b1']);
 		expect(imported.blocks[0]).toMatchObject({ sectionId: null, taskIds: ['t1'] });
 		expect(imported.blocks[0].source).toBeUndefined();
@@ -156,5 +156,54 @@ describe('notebook in Wrenchlog files', () => {
 		expect(() => readImport(text(exportVehicle(file, 'dev')))).toThrow(
 			/notebook blocks that share an id/
 		);
+	});
+});
+
+describe('images in Wrenchlog files', () => {
+	const T = '2027-01-01T00:00:00.000Z';
+	const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+
+	function withImages() {
+		const file = sample();
+		const base = {
+			sectionId: null,
+			order: 0,
+			title: '',
+			tags: [],
+			pinned: false,
+			taskIds: [],
+			createdAt: T,
+			updatedAt: T
+		};
+		file.images = [
+			{ id: 'i1', mediaType: 'image/png', bytes: png.length, createdAt: T },
+			{ id: 'i2', mediaType: 'image/png', bytes: 5, createdAt: T }
+		];
+		file.blocks = [
+			{ ...base, id: 'b1', type: 'image', imageId: 'i1', caption: 'Fuse box' },
+			{ ...base, id: 'b2', type: 'image', imageId: 'i2', caption: 'Broken' }
+		];
+		return file;
+	}
+
+	it('carries pictures and brings them back', () => {
+		const exported = exportVehicle(withImages(), 'dev', [{ id: 'i1', bytes: png }]);
+		expect(exported.formatVersion).toBe(2);
+		expect(exported.images).toEqual([{ id: 'i1', data: Buffer.from(png).toString('base64') }]);
+		const { file, images } = readImport(text(exported));
+		expect(images.map((i) => [i.id, [...i.bytes]])).toEqual([['i1', [...png]]]);
+		// i2 had no file in the export: it and its block are left out.
+		expect(file.images.map((i) => i.id)).toEqual(['i1']);
+		expect(file.blocks.map((b) => b.id)).toEqual(['b1']);
+	});
+
+	it('drops files that are not pictures, or not listed', () => {
+		const exported = exportVehicle(withImages(), 'dev', [
+			{ id: 'i1', bytes: new TextEncoder().encode('<html>') },
+			{ id: 'other', bytes: png }
+		]);
+		const { file, images } = readImport(text(exported));
+		expect(images).toEqual([]);
+		expect(file.blocks).toEqual([]);
 	});
 });

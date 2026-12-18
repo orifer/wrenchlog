@@ -5,14 +5,18 @@
  */
 
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
+import { checkImage, ImageError } from './images';
 import { convert } from './storage/conversions';
 import { newId } from './vehicles';
 
 export const EXPORT_FORMAT = 'wrenchlog-vehicle';
-/** The wrapper's own version; the vehicle inside carries its schema version. */
-export const EXPORT_VERSION = 1;
-/** Imports larger than this are refused before reading. */
-export const MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+/**
+ * The wrapper's own version; the vehicle inside carries its schema version.
+ * 2: the notebook's images travel in the file, as base64 in `images`.
+ */
+export const EXPORT_VERSION = 2;
+/** Imports larger than this are refused before reading. Cloudflare's free plan stops uploads at 100 MB. */
+export const MAX_IMPORT_BYTES = 95 * 1024 * 1024;
 
 export interface VehicleExport {
 	format: typeof EXPORT_FORMAT;
@@ -20,17 +24,30 @@ export interface VehicleExport {
 	exportedAt: string;
 	appVersion: string;
 	vehicle: VehicleFile;
+	/** The image files described in vehicle.images, by id. */
+	images: { id: string; data: string }[];
+}
+
+/** A Wrenchlog file read for import: the vehicle and the image files to store with it. */
+export interface Import {
+	file: VehicleFile;
+	images: { id: string; bytes: Buffer }[];
 }
 
 export class ImportError extends Error {}
 
-export function exportVehicle(file: VehicleFile, appVersion: string): VehicleExport {
+export function exportVehicle(
+	file: VehicleFile,
+	appVersion: string,
+	images: { id: string; bytes: Uint8Array }[] = []
+): VehicleExport {
 	return {
 		format: EXPORT_FORMAT,
 		formatVersion: EXPORT_VERSION,
 		exportedAt: new Date().toISOString(),
 		appVersion,
-		vehicle: file
+		vehicle: file,
+		images: images.map((i) => ({ id: i.id, data: Buffer.from(i.bytes).toString('base64') }))
 	};
 }
 
@@ -43,7 +60,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
  * against the schema, references tidied, with a fresh id. Throws ImportError
  * with a message for the person importing.
  */
-export function readImport(text: string): VehicleFile {
+export function readImport(text: string): Import {
 	let data: unknown;
 	try {
 		data = JSON.parse(text);
@@ -106,20 +123,47 @@ export function readImport(text: string): VehicleFile {
 		record.taskIds = record.taskIds.filter((id) => taskIds.has(id));
 	}
 
-	// The file doesn't carry images or PDFs (yet), so blocks can't show them.
-	// Manual page blocks stay: without their document they show as text.
-	file.images = [];
+	// Images whose file is missing or isn't a picture are dropped, with the blocks
+	// that show them. PDFs don't travel (yet): manual page blocks show as text.
+	const images = readImages(data.images, file);
+	const imageIds = new Set(images.map((i) => i.id));
+	file.images = file.images.filter((i) => imageIds.has(i.id));
 	file.documents = [];
-	file.blocks = file.blocks.filter((b) => b.type !== 'image');
+	file.blocks = file.blocks.filter((b) => b.type !== 'image' || imageIds.has(b.imageId));
 	const sectionIds = new Set(file.sections.map((s) => s.id));
 	for (const block of file.blocks) {
 		if (block.sectionId !== null && !sectionIds.has(block.sectionId)) block.sectionId = null;
 		block.taskIds = block.taskIds.filter((id) => taskIds.has(id));
 		if (block.source) delete block.source;
-		if (block.type === 'steps') for (const step of block.steps) step.imageIds = [];
+		if (block.type === 'steps')
+			for (const step of block.steps)
+				step.imageIds = step.imageIds.filter((id) => imageIds.has(id));
 	}
 
 	const now = new Date().toISOString();
 	file.vehicle = { ...file.vehicle, id: newId(), status: 'active', updatedAt: now };
-	return file;
+	return { file, images };
+}
+
+/** The image files of a Wrenchlog file that match the vehicle's list of images. */
+function readImages(raw: unknown, file: VehicleFile): Import['images'] {
+	if (!Array.isArray(raw)) return [];
+	const listed = new Map(file.images.map((i) => [i.id, i]));
+	const images: Import['images'] = [];
+	for (const entry of raw) {
+		if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.data !== 'string')
+			continue;
+		const meta = listed.get(entry.id);
+		if (!meta || images.some((i) => i.id === entry.id)) continue;
+		const bytes = Buffer.from(entry.data, 'base64');
+		try {
+			meta.mediaType = checkImage(bytes);
+		} catch (error) {
+			if (error instanceof ImageError) continue;
+			throw error;
+		}
+		meta.bytes = bytes.length;
+		images.push({ id: entry.id, bytes });
+	}
+	return images;
 }

@@ -40,7 +40,7 @@ Goal: the spreadsheet can be retired for the motorcycle.
 
 ## M2 — Notebook and manuals
 - [x] Sections and blocks: value, table, steps, note, checklist, link
-- [ ] Image blocks (upload, kept in the vehicle's folder and in its Wrenchlog file)
+- [x] Image blocks (upload, kept in the vehicle's folder and in its Wrenchlog file)
 - [x] Pinning, and blocks linked to tasks
 - [x] Search across blocks, tasks and the service log
 - [ ] Documents: upload PDFs, in-app viewer, open at a page, optional printed page labels,

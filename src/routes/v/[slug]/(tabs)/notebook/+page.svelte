@@ -43,6 +43,7 @@
 			(view && view !== 'pinned' && view !== 'unsorted' ? `?section=${view}` : '')
 	);
 	const blockHref = (id: string) => resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id });
+	const imageHref = (id: string) => resolve('/v/[slug]/images/[id]', { slug: data.slug, id });
 </script>
 
 <svelte:head>
@@ -94,6 +95,7 @@
 					{#each results.blocks as b (b.id)}
 						<li>
 							<NotebookBlock
+								{imageHref}
 								block={b}
 								blocks={file.blocks}
 								sectionName={sectionName.get(b.sectionId ?? '')}
@@ -167,6 +169,7 @@
 				{#each shown as b (b.id)}
 					<li>
 						<NotebookBlock
+							{imageHref}
 							block={b}
 							blocks={file.blocks}
 							sectionName={view && view !== 'pinned'

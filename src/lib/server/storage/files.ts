@@ -81,11 +81,16 @@ export function parseOrThrow<S extends z.ZodType>(
  * then renamed over the original. A crash mid-save leaves the old file intact.
  */
 export async function writeJsonAtomic(path: string, value: unknown): Promise<void> {
+	await writeFileAtomic(path, JSON.stringify(value, null, '\t') + '\n');
+}
+
+/** Writes any file the same safe way: temporary file, flush, rename. */
+export async function writeFileAtomic(path: string, data: string | Uint8Array): Promise<void> {
 	await mkdir(dirname(path), { recursive: true });
 	const temp = join(dirname(path), `.${randomBytes(6).toString('hex')}.tmp`);
 	const handle = await open(temp, 'wx', 0o644);
 	try {
-		await handle.writeFile(JSON.stringify(value, null, '\t') + '\n', 'utf8');
+		await handle.writeFile(data);
 		await handle.sync();
 	} finally {
 		await handle.close();
