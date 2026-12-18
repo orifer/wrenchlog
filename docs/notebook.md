@@ -69,8 +69,8 @@ Nothing has to be done "once": you add what you need, when you need it.
 **1. By hand, from the viewer (the main way).** While looking at a page, tap
 **Add to notebook**. The usual add-block sheet opens with the source (document
 and page) already filled in. From there:
-- **Bookmark the page:** a Manual page block, one tap (built: **Bookmark** in
-  the viewer's top bar). Good enough for most procedures you only read.
+- **Bookmark the page:** a Manual page block, one tap. Good enough for most
+  procedures you only read.
 - **Crop part of the page:** an Image block of a figure, a table or a whole
   procedure, kept as a picture. No typing, nothing to get wrong.
 - **Type a value, table or steps:** for things you look up often (a torque
@@ -78,6 +78,10 @@ and page) already filled in. From there:
   steps.
 - The new block can be linked to a task straight away, e.g. the oil-change
   steps to the "Engine oil and filter" task.
+- After saving, the viewer comes back at the same page with a short "Added"
+  note, so several things can be taken from one page in a row.
+- The Notebook tab lists the vehicle's manuals under the search box, so they
+  open in one tap without bookmarking anything first.
 
 **2. Import a pack.** A pack is a Wrenchlog file that holds only notebook
 content (sections, blocks, images) and, optionally, maintenance tasks. It's

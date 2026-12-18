@@ -10,5 +10,8 @@ export const load: PageServerLoad = async ({ parent, params, url }) => {
 	// Opened from a manual page block: show which, with a way to edit it.
 	const blockId = url.searchParams.get('block');
 	const block = blockId ? file.blocks.find((b) => b.id === blockId) : undefined;
-	return { document, page, block };
+	// Back from adding a block taken from this page.
+	const addedId = url.searchParams.get('added');
+	const added = addedId ? file.blocks.find((b) => b.id === addedId) : undefined;
+	return { document, page, block, added };
 };

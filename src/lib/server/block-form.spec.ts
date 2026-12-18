@@ -151,3 +151,50 @@ describe('manual page blocks', () => {
 		expect(g.errors.document).toBeTruthy();
 	});
 });
+
+describe('blocks taken from a manual page', () => {
+	const doc = {
+		id: 'd1',
+		title: 'Manual',
+		fileName: 'm.pdf',
+		pageCount: 10,
+		pageLabels: [],
+		fingerprint: 'a'.repeat(64),
+		createdAt: T
+	};
+
+	it('keeps the page as the source', () => {
+		const f = form({ title: 'Drain plug', values: '25', sourceDocument: 'd1', sourcePage: '4' });
+		const fields = readBlockFields(f, 'value', undefined, [doc]);
+		expect(f.ok()).toBe(true);
+		expect(buildBlock(file(), fields).source).toEqual({ documentId: 'd1', page: 4 });
+	});
+
+	it('ignores a source that is not there, and keeps an existing one when editing', () => {
+		for (const [sourceDocument, sourcePage] of [
+			['gone', '4'],
+			['d1', '40'],
+			['d1', 'x']
+		]) {
+			const f = form({ title: 'X', values: '1', sourceDocument, sourcePage });
+			expect(readBlockFields(f, 'value', undefined, [doc]).source).toBeUndefined();
+			expect(f.ok()).toBe(true);
+		}
+		const v = file();
+		const first = buildBlock(
+			v,
+			readBlockFields(
+				form({ title: 'X', values: '1', sourceDocument: 'd1', sourcePage: '2' }),
+				'value',
+				undefined,
+				[doc]
+			)
+		);
+		const edited = buildBlock(
+			v,
+			readBlockFields(form({ title: 'Y', values: '2' }), 'value', first, [doc]),
+			first
+		);
+		expect(edited.source).toEqual({ documentId: 'd1', page: 2 });
+	});
+});

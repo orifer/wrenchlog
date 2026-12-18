@@ -36,6 +36,18 @@ export function documentOptions() {
 	};
 }
 
+/** Opens a stored PDF, fetching byte ranges for the pages shown instead of the whole file. */
+export async function openPdf(url: string) {
+	const pdfjs = await loadPdfJs();
+	return pdfjs.getDocument({
+		...documentOptions(),
+		url,
+		disableAutoFetch: true,
+		disableStream: true,
+		rangeChunkSize: 256 * 1024
+	});
+}
+
 /** Page count and any page labels of a PDF chosen for upload. */
 export async function readPdfInfo(
 	file: File

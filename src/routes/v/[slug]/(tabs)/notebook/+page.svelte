@@ -145,6 +145,19 @@
 			</section>
 		{/if}
 	{:else}
+		<nav class="manuals" aria-label="Manuals">
+			{#each data.file.documents as d (d.id)}
+				<a href={resolve('/v/[slug]/documents/[id]', { slug: data.slug, id: d.id })}>
+					<span class="pdf" aria-hidden="true">PDF</span>
+					<span class="doc-title">{d.title}</span>
+					<span class="muted small num">{d.pageCount} p.</span>
+				</a>
+			{/each}
+			<a class="all" href={resolve('/v/[slug]/documents', { slug: data.slug })}>
+				{data.file.documents.length ? 'Manuals' : '+ Upload a manual'}
+			</a>
+		</nav>
+
 		{#if chips.length > 1}
 			<nav class="chips" aria-label="Sections">
 				{#each chips as c (c.value)}
@@ -196,6 +209,46 @@
 </main>
 
 <style>
+	.manuals {
+		display: flex;
+		gap: var(--space-2);
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.manuals a {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		gap: var(--space-2);
+		max-width: 80%;
+		min-height: 44px;
+		padding: var(--space-2) var(--space-3);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		background: var(--surface);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.manuals .all {
+		color: var(--accent-text);
+		font-weight: 600;
+	}
+
+	.pdf {
+		font-size: var(--text-xs);
+		font-weight: 700;
+		color: var(--accent-text);
+	}
+
+	.doc-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: 600;
+	}
+
 	.page {
 		gap: var(--space-4);
 	}

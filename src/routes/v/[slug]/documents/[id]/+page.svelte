@@ -17,6 +17,8 @@
 	let zoom = $state(1);
 	let goTo = $state('');
 	let goError = $state(false);
+	// svelte-ignore state_referenced_locally
+	let added = $state(data.added);
 
 	const ZOOMS = [1, 1.5, 2, 3];
 	const label = $derived(pageLabel(page, doc.pageLabels));
@@ -27,10 +29,12 @@
 	);
 
 	// Keep the page in the address, so reloading or sharing it opens the same page.
+	// "added" is shown once: reloading doesn't show it again.
 	$effect(() => {
 		const url = new URL(current.url.href);
-		if (url.searchParams.get('page') === String(page)) return;
+		if (url.searchParams.get('page') === String(page) && !url.searchParams.has('added')) return;
 		url.searchParams.set('page', String(page));
+		url.searchParams.delete('added');
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the same page, with ?page changed
 		void replaceState(url, {});
 	});
@@ -38,6 +42,7 @@
 	function show(n: number) {
 		page = Math.min(Math.max(1, n), pageCount);
 		goError = false;
+		added = undefined;
 		window.scrollTo({ top: 0 });
 	}
 
@@ -95,12 +100,9 @@
 		<h1 class="title">{doc.title}</h1>
 		<a
 			class="text-link small"
-			href="{resolve('/v/[slug]/notebook/new/[type]', {
-				slug: data.slug,
-				type: 'manualPage'
-			})}?document={doc.id}&page={page}"
+			href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?document={doc.id}&page={page}"
 		>
-			Bookmark
+			Add to notebook
 		</a>
 		<a
 			class="text-link small"
@@ -110,7 +112,13 @@
 		</a>
 	</header>
 
-	{#if data.block}
+	{#if added}
+		<p class="bookmark added small" role="status">
+			<span class="muted">Added:</span>
+			<strong>{blockTitle(added)}</strong> ·
+			<a href={resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id: added.id })}>View</a>
+		</p>
+	{:else if data.block}
 		<p class="bookmark small">
 			<span class="muted">Bookmark:</span>
 			<strong>{blockTitle(data.block)}</strong> ·

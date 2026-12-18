@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { PageHeader } from '#lib';
 	import { BLOCK_KINDS } from '#lib/domain/notebook.js';
+	import { pageText } from '#lib/domain/page-labels.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -15,13 +16,34 @@
 	const task = $derived(data.file.tasks.find((t) => t.id === page.url.searchParams.get('task')));
 	const kinds = BLOCK_KINDS.filter((k) => !k.later);
 	const noDocuments = $derived(data.file.documents.length === 0);
+
+	/** Opened from the viewer: the page that the new block comes from. */
+	const fromDocument = $derived(
+		data.file.documents.find((d) => d.id === page.url.searchParams.get('document'))
+	);
+	const fromPage = $derived.by(() => {
+		const n = Number(page.url.searchParams.get('page'));
+		return fromDocument && Number.isInteger(n) && n >= 1 && n <= fromDocument.pageCount
+			? n
+			: undefined;
+	});
+	const fromViewer = $derived(fromDocument && fromPage ? fromDocument : undefined);
+	const typed = $derived(fromViewer ? kinds.filter((k) => k.type !== 'manualPage') : kinds);
+	const viewerHref = $derived(
+		fromViewer
+			? `${resolve('/v/[slug]/documents/[id]', { slug: data.slug, id: fromViewer.id })}?page=${fromPage}`
+			: undefined
+	);
 </script>
 
 <svelte:head>
 	<title>Add a block · {data.file.vehicle.name} · Wrenchlog</title>
 </svelte:head>
 
-<PageHeader title="Add a block" back={resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })} />
+<PageHeader
+	title={fromViewer ? 'Add to notebook' : 'Add a block'}
+	back={viewerHref ?? resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })}
+/>
 
 <main class="page">
 	{#if section || task}
@@ -30,8 +52,40 @@
 			{/if}{#if task}linked to <strong>{task.name}</strong>{/if}
 		</p>
 	{/if}
+	{#if fromViewer && fromPage}
+		<p class="muted small">
+			From <strong>{fromViewer.title}, {pageText(fromPage, fromViewer.pageLabels)}</strong>
+		</p>
+		<ul class="kinds featured">
+			<li>
+				<a
+					href="{resolve('/v/[slug]/notebook/new/[type]', {
+						slug: data.slug,
+						type: 'manualPage'
+					})}{carry}"
+				>
+					<span class="glyph num" aria-hidden="true">PDF</span>
+					<span class="name">Bookmark this page</span>
+					<span class="hint">Open it from the notebook in one tap</span>
+				</a>
+			</li>
+			<li>
+				<a
+					href="{resolve('/v/[slug]/documents/[id]/crop', {
+						slug: data.slug,
+						id: fromViewer.id
+					})}{carry}"
+				>
+					<span class="glyph num" aria-hidden="true">⌗</span>
+					<span class="name">Crop part of the page</span>
+					<span class="hint">A figure or table, kept as a picture</span>
+				</a>
+			</li>
+		</ul>
+		<h2 class="label">Or type it in</h2>
+	{/if}
 	<ul class="kinds">
-		{#each kinds as k (k.type)}
+		{#each typed as k (k.type)}
 			<li>
 				{#if k.type === 'manualPage' && noDocuments}
 					<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
@@ -85,6 +139,20 @@
 
 	.kinds a:hover {
 		border-color: var(--accent);
+	}
+
+	.featured a {
+		border-color: var(--accent);
+	}
+
+	.label {
+		margin-top: var(--space-2);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
 	}
 
 	.glyph {

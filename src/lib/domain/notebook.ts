@@ -49,6 +49,8 @@ export function blockTitle(block: Block): string {
 			return hostOf(block.url);
 		case 'manualPage':
 			return `Page ${block.page}`;
+		case 'image':
+			return block.caption ? firstLine(block.caption, 60) : kindName(block.type);
 		default:
 			return kindName(block.type);
 	}

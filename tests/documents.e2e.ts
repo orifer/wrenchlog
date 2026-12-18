@@ -108,13 +108,34 @@ test('manuals: upload, read, printed page numbers, bookmarks, delete', async ({ 
 	await expect(page.getByText('No such page')).toBeVisible();
 
 	// Bookmark the page in the notebook; the block opens the viewer at it.
-	await page.getByRole('link', { name: 'Bookmark', exact: true }).click();
+	await page.getByRole('link', { name: 'Add to notebook' }).click();
+	await expect(page.getByText('From Workshop manual, p. 1.2')).toBeVisible();
+	await page.getByRole('link', { name: /Bookmark this page/ }).click();
 	await expect(page).toHaveURL(/\/notebook\/new\/manualPage\?document=.+&page=4$/);
 	await expect(page.getByLabel('Page', { exact: true })).toHaveValue('1.2');
 	await page.getByLabel('Title (optional)').fill('Brake bleeding');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await page.waitForURL((u) => !u.pathname.includes('/new/'));
+	// Back at the page, to add more from it.
+	await expect(page).toHaveURL(new RegExp(`/documents/${id}\\?page=4$`));
+	await expect(page.getByRole('status')).toContainText('Added: Brake bleeding');
+
+	// A value typed from the page keeps it as its source.
+	await page.getByRole('link', { name: 'Add to notebook' }).click();
+	await page.getByRole('link', { name: /^Value/ }).click();
+	await expect(page.getByText('From Workshop manual, p. 1.2')).toBeVisible();
+	await page.getByLabel('Title').fill('Bleed nipple');
+	await page.getByLabel('Value', { exact: true }).fill('6');
+	await page.getByLabel('Unit (optional)').fill('Nm');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('status')).toContainText('Added: Bleed nipple');
+	await page.getByRole('status').getByRole('link', { name: 'View' }).click();
+	await expect(page.getByRole('link', { name: 'Workshop manual, p. 1.2' })).toBeVisible();
+
+	// The Notebook tab lists the manual.
 	await page.goto(`${v}/notebook`);
+	await expect(
+		page.getByRole('navigation', { name: 'Manuals' }).getByRole('link', { name: /Workshop manual/ })
+	).toBeVisible();
 	await page
 		.getByRole('link', { name: /Brake bleeding/ })
 		.first()
@@ -134,6 +155,54 @@ test('manuals: upload, read, printed page numbers, bookmarks, delete', async ({ 
 		.first()
 		.click();
 	await expect(page.getByText(/isn't in this app any more/)).toBeVisible();
+});
+
+test('crop part of a manual page into an image block', async ({ page }, info) => {
+	const v = await newVehicle(page, info.project.name);
+	await upload(page, v, madeUpPdf(3, `crop ${info.project.name}`), 3);
+	await page.getByRole('button', { name: 'Upload' }).click();
+	await expect(page).toHaveURL(/\/edit\?new=1$/);
+	const id = new URL(page.url()).pathname.split('/')[4];
+
+	await page.goto(`${v}/documents/${id}?page=2`);
+	await page.getByRole('link', { name: 'Add to notebook' }).click();
+	await page.getByRole('link', { name: /Crop part of the page/ }).click();
+	await expect(page).toHaveURL(new RegExp(`/documents/${id}/crop\\?document=${id}&page=2$`));
+
+	// Drag the corners to the top half of the page.
+	const area = page.locator('.area');
+	await expect(area).toBeVisible();
+	const r = (await area.boundingBox())!;
+	const drag = async (handle: string, x: number, y: number) => {
+		const h = (await page.locator(`.handle.${handle}`).boundingBox())!;
+		await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(r.x + r.width * x, r.y + r.height * y, { steps: 5 });
+		await page.mouse.up();
+	};
+	await drag('se', 0.9, 0.5);
+	await drag('nw', 0.1, 0.05);
+	const b = (await page.getByTestId('crop-box').boundingBox())!;
+	expect(b.width / r.width).toBeCloseTo(0.8, 1);
+	expect(b.height / r.height).toBeCloseTo(0.45, 1);
+
+	await page.getByRole('button', { name: 'Use this part' }).click();
+	await expect(page.getByText(/Ready to save/)).toBeVisible();
+	const preview = page.getByRole('main').locator('img.preview');
+	// About 2000 px wide (the longest side), and wider than tall.
+	const size = await preview.evaluate((img: HTMLImageElement) => [
+		img.naturalWidth,
+		img.naturalHeight
+	]);
+	expect(size[0]).toBeGreaterThan(1500);
+	expect(size[0]).toBeGreaterThan(size[1]);
+	await page.getByLabel('Caption (optional)').fill('Top of page 2');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(new RegExp(`/documents/${id}\\?page=2$`));
+	await expect(page.getByRole('status')).toContainText('Added');
+	await page.getByRole('status').getByRole('link', { name: 'View' }).click();
+	await expect(page.getByRole('heading', { name: 'Top of page 2' })).toBeVisible();
+	await expect(page.getByRole('link', { name: /p\. 2/ })).toBeVisible();
 });
 
 test('manuals travel in the export unless left out', async ({ page }, info) => {
