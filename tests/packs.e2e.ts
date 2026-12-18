@@ -100,3 +100,25 @@ test('a pack without its PDF leaves manual pages out; packs are refused at the g
 	await page.getByRole('button', { name: 'Import' }).click();
 	await expect(page.getByText(/This is a pack, not a vehicle/)).toBeVisible();
 });
+
+test('a pack task links to your task with the same name by default', async ({ page }, info) => {
+	const v = await newVehicle(page, info.project.name);
+	await page.goto(`${v}/tasks/new`);
+	await page.getByLabel('Name').fill('engine oil and filter');
+	await page.getByLabel('Every', { exact: true }).fill('6000');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).not.toHaveURL(/\/tasks\/new/);
+
+	// Arriving from the upload form, as people do.
+	await preview(page, v, EXAMPLE);
+	const menu = page.getByLabel('What to do with Engine oil and filter');
+	await expect(menu.locator('option:checked')).toHaveText("It's my task “engine oil and filter”");
+	const useInterval = page.getByRole('checkbox', { name: /Use the pack's interval/ });
+	await expect(useInterval).toBeVisible();
+	await menu.selectOption('new');
+	await expect(useInterval).toBeHidden();
+	await menu.selectOption({ label: "It's my task “engine oil and filter”" });
+	await expect(useInterval).toBeVisible();
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('status')).toContainText('0 added, 1 linked to yours');
+});

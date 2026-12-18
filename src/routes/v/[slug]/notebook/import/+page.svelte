@@ -32,8 +32,9 @@
 	);
 
 	/** What each new pack task is linked to, as chosen in its menu. */
-	// svelte-ignore state_referenced_locally
-	let taskMap = $state<Record<string, string>>({ ...(data.choices?.taskMap ?? {}) });
+	// Derived so it resets for each pack: the page stays mounted from the upload
+	// form to the preview. Choosing in a menu writes a new object.
+	let taskMap = $derived<Record<string, string>>({ ...(data.choices?.taskMap ?? {}) });
 	let busy = $state(false);
 
 	function interval(t: { intervalKm?: number; intervalMonths?: number }): string {
@@ -113,7 +114,12 @@
 								{#if t.status === 'new'}
 									<label class="small">
 										<span class="visually-hidden">What to do with {t.name}</span>
-										<select name="taskmap:{t.itemId}" bind:value={taskMap[t.itemId]}>
+										<select
+											name="taskmap:{t.itemId}"
+											bind:value={
+												() => taskMap[t.itemId], (v) => (taskMap = { ...taskMap, [t.itemId]: v })
+											}
+										>
 											{#each plan.freeTasks as f (f.id)}
 												<option value={f.id}>It's my task “{f.name}”</option>
 											{/each}
