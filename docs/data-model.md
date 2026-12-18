@@ -87,14 +87,22 @@ Calculated, not stored:
 | `levels` | Optional `[{ fluid, before, after }]` on a 0–100 % scale, replacing the Max/Min drawings |
 
 ### Cost
+Money spent outside the service log (schema version 3).
+
 | Field | Notes |
 |---|---|
-| `category` | tax, insurance, inspection, tyres, parts, other… |
-| `amount`, `date` | |
-| `recurrence` | none, monthly or yearly. Recurring costs count towards every year they cover |
+| `title` | Optional, e.g. "Road tax". Shown by its category when empty |
+| `category` | Free text. Insurance, Tax, Inspection, Parts, Gear and Parking are offered, plus the categories the vehicle already uses |
+| `amount`, `date` | For a recurring cost, the amount each time and the first day it counts |
+| `recurrence` | once, monthly or yearly. A recurring cost counts on the same day every month or year |
+| `endDate` | Optional: the last day a recurring cost counts. A new price is a new cost, so past years keep their real amounts |
+| `vendor`, `notes` | |
 
-Service records with a cost count as maintenance spending without being entered
-twice.
+Service records with a cost count as **Maintenance** without being entered
+twice, and the yearly budget is compared with that maintenance spending. Cost
+per km divides a year's costs by the km ridden that year, read from the
+odometer readings (between readings, the km are worked out from the days; no
+guess before the first reading or after the last).
 
 ### Part
 | Field | Notes |
@@ -163,7 +171,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 2, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 3, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }]
 }
@@ -171,7 +179,7 @@ One vehicle, to move it to another installation or give it to a new owner:
 
 `vehicle` is the stored vehicle file, so the same conversions bring older
 exports up to date. Since schema version 2 it includes the notebook's sections
-and blocks. `images` holds the picture files that `vehicle.images` describes
+and blocks, and since version 3 the costs. `images` holds the picture files that `vehicle.images` describes
 (format version 2), and `documents` the PDF files that `vehicle.documents`
 describes (format version 3). Older files have neither and still import. An
 export can leave the PDFs out (`?documents=0`, "Export without documents" in

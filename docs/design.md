@@ -116,7 +116,8 @@ One set for both themes, served with the app (no requests to font services):
 | Documents list, document viewer, document settings | Built in M2 without a mockup: to review |
 | "Add to notebook" choices and the crop screen | Built in M2 without a mockup: to review |
 | Pack import preview | Built in M2 without a mockup: to review |
-| Costs, parts, tools | To design during M3 |
+| Costs: year view, add and edit a cost (in More → Money) | Designed in M3, built from the mockup |
+| Parts, tools | To design during M3 |
 | Service history report | To design during M4 |
 
 New screens follow the same components and tokens; no new colours or fonts.

@@ -29,7 +29,9 @@ export const conversions: Record<
 			blocks: [],
 			documents: [],
 			images: []
-		})
+		}),
+		// 2 → 3: costs.
+		2: (data) => ({ ...data, costs: [] })
 	},
 	sessions: {}
 };

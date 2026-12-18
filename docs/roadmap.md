@@ -50,15 +50,15 @@ Goal: the spreadsheet can be retired for the motorcycle.
 - [x] Pack import into a vehicle: preview, pick items, update by stable ID,
       show differences for edited blocks and for tasks' intervals
 - [x] Pack format documented with a made-up example ([packs](packs.md))
-- [ ] First real pack for the motorcycle's manual: wheel removal and oil
+- [x] First real pack for the motorcycle's manual: wheel removal and oil
       change, then torque tables, specifications and schedule (kept out of
       the repository)
 
 See [notebook and manuals](notebook.md).
 
 ## M3 — Costs, parts and tools
-- [ ] Recurring and one-off costs
-- [ ] Yearly totals, cost per km, spending by category, yearly budget
+- [x] Recurring and one-off costs
+- [x] Yearly totals, cost per km, spending by category, yearly budget
 - [ ] Parts with part numbers, prices and links, linked to tasks
 - [ ] Tools and wishlist
 - [ ] DIY vs workshop comparison
