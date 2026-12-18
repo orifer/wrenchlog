@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Button, PageHeader } from '#lib';
+	import { Button, NotebookBlock, PageHeader } from '#lib';
+	import { sortBlocks } from '#lib/domain/notebook.js';
 	import { daysBetween } from '#lib/domain/dates.js';
 	import { formatDate, formatDays, formatKm, formatMonths } from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
@@ -46,6 +47,14 @@
 				: undefined;
 		return { km, days };
 	});
+
+	/** Notebook blocks linked to this task: values and how-to, right here. */
+	const blocks = $derived(
+		sortBlocks(
+			data.file.blocks.filter((b) => b.taskIds.includes(task.id)),
+			data.file.sections
+		)
+	);
 
 	const overdueKm = $derived(s.remainingKm !== undefined && s.remainingKm < 0);
 	const overdueTime = $derived(s.remainingDays !== undefined && s.remainingDays < 0);
@@ -124,6 +133,29 @@
 		</section>
 	{/if}
 
+	<section class="notebook" aria-label="From the notebook">
+		<h2 class="label">From the notebook</h2>
+		{#if blocks.length}
+			<ul class="blocks">
+				{#each blocks as b (b.id)}
+					<li>
+						<NotebookBlock
+							block={b}
+							blocks={data.file.blocks}
+							href={resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id: b.id })}
+						/>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<p class="small">
+			<a href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?task={task.id}">
+				+ Add a block for this task
+			</a>
+			{#if !blocks.length}<span class="muted">· values, steps or notes you need for it</span>{/if}
+		</p>
+	</section>
+
 	<section>
 		<h2 class="label">Done before</h2>
 		{#if done.length === 0}
@@ -171,6 +203,21 @@
 <style>
 	.page {
 		gap: var(--space-5);
+	}
+
+	.notebook {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.blocks {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	.group {

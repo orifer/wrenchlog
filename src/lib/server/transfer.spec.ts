@@ -82,3 +82,79 @@ describe('export and import', () => {
 		});
 	});
 });
+
+describe('notebook in Wrenchlog files', () => {
+	const T = '2027-01-01T00:00:00.000Z';
+
+	it('imports an export made before the notebook (format 1 vehicle)', () => {
+		const old = {
+			format: EXPORT_FORMAT,
+			formatVersion: 1,
+			exportedAt: T,
+			appVersion: '2026.12.0',
+			vehicle: {
+				schemaVersion: 1,
+				vehicle: { id: 'x', type: 'car', name: 'Old car', createdAt: T, updatedAt: T },
+				tasks: [{ id: 't1', groupId: null, name: 'Oil', blockIds: [], order: 0 }]
+			}
+		};
+		const imported = readImport(text(old));
+		expect(imported.schemaVersion).toBe(VEHICLE_SCHEMA_VERSION);
+		expect(imported.tasks[0]).not.toHaveProperty('blockIds');
+		expect(imported.blocks).toEqual([]);
+		expect(imported.sections).toEqual([]);
+	});
+
+	it('tidies notebook references and drops images it does not carry', () => {
+		const file = sample();
+		file.sections = [{ id: 'sec', name: 'Engine', order: 0 }];
+		const base = { order: 0, tags: [], pinned: false, createdAt: T, updatedAt: T };
+		file.blocks = [
+			{
+				...base,
+				id: 'b1',
+				sectionId: 'gone',
+				title: '',
+				taskIds: ['t1', 'missing'],
+				type: 'note',
+				text: 'Hi',
+				source: { documentId: 'd', page: 3 }
+			},
+			{
+				...base,
+				id: 'b2',
+				sectionId: 'sec',
+				title: 'Fig',
+				taskIds: [],
+				type: 'image',
+				imageId: 'i1',
+				caption: ''
+			}
+		];
+		const imported = readImport(text(exportVehicle(file, 'dev')));
+		expect(imported.blocks.map((b) => b.id)).toEqual(['b1']);
+		expect(imported.blocks[0]).toMatchObject({ sectionId: null, taskIds: ['t1'] });
+		expect(imported.blocks[0].source).toBeUndefined();
+	});
+
+	it('refuses blocks that share an id', () => {
+		const file = sample();
+		const note = {
+			id: 'b',
+			sectionId: null,
+			order: 0,
+			title: '',
+			tags: [],
+			pinned: false,
+			taskIds: [],
+			type: 'note' as const,
+			text: 'x',
+			createdAt: T,
+			updatedAt: T
+		};
+		file.blocks = [note, { ...note }];
+		expect(() => readImport(text(exportVehicle(file, 'dev')))).toThrow(
+			/notebook blocks that share an id/
+		);
+	});
+});

@@ -12,7 +12,25 @@ export const conversions: Record<
 	Record<number, Conversion>
 > = {
 	settings: {},
-	vehicle: {},
+	vehicle: {
+		// 1 → 2: the notebook. Links between tasks and blocks are stored on the
+		// block only, so tasks lose their (always empty) blockIds.
+		1: (data) => ({
+			...data,
+			tasks: Array.isArray(data.tasks)
+				? data.tasks.map((task: unknown) => {
+						if (!task || typeof task !== 'object') return task;
+						// eslint-disable-next-line @typescript-eslint/no-unused-vars
+						const { blockIds, ...rest } = task as Record<string, unknown>;
+						return rest;
+					})
+				: data.tasks,
+			sections: [],
+			blocks: [],
+			documents: [],
+			images: []
+		})
+	},
 	sessions: {}
 };
 

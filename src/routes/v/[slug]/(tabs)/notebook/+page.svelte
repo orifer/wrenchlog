@@ -1,0 +1,309 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
+	import { Button, NotebookBlock } from '#lib';
+	import { search, sortBlocks } from '#lib/domain/notebook.js';
+	import { serviceTitle } from '#lib/domain/overview.js';
+	import { formatDate, formatKm } from '#lib/format.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	const file = $derived(data.file);
+	const here = $derived(resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }));
+	const query = $derived(page.url.searchParams.get('q')?.trim() ?? '');
+	const view = $derived(page.url.searchParams.get('view') ?? '');
+
+	const sections = $derived([...file.sections].sort((a, b) => a.order - b.order));
+	const sectionName = $derived(new Map(sections.map((s) => [s.id, s.name])));
+	const hasUnsorted = $derived(file.blocks.some((b) => b.sectionId === null));
+	const ordered = $derived(sortBlocks(file.blocks, file.sections));
+
+	/** All: pinned first, then in section order. */
+	const shown = $derived.by(() => {
+		if (view === 'pinned') return ordered.filter((b) => b.pinned);
+		if (view === 'unsorted') return ordered.filter((b) => b.sectionId === null);
+		if (view) return ordered.filter((b) => b.sectionId === view);
+		return [...ordered.filter((b) => b.pinned), ...ordered.filter((b) => !b.pinned)];
+	});
+
+	const results = $derived(query ? search(file, query) : undefined);
+	const tasks = $derived(new Map(file.tasks.map((t) => [t.id, t])));
+	const services = $derived(new Map(file.services.map((s) => [s.id, s])));
+
+	const chips = $derived([
+		{ value: '', label: 'All' },
+		...(file.blocks.some((b) => b.pinned) ? [{ value: 'pinned', label: 'Pinned' }] : []),
+		...sections.map((s) => ({ value: s.id, label: s.name })),
+		...(hasUnsorted && sections.length ? [{ value: 'unsorted', label: 'No section' }] : [])
+	]);
+
+	const addHref = $derived(
+		resolve('/v/[slug]/notebook/new', { slug: data.slug }) +
+			(view && view !== 'pinned' && view !== 'unsorted' ? `?section=${view}` : '')
+	);
+	const blockHref = (id: string) => resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id });
+</script>
+
+<svelte:head>
+	<title>Notebook · {file.vehicle.name} · Wrenchlog</title>
+</svelte:head>
+
+<main class="page">
+	<div class="head">
+		<h1 class="screen-title">Notebook</h1>
+		<Button href={addHref} variant="primary">+ Add block</Button>
+	</div>
+
+	<form method="GET" action={here} class="search" role="search">
+		<label for="notebook-search" class="visually-hidden">
+			Search the notebook, tasks and history
+		</label>
+		<svg
+			width="18"
+			height="18"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.2"
+			aria-hidden="true"
+		>
+			<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+		</svg>
+		<input
+			id="notebook-search"
+			type="search"
+			name="q"
+			value={query}
+			placeholder="Search everything"
+			autocomplete="off"
+			enterkeyhint="search"
+		/>
+	</form>
+
+	{#if results}
+		{@const count = results.blocks.length + results.taskIds.length + results.serviceIds.length}
+		<p class="muted small" aria-live="polite">
+			{count === 0 ? 'Nothing found' : `${count} found`} for “{query}”.
+			<a href={here}>Clear</a>
+		</p>
+		{#if results.blocks.length}
+			<section class="results" aria-label="Notebook">
+				<h2 class="label">Notebook</h2>
+				<ul class="blocks">
+					{#each results.blocks as b (b.id)}
+						<li>
+							<NotebookBlock
+								block={b}
+								blocks={file.blocks}
+								sectionName={sectionName.get(b.sectionId ?? '')}
+								href={blockHref(b.id)}
+							/>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if results.taskIds.length}
+			<section class="results" aria-label="Tasks">
+				<h2 class="label">Tasks</h2>
+				<ul class="rows">
+					{#each results.taskIds as id (id)}
+						{@const t = tasks.get(id)!}
+						<li>
+							<a class="row" href={resolve('/v/[slug]/tasks/[id]', { slug: data.slug, id })}>
+								{t.name}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+		{#if results.serviceIds.length}
+			<section class="results" aria-label="History">
+				<h2 class="label">History</h2>
+				<ul class="rows">
+					{#each results.serviceIds as id (id)}
+						{@const s = services.get(id)!}
+						<li>
+							<a class="row" href={resolve('/v/[slug]/log/[id]', { slug: data.slug, id })}>
+								<span>{serviceTitle(s, file.tasks)}</span>
+								<span class="muted small num">
+									{formatDate(s.date)}{#if s.km !== undefined}
+										· {formatKm(s.km)} km{/if}
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+	{:else}
+		{#if chips.length > 1}
+			<nav class="chips" aria-label="Sections">
+				{#each chips as c (c.value)}
+					<a
+						href="{here}{c.value ? `?view=${c.value}` : ''}"
+						aria-current={view === c.value ? 'page' : undefined}
+					>
+						{c.label}
+					</a>
+				{/each}
+			</nav>
+		{/if}
+
+		{#if file.blocks.length === 0}
+			<div class="empty">
+				<h2>Nothing here yet</h2>
+				<p class="muted">
+					Keep what you look up often: torque values, tyre pressures, the steps of a job, notes for
+					next time. Link blocks to tasks to see them right where you need them.
+				</p>
+			</div>
+		{:else if shown.length === 0}
+			<p class="muted">No blocks here.</p>
+		{:else}
+			<ul class="blocks">
+				{#each shown as b (b.id)}
+					<li>
+						<NotebookBlock
+							block={b}
+							blocks={file.blocks}
+							sectionName={view && view !== 'pinned'
+								? undefined
+								: sectionName.get(b.sectionId ?? '')}
+							href={blockHref(b.id)}
+						/>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
+		<p class="small">
+			<a href={resolve('/v/[slug]/notebook/sections', { slug: data.slug })}>Sections</a>
+			<span class="muted">· rename, reorder, add</span>
+		</p>
+	{/if}
+</main>
+
+<style>
+	.page {
+		gap: var(--space-4);
+	}
+
+	.head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+	}
+
+	.screen-title {
+		font-family: var(--font-head);
+		font-size: var(--text-xl);
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.02em;
+	}
+
+	.search {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-md);
+		border: 1.5px solid var(--line);
+		background: var(--surface);
+		color: var(--muted);
+	}
+
+	.search:focus-within {
+		border-color: var(--accent);
+	}
+
+	.search input {
+		flex: 1;
+		min-width: 0;
+		min-height: var(--touch);
+		border: 0;
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		outline: none;
+	}
+
+	.chips {
+		display: flex;
+		gap: var(--space-2);
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin: 0 calc(-1 * var(--space-4));
+		padding: 0 var(--space-4);
+	}
+
+	.chips a {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		min-height: 36px;
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		background: var(--surface);
+		color: var(--text);
+		font-size: var(--text-sm);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.chips a[aria-current='page'] {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+	}
+
+	.blocks {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.results {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.label {
+		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--muted);
+	}
+
+	.row {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 52px;
+		padding: var(--space-2) var(--space-4);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.empty {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-5) 0;
+	}
+
+	.empty h2 {
+		font-size: var(--text-lg);
+	}
+</style>

@@ -39,10 +39,12 @@ Goal: the spreadsheet can be retired for the motorcycle.
       history and odometer ([migration](migration.md))
 
 ## M2 — Notebook and manuals
-- [ ] Sections and blocks: value, table, steps, note, checklist, link, manual page, image
-- [ ] Pinning, and blocks linked to tasks
-- [ ] Search across blocks, tasks and the service log
-- [ ] Documents: upload PDFs, in-app viewer, open at a page, optional printed page labels
+- [x] Sections and blocks: value, table, steps, note, checklist, link
+- [ ] Image blocks (upload, kept in the vehicle's folder and in its Wrenchlog file)
+- [x] Pinning, and blocks linked to tasks
+- [x] Search across blocks, tasks and the service log
+- [ ] Documents: upload PDFs, in-app viewer, open at a page, optional printed page labels,
+      manual page blocks
 - [ ] "Add to notebook" from the viewer: bookmark a page, crop part of it, or
       type a value, table or steps with the source page filled in
 - [ ] Pack import into a vehicle: preview, pick items, update by stable ID,

@@ -23,7 +23,6 @@ export const actions: Actions = {
 				name: '',
 				baseline: {},
 				notes: '',
-				blockIds: [],
 				active: true,
 				order: Math.max(-1, ...file.tasks.map((t) => t.order)) + 1
 			};

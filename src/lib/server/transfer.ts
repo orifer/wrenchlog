@@ -86,7 +86,9 @@ export function readImport(text: string): VehicleFile {
 		['groups', file.groups],
 		['tasks', file.tasks],
 		['service records', file.services],
-		['odometer readings', file.odometer]
+		['odometer readings', file.odometer],
+		['notebook sections', file.sections],
+		['notebook blocks', file.blocks]
 	] as const) {
 		const ids = new Set(list.map((item) => item.id));
 		if (ids.size !== list.length) {
@@ -102,6 +104,19 @@ export function readImport(text: string): VehicleFile {
 	}
 	for (const record of file.services) {
 		record.taskIds = record.taskIds.filter((id) => taskIds.has(id));
+	}
+
+	// The file doesn't carry images or PDFs (yet), so blocks can't show them.
+	// Manual page blocks stay: without their document they show as text.
+	file.images = [];
+	file.documents = [];
+	file.blocks = file.blocks.filter((b) => b.type !== 'image');
+	const sectionIds = new Set(file.sections.map((s) => s.id));
+	for (const block of file.blocks) {
+		if (block.sectionId !== null && !sectionIds.has(block.sectionId)) block.sectionId = null;
+		block.taskIds = block.taskIds.filter((id) => taskIds.has(id));
+		if (block.source) delete block.source;
+		if (block.type === 'steps') for (const step of block.steps) step.imageIds = [];
 	}
 
 	const now = new Date().toISOString();
