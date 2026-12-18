@@ -12,6 +12,7 @@
 	const masked = (value?: string) => (value ? `•••• ${value.slice(-3)}` : '');
 	const year = $derived(Number(data.today.slice(0, 4)));
 	const spent = $derived(yearCosts(data.file, year, data.today).spent);
+	const wished = $derived(data.file.tools.filter((t) => !t.owned).length);
 	const edit = $derived(resolve('/v/[slug]/edit', { slug: data.slug }));
 </script>
 
@@ -72,6 +73,13 @@
 			<li>
 				<a href={resolve('/v/[slug]/parts', { slug: data.slug })}>
 					<span>Parts</span><span class="value num">{data.file.parts.length || '›'}</span>
+				</a>
+			</li>
+			<li>
+				<a href={resolve('/v/[slug]/tools', { slug: data.slug })}>
+					<span>Tools &amp; wishlist</span><span class="value num">
+						{wished ? `${wished} to buy` : data.file.tools.length || '›'}
+					</span>
 				</a>
 			</li>
 		</ul>

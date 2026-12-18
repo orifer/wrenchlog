@@ -7,6 +7,7 @@
 import type { Block, BlockOf, BlockType, NotebookSection, ValueEntry } from '../schemas/notebook';
 import type { VehicleFile } from '../schemas/vehicle';
 import { partText } from './parts';
+import { toolText } from './tools';
 
 export const BLOCK_KINDS: {
 	type: BlockType;
@@ -275,12 +276,13 @@ export interface SearchResults {
 	taskIds: string[];
 	serviceIds: string[];
 	partIds: string[];
+	toolIds: string[];
 }
 
 /** Every word must appear somewhere in the item (in any order, any case, accents ignored). */
 export function search(file: VehicleFile, query: string): SearchResults {
 	const words = fold(query).split(/\s+/).filter(Boolean);
-	const empty = { blocks: [], taskIds: [], serviceIds: [], partIds: [] };
+	const empty = { blocks: [], taskIds: [], serviceIds: [], partIds: [], toolIds: [] };
 	if (!words.length) return empty;
 	const matches = (text: string) => {
 		const folded = fold(text);
@@ -304,6 +306,10 @@ export function search(file: VehicleFile, query: string): SearchResults {
 			.filter((p) =>
 				matches([partText(p), ...p.partNumbers.map((n) => n.replace(/[\s.-]/g, ''))].join('\n'))
 			)
-			.map((p) => p.id)
+			.map((p) => p.id),
+		toolIds: [...file.tools]
+			.sort((a, b) => a.name.localeCompare(b.name))
+			.filter((t) => matches(toolText(t)))
+			.map((t) => t.id)
 	};
 }

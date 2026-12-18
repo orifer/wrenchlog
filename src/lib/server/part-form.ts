@@ -8,6 +8,22 @@ export type PartFields = Omit<Part, 'id'>;
 
 const WEB = /^https?:\/\/[^\s]+$/i;
 
+/** Shop links, one per line; shared with the tool form. */
+export function readLinks(f: Form): string[] {
+	const links = [
+		...new Set(
+			(f.text('links', { label: 'the links', max: 20_000 }) ?? '')
+				.split(/\s*\n\s*/)
+				.map((l) => l.trim())
+				.filter(Boolean)
+		)
+	];
+	if (links.length > 10) f.fail('links', 'Keep it to 10 links');
+	else if (links.some((l) => !WEB.test(l) || l.length > 2000))
+		f.fail('links', 'Use web addresses starting with https://, one per line');
+	return links;
+}
+
 /** The part's fields, or undefined when something needs fixing (recorded on the form). */
 export function readPartFields(f: Form): PartFields | undefined {
 	const name = f.text('name', { label: 'the name', required: true, max: 120 });
@@ -21,18 +37,7 @@ export function readPartFields(f: Form): PartFields | undefined {
 	else if (partNumbers.some((n) => n.length > 60))
 		f.fail('partNumbers', 'A part number can be at most 60 characters');
 
-	const links = [
-		...new Set(
-			(f.text('links', { label: 'the links', max: 20_000 }) ?? '')
-				.split(/\s*\n\s*/)
-				.map((l) => l.trim())
-				.filter(Boolean)
-		)
-	];
-	if (links.length > 10) f.fail('links', 'Keep it to 10 links');
-	else if (links.some((l) => !WEB.test(l) || l.length > 2000))
-		f.fail('links', 'Use web addresses starting with https://, one per line');
-
+	const links = readLinks(f);
 	const quantity = f.text('quantity', { label: 'how many', max: 40 });
 	const price = f.decimal('price', { label: 'the price', max: 10_000_000 });
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
@@ -42,7 +47,7 @@ export function readPartFields(f: Form): PartFields | undefined {
 }
 
 /** Keeps only links to tasks the vehicle has. */
-export function knownTasks(file: VehicleFile, fields: PartFields): PartFields {
+export function knownTasks<T extends { taskIds: string[] }>(file: VehicleFile, fields: T): T {
 	const known = new Set(file.tasks.map((t) => t.id));
 	return { ...fields, taskIds: fields.taskIds.filter((id) => known.has(id)) };
 }

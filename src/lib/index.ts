@@ -23,3 +23,4 @@ export { default as PdfViewer } from './components/PdfViewer.svelte';
 export { default as PageCropper } from './components/PageCropper.svelte';
 export { default as CostForm } from './components/CostForm.svelte';
 export { default as PartForm } from './components/PartForm.svelte';
+export { default as ToolForm } from './components/ToolForm.svelte';

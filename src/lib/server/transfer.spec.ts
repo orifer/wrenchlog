@@ -21,6 +21,7 @@ function sample(): VehicleFile {
 			{ id: 't2', groupId: 'gone', name: 'Chain', order: 1 }
 		],
 		services: [{ id: 's1', date: '2027-02-01', km: 1200, taskIds: ['t1', 'missing'] }],
+		tools: [{ id: 'k1', name: 'Torque wrench', taskIds: ['missing', 't1'] }],
 		parts: [{ id: 'p1', name: 'Oil filter', partNumbers: ['XF204'], taskIds: ['t1', 'missing'] }]
 	});
 }
@@ -44,6 +45,7 @@ describe('export and import', () => {
 		expect(imported.tasks.find((t) => t.id === 't2')?.groupId).toBeNull();
 		expect(imported.services[0].taskIds).toEqual(['t1']);
 		expect(imported.parts[0]).toMatchObject({ name: 'Oil filter', taskIds: ['t1'] });
+		expect(imported.tools[0]).toMatchObject({ name: 'Torque wrench', taskIds: ['t1'] });
 	});
 
 	it('refuses files that are not Wrenchlog files', () => {

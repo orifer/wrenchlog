@@ -60,7 +60,7 @@ See [notebook and manuals](notebook.md).
 - [x] Recurring and one-off costs
 - [x] Yearly totals, cost per km, spending by category, yearly budget
 - [x] Parts with part numbers, prices and links, linked to tasks
-- [ ] Tools and wishlist
+- [x] Tools and wishlist
 - [ ] DIY vs workshop comparison
 
 - [ ] Migration, second pass: costs, parts, tools and links

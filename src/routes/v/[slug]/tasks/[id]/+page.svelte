@@ -3,6 +3,7 @@
 	import { Button, NotebookBlock, PageHeader } from '#lib';
 	import { sortBlocks } from '#lib/domain/notebook.js';
 	import { taskParts } from '#lib/domain/parts.js';
+	import { taskTools } from '#lib/domain/tools.js';
 	import { daysBetween } from '#lib/domain/dates.js';
 	import { formatDate, formatDays, formatKm, formatMoney, formatMonths } from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
@@ -59,6 +60,8 @@
 
 	/** Parts linked to this task, with their estimated total. */
 	const needs = $derived(taskParts(data.file, task.id));
+	/** Tools linked to this task: the ones still to buy first. */
+	const tools = $derived(taskTools(data.file, task.id));
 
 	const overdueKm = $derived(s.remainingKm !== undefined && s.remainingKm < 0);
 	const overdueTime = $derived(s.remainingDays !== undefined && s.remainingDays < 0);
@@ -140,7 +143,11 @@
 		</section>
 	{/if}
 
-	<section class="needs" class:card={needs.parts.length > 0} aria-label="What you need">
+	<section
+		class="needs"
+		class:card={needs.parts.length + tools.length > 0}
+		aria-label="What you need"
+	>
 		<h2 class="label">
 			<span>What you need</span>
 			{#if needs.total > 0}
@@ -171,13 +178,33 @@
 				{/each}
 			</ul>
 		{/if}
-		<p class="small">
+		{#if tools.length}
+			<h3 class="sub">Tools</h3>
+			<ul class="tools">
+				{#each tools as t (t.id)}
+					<li>
+						<a href={resolve('/v/[slug]/tools/[id]', { slug: data.slug, id: t.id })}>
+							<span>{t.name}</span>
+							{#if t.owned}
+								<span class="muted small">In the garage</span>
+							{:else}
+								<span class="small buy">
+									To buy{#if t.price !== undefined}{` · ${formatMoney(t.price, data.currency)}`}{/if}
+								</span>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<p class="small adds">
 			<a href="{resolve('/v/[slug]/parts/new', { slug: data.slug })}?task={task.id}">
-				+ Add a part for this task
+				+ Add a part
 			</a>
-			{#if !needs.parts.length}<span class="muted">
-					· oil, filters, pads with their numbers
-				</span>{/if}
+			<a href="{resolve('/v/[slug]/tools/new', { slug: data.slug })}?task={task.id}">
+				+ Add a tool
+			</a>
+			{#if !needs.parts.length && !tools.length}<span class="muted">for this task</span>{/if}
 		</p>
 	</section>
 
@@ -314,6 +341,47 @@
 		flex-direction: column;
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+
+	.sub {
+		margin: var(--space-2) 0 0;
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--line);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.tools {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tools a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		min-height: 44px;
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.buy {
+		flex: none;
+		font-weight: 600;
+		color: var(--accent-text);
+	}
+
+	.adds {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-1) var(--space-4);
 	}
 
 	.numbers {
