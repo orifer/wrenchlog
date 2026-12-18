@@ -7,16 +7,17 @@ import { daysBetween, DAYS_PER_MONTH } from './domain/dates.js';
 
 const LOCALE = 'en-GB';
 const integer = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
-const oneDecimal = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 
 /** 41109 → "41,109". */
 export function formatKm(km: number): string {
 	return integer.format(Math.round(km));
 }
 
-/** Rate in km per day: "5", "0.4". */
-export function formatRate(kmPerDay: number): string {
-	return kmPerDay >= 10 ? integer.format(kmPerDay) : oneDecimal.format(kmPerDay);
+/** An average km per day as km per month, rounded: "150", "1,200", "8". */
+export function formatMonthly(kmPerDay: number): string {
+	const monthly = kmPerDay * DAYS_PER_MONTH;
+	const step = monthly >= 1000 ? 50 : monthly >= 100 ? 10 : 1;
+	return integer.format(Math.round(monthly / step) * step);
 }
 
 function utc(iso: string): Date {

@@ -6,7 +6,7 @@ import {
 	formatMoney,
 	formatMonth,
 	formatMonths,
-	formatRate,
+	formatMonthly,
 	formatWhen
 } from './format';
 
@@ -16,10 +16,11 @@ describe('format', () => {
 		expect(formatKm(181.6)).toBe('182');
 	});
 
-	it('shows small rates with one decimal', () => {
-		expect(formatRate(5.04)).toBe('5');
-		expect(formatRate(0.44)).toBe('0.4');
-		expect(formatRate(23.6)).toBe('24');
+	it('shows the average as km per month, rounded', () => {
+		expect(formatMonthly(4.9)).toBe('150'); // 149.1
+		expect(formatMonthly(0.26)).toBe('8');
+		expect(formatMonthly(40)).toBe('1,200'); // 1217.5
+		expect(formatMonthly(0)).toBe('0');
 	});
 
 	it('formats dates without shifting the day', () => {

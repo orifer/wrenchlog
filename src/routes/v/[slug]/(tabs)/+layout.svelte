@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { TabBar } from '#lib';
-	import { formatKm, formatRate } from '#lib/format.js';
+	import { formatKm, formatMonthly } from '#lib/format.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -32,7 +32,7 @@
 			</a>
 			<p class="num muted small">
 				{#if o.currentKm !== undefined}{formatKm(o.currentKm)} km{:else}Odometer not set{/if}
-				{#if o.kmPerDay}· ≈ {formatRate(o.kmPerDay.value)} km/day{/if}
+				{#if o.kmPerDay}· ≈ {formatMonthly(o.kmPerDay.value)} km/month{/if}
 			</p>
 		</div>
 		<a class="update-km" href={resolve('/v/[slug]/km', { slug: data.slug })}>Update km</a>

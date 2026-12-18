@@ -104,7 +104,7 @@
 					value={data.schedule.dueSoon.capDays}
 				/>
 				<TextField
-					label="Average km per day over the last"
+					label="Average distance over the last"
 					name="kmPerDayWindowDays"
 					type="number"
 					inputmode="numeric"
