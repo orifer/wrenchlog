@@ -7,7 +7,7 @@ import {
 	newId
 } from '#lib/server/vehicles.js';
 import { writeFileAtomic } from '#lib/server/storage/files.js';
-import { imagePath } from '#lib/server/storage/paths.js';
+import { documentPath, imagePath } from '#lib/server/storage/paths.js';
 import { readForm } from '#lib/server/form.js';
 import { readVehicleFields } from '#lib/server/vehicle-form.js';
 import { todayHere } from '#lib/server/vehicle-page.js';
@@ -54,8 +54,11 @@ export const actions: Actions = {
 			for (const image of imported.images) {
 				await writeFileAtomic(imagePath(slug, image.id), image.bytes);
 			}
+			for (const document of imported.documents) {
+				await writeFileAtomic(documentPath(slug, document.id), document.bytes);
+			}
 		} catch (error) {
-			// All or nothing: a vehicle without its pictures would look complete but isn't.
+			// All or nothing: a vehicle without its pictures and manuals would look complete but isn't.
 			await deleteVehicle(slug);
 			throw error;
 		}

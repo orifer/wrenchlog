@@ -7,7 +7,8 @@
 		valueSummary,
 		withUnit
 	} from '../domain/notebook';
-	import type { Block } from '../schemas/notebook';
+	import type { Block, VehicleDocument } from '../schemas/notebook';
+	import { pageText } from '../domain/page-labels';
 
 	/**
 	 * One notebook block. "card" is the compact form used in lists (the whole
@@ -20,7 +21,9 @@
 		mode = 'card',
 		href,
 		valueHref,
-		imageHref
+		imageHref,
+		documents = [],
+		documentHref
 	}: {
 		block: Block;
 		/** All the vehicle's blocks, to show the values steps refer to. */
@@ -32,7 +35,27 @@
 		valueHref?: (id: string) => string;
 		/** Address of a stored image. */
 		imageHref?: (id: string) => string;
+		/** The vehicle's documents, for manual pages and sources. */
+		documents?: VehicleDocument[];
+		/** The viewer at a page; `block` marks it as opened from this block. */
+		documentHref?: (id: string, page: number, block?: string) => string;
 	} = $props();
+
+	const docOf = (id: string) => documents.find((d) => d.id === id);
+	const manual = $derived(block.type === 'manualPage' ? docOf(block.documentId) : undefined);
+	const heading = $derived(
+		block.title ||
+			(block.type === 'manualPage' && manual
+				? `${manual.title}, ${pageText(block.page, manual.pageLabels)}`
+				: blockTitle(block))
+	);
+	/** Manual pages open the page itself; everything else opens the block. */
+	const coverHref = $derived(
+		block.type === 'manualPage' && manual && documentHref
+			? documentHref(manual.id, block.page, block.id)
+			: href
+	);
+	const source = $derived(block.source ? docOf(block.source.documentId) : undefined);
 
 	const card = $derived(mode === 'card');
 	const STEPS_IN_CARD = 3;
@@ -63,24 +86,24 @@
 	{#if block.type === 'value' && !conditional}
 		<div class="value-row">
 			<h3 class="title">
-				{#if card && href}
+				{#if card && coverHref}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
-					<a class="cover" {href}>{blockTitle(block)}</a>
-				{:else}{blockTitle(block)}{/if}
+					<a class="cover" href={coverHref}>{heading}</a>
+				{:else}{heading}{/if}
 			</h3>
 			<p class="big num">{valueSummary(block)}</p>
 		</div>
 	{:else}
 		{#if block.title || block.type !== 'note'}
 			<h3 class="title">
-				{#if card && href}
+				{#if card && coverHref}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
-					<a class="cover" {href}>{blockTitle(block)}</a>
-				{:else}{blockTitle(block)}{/if}
+					<a class="cover" href={coverHref}>{heading}</a>
+				{:else}{heading}{/if}
 			</h3>
-		{:else if card && href}
+		{:else if card && coverHref}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
-			<a class="cover visually-hidden" {href}>{blockTitle(block)}</a>
+			<a class="cover visually-hidden" href={coverHref}>{heading}</a>
 		{/if}
 
 		{#if block.type === 'value'}
@@ -149,7 +172,24 @@
 			</p>
 			{#if block.note}<p class="note" class:clamp={card}>{block.note}</p>{/if}
 		{:else if block.type === 'manualPage'}
-			<p class="small muted">Manual page {block.page}. The document isn't in this app yet.</p>
+			{#if manual}
+				{#if block.title}
+					<p class="small muted">
+						{manual.title}, {pageText(block.page, manual.pageLabels, !card)}
+					</p>
+				{:else if !card}
+					<p class="small muted">{pageText(block.page, manual.pageLabels, true)}</p>
+				{/if}
+				{#if !card && documentHref}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+					<a class="open-page" href={documentHref(manual.id, block.page)}>Open the page</a>
+				{/if}
+			{:else}
+				<p class="small muted">
+					Page {block.page} of a document that isn't in this app any more. Edit the block to pick another
+					one.
+				</p>
+			{/if}
 		{:else if block.type === 'image'}
 			{#if imageHref}
 				{#if card}
@@ -172,6 +212,18 @@
 			{/if}
 			{#if block.caption}<p class="note" class:clamp={card}>{block.caption}</p>{/if}
 		{/if}
+	{/if}
+
+	{#if !card && block.source}
+		<p class="small muted">
+			From
+			{#if source && documentHref}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
+				<a href={documentHref(source.id, block.source.page)}>
+					{source.title}, {pageText(block.source.page, source.pageLabels)}
+				</a>
+			{:else}page {block.source.page} of a document{/if}
+		</p>
 	{/if}
 
 	{#if !card && block.tags.length}
@@ -370,6 +422,19 @@
 
 	.picture-link {
 		display: block;
+	}
+
+	.open-page {
+		align-self: flex-start;
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		padding: 0 var(--space-5);
+		border-radius: var(--radius-sm);
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+		text-decoration: none;
 	}
 
 	.tags {

@@ -77,7 +77,7 @@ describe('export and import', () => {
 	it('marks the wrapper with its format', () => {
 		expect(exportVehicle(sample(), 'dev')).toMatchObject({
 			format: EXPORT_FORMAT,
-			formatVersion: 2,
+			formatVersion: 3,
 			appVersion: 'dev'
 		});
 	});
@@ -188,7 +188,7 @@ describe('images in Wrenchlog files', () => {
 
 	it('carries pictures and brings them back', () => {
 		const exported = exportVehicle(withImages(), 'dev', [{ id: 'i1', bytes: png }]);
-		expect(exported.formatVersion).toBe(2);
+		expect(exported.formatVersion).toBe(3);
 		expect(exported.images).toEqual([{ id: 'i1', data: Buffer.from(png).toString('base64') }]);
 		const { file, images } = readImport(text(exported));
 		expect(images.map((i) => [i.id, [...i.bytes]])).toEqual([['i1', [...png]]]);
@@ -205,5 +205,61 @@ describe('images in Wrenchlog files', () => {
 		const { file, images } = readImport(text(exported));
 		expect(images).toEqual([]);
 		expect(file.blocks).toEqual([]);
+	});
+});
+
+describe('documents in Wrenchlog files', () => {
+	const T = '2027-01-01T00:00:00.000Z';
+	const pdf = new TextEncoder().encode('%PDF-1.4\nmade-up\n%%EOF');
+
+	function withDocuments() {
+		const file = sample();
+		const base = {
+			sectionId: null,
+			order: 0,
+			title: '',
+			tags: [],
+			pinned: false,
+			taskIds: [],
+			createdAt: T,
+			updatedAt: T
+		};
+		const doc = { fileName: 'm.pdf', pageCount: 3, pageLabels: [], createdAt: T };
+		file.documents = [
+			{ ...doc, id: 'd1', title: 'Manual', fingerprint: '0'.repeat(64) },
+			{ ...doc, id: 'd2', title: 'Left out', fingerprint: '1'.repeat(64) }
+		];
+		file.blocks = [
+			{ ...base, id: 'b1', type: 'manualPage', documentId: 'd1', page: 2 },
+			{ ...base, id: 'b2', type: 'manualPage', documentId: 'd2', page: 1 },
+			{ ...base, id: 'b3', type: 'note', text: 'x', source: { documentId: 'd1', page: 2 } },
+			{ ...base, id: 'b4', type: 'note', text: 'y', source: { documentId: 'd2', page: 1 } }
+		];
+		return file;
+	}
+
+	it('carries PDFs; documents left out keep their manual page blocks', () => {
+		const exported = exportVehicle(withDocuments(), 'dev', [], [{ id: 'd1', bytes: pdf }]);
+		const { file, documents } = readImport(text(exported));
+		expect(documents.map((d) => [d.id, [...d.bytes]])).toEqual([['d1', [...pdf]]]);
+		expect(file.documents.map((d) => d.id)).toEqual(['d1']);
+		// The fingerprint is worked out again from the file itself.
+		expect(file.documents[0].fingerprint).toMatch(/^[0-9a-f]{64}$/);
+		expect(file.documents[0].fingerprint).not.toBe('0'.repeat(64));
+		expect(file.blocks.map((b) => b.id)).toEqual(['b1', 'b2', 'b3', 'b4']);
+		expect(file.blocks.find((b) => b.id === 'b3')?.source).toEqual({ documentId: 'd1', page: 2 });
+		expect(file.blocks.find((b) => b.id === 'b4')?.source).toBeUndefined();
+	});
+
+	it('drops files that are not PDFs', () => {
+		const exported = exportVehicle(
+			withDocuments(),
+			'dev',
+			[],
+			[{ id: 'd1', bytes: new TextEncoder().encode('<html>') }]
+		);
+		const { file, documents } = readImport(text(exported));
+		expect(documents).toEqual([]);
+		expect(file.documents).toEqual([]);
 	});
 });

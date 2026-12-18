@@ -59,6 +59,8 @@
 	const overdueKm = $derived(s.remainingKm !== undefined && s.remainingKm < 0);
 	const overdueTime = $derived(s.remainingDays !== undefined && s.remainingDays < 0);
 	const imageHref = (id: string) => resolve('/v/[slug]/images/[id]', { slug: data.slug, id });
+	const documentHref = (id: string, page: number, block?: string) =>
+		`${resolve('/v/[slug]/documents/[id]', { slug: data.slug, id })}?page=${page}${block ? `&block=${block}` : ''}`;
 </script>
 
 <svelte:head>
@@ -142,6 +144,8 @@
 					<li>
 						<NotebookBlock
 							{imageHref}
+							{documentHref}
+							documents={data.file.documents}
 							block={b}
 							blocks={data.file.blocks}
 							href={resolve('/v/[slug]/notebook/[id]', { slug: data.slug, id: b.id })}

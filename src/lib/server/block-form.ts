@@ -15,8 +15,10 @@ import {
 	MAX_TAGS,
 	type Block,
 	type BlockType,
-	type StoredImage
+	type StoredImage,
+	type VehicleDocument
 } from '../schemas/notebook';
+import { findPage, pageLabel } from '../domain/page-labels';
 import type { VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
 import { ImageError, saveImage } from './images';
@@ -34,7 +36,8 @@ export const EDITABLE_TYPES = [
 	'note',
 	'checklist',
 	'link',
-	'image'
+	'image',
+	'manualPage'
 ] as const;
 export type EditableType = (typeof EDITABLE_TYPES)[number];
 
@@ -53,7 +56,12 @@ export interface BlockFields {
 }
 
 /** Reads the form. Problems are recorded on `f`; check f.ok() before using the result. */
-export function readBlockFields(f: Form, type: EditableType, previous?: Block): BlockFields {
+export function readBlockFields(
+	f: Form,
+	type: EditableType,
+	previous?: Block,
+	documents: VehicleDocument[] = []
+): BlockFields {
 	const title =
 		f.text('title', {
 			label: 'a title',
@@ -145,6 +153,18 @@ export function readBlockFields(f: Form, type: EditableType, previous?: Block): 
 			Object.assign(content, { url, note: f.text('note', { label: 'the note', max: 500 }) ?? '' });
 			break;
 		}
+		case 'manualPage': {
+			const documentId = f.text('document', { label: 'the document', required: true, max: 64 });
+			const document = documents.find((d) => d.id === documentId);
+			if (documentId && !document) f.fail('document', 'Choose a document');
+			const typed = f.text('page', { label: 'the page', required: true, max: 40 });
+			const page =
+				document && typed ? findPage(typed, document.pageLabels, document.pageCount) : undefined;
+			if (document && typed && page === undefined)
+				f.fail('page', `No such page in “${document.title}”`);
+			Object.assign(content, { documentId, page });
+			break;
+		}
 		case 'image':
 			// The picture itself is uploaded separately (see withImage); editing keeps it unless replaced.
 			Object.assign(content, {
@@ -200,7 +220,10 @@ export function buildBlock(file: VehicleFile, fields: BlockFields, existing?: Bl
 }
 
 /** A block as form values, to edit it. */
-export function blockValues(block: Block): Record<string, string> {
+export function blockValues(
+	block: Block,
+	documents: VehicleDocument[] = []
+): Record<string, string> {
 	const values: Record<string, string> = {
 		title: block.title,
 		tags: block.tags.join(', '),
@@ -232,6 +255,14 @@ export function blockValues(block: Block): Record<string, string> {
 			break;
 		case 'image':
 			values.caption = block.caption;
+			break;
+		case 'manualPage':
+			values.document = block.documentId;
+			// As the printed number when there is one, which is what's typed back.
+			values.page = pageLabel(
+				block.page,
+				documents.find((d) => d.id === block.documentId)?.pageLabels ?? []
+			);
 			break;
 	}
 	return values;

@@ -14,6 +14,7 @@
 	);
 	const task = $derived(data.file.tasks.find((t) => t.id === page.url.searchParams.get('task')));
 	const kinds = BLOCK_KINDS.filter((k) => !k.later);
+	const noDocuments = $derived(data.file.documents.length === 0);
 </script>
 
 <svelte:head>
@@ -32,20 +33,27 @@
 	<ul class="kinds">
 		{#each kinds as k (k.type)}
 			<li>
-				<a
-					href="{resolve('/v/[slug]/notebook/new/[type]', {
-						slug: data.slug,
-						type: k.type
-					})}{carry}"
-				>
-					<span class="glyph num" aria-hidden="true">{k.glyph}</span>
-					<span class="name">{k.name}</span>
-					<span class="hint">{k.hint}</span>
-				</a>
+				{#if k.type === 'manualPage' && noDocuments}
+					<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
+						<span class="glyph num" aria-hidden="true">{k.glyph}</span>
+						<span class="name">{k.name}</span>
+						<span class="hint">Upload a manual first</span>
+					</a>
+				{:else}
+					<a
+						href="{resolve('/v/[slug]/notebook/new/[type]', {
+							slug: data.slug,
+							type: k.type
+						})}{carry}"
+					>
+						<span class="glyph num" aria-hidden="true">{k.glyph}</span>
+						<span class="name">{k.name}</span>
+						<span class="hint">{k.hint}</span>
+					</a>
+				{/if}
 			</li>
 		{/each}
 	</ul>
-	<p class="muted small">Manual pages come with document uploads.</p>
 </main>
 
 <style>

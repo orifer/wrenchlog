@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { buildBlock, isEditable, readBlockFields, withImage } from '#lib/server/block-form.js';
 import { readForm } from '#lib/server/form.js';
 import { deleteImageFiles } from '#lib/server/images.js';
-import { changeVehicle } from '#lib/server/vehicle-page.js';
+import { changeVehicle, requireVehicle } from '#lib/server/vehicle-page.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ params, url }) => {
@@ -10,7 +10,10 @@ export const load: PageServerLoad = ({ params, url }) => {
 	return {
 		type: params.type,
 		section: url.searchParams.get('section') ?? '',
-		task: url.searchParams.get('task') ?? ''
+		task: url.searchParams.get('task') ?? '',
+		// From the viewer: the document and page to bookmark.
+		document: url.searchParams.get('document') ?? '',
+		page: url.searchParams.get('page') ?? ''
 	};
 };
 
@@ -20,7 +23,8 @@ export const actions: Actions = {
 		const type = params.type;
 		const form = await request.formData();
 		const f = readForm(form);
-		const fields = readBlockFields(f, type);
+		const { documents } = await requireVehicle(params.slug);
+		const fields = readBlockFields(f, type, undefined, documents);
 		const image = await withImage(params.slug, form, f, fields);
 		if (!f.ok()) {
 			if (image) await deleteImageFiles(params.slug, [image.id]);

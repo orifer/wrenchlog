@@ -44,3 +44,9 @@ export function slugify(name: string): string {
 		.replace(/-+$/, '');
 	return slug || 'vehicle';
 }
+
+/** A document (PDF) of a vehicle: documents/<id>.pdf. */
+export function documentPath(slug: string, id: string): string {
+	if (!FILE_ID.test(id)) throw new Error(`Invalid document id: ${id}`);
+	return join(vehicleDir(slug), 'documents', `${id}.pdf`);
+}
