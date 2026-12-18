@@ -5,6 +5,8 @@ import type { Session } from '#lib/server/auth/sessions.js';
 declare global {
 	/** Set at build time from APP_VERSION, "dev" otherwise. */
 	const __APP_VERSION__: string;
+	/** Where PDF.js finds its decoders, fonts and character maps (see vite.config.ts). */
+	const __PDFJS_ASSETS__: string;
 
 	namespace App {
 		// interface Error {}

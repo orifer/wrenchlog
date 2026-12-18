@@ -5,7 +5,7 @@
 		PDFDocumentProxy,
 		RenderTask
 	} from 'pdfjs-dist/legacy/build/pdf.mjs';
-	import { loadPdfJs } from '../pdf';
+	import { documentOptions, loadPdfJs } from '../pdf';
 
 	/**
 	 * Shows one page of a PDF at a time, fitted to the width, with zoom. Only
@@ -35,6 +35,7 @@
 			try {
 				const pdfjs = await loadPdfJs();
 				loadingTask = pdfjs.getDocument({
+					...documentOptions(),
 					url,
 					// Fetch byte ranges for the pages shown instead of the whole file.
 					disableAutoFetch: true,

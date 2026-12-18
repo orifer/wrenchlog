@@ -176,7 +176,9 @@ and blocks. `images` holds the picture files that `vehicle.images` describes
 (format version 2), and `documents` the PDF files that `vehicle.documents`
 describes (format version 3). Older files have neither and still import. An
 export can leave the PDFs out (`?documents=0`, "Export without documents" in
-More) to keep the file small.
+More) to keep the file small. Files travel as base64 (a third larger) and imports
+are limited to 95 MB, so More warns when a full export would be too large to
+import and suggests leaving the documents out.
 
 Importing refuses files from newer versions and files that don't match the
 schema (the message says where). It also tidies references to groups, tasks or

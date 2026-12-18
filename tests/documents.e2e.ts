@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 /** A small made-up PDF: `pages` letter-size pages, each saying "Made-up page N". */
@@ -166,4 +167,14 @@ test('manuals travel in the export unless left out', async ({ page }, info) => {
 		.first()
 		.click();
 	await expect(sheet(page)).toHaveAttribute('aria-label', 'Page 1 of 2');
+});
+
+test('PDF.js decoders for scanned pages are served by the app', async ({ request }) => {
+	const { version } = JSON.parse(readFileSync('node_modules/pdfjs-dist/package.json', 'utf8')) as {
+		version: string;
+	};
+	for (const file of ['wasm/jbig2.wasm', 'wasm/openjpeg.wasm', 'standard_fonts/FoxitFixed.pfb']) {
+		const res = await request.get(`/_app/immutable/pdfjs-${version}/${file}`);
+		expect(res.status(), file).toBe(200);
+	}
 });

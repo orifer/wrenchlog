@@ -20,12 +20,31 @@ export function loadPdfJs(): Promise<typeof PdfJs> {
 	return loading;
 }
 
+/**
+ * Options every document needs: where to find the decoders for scanned pages
+ * (JBIG2, JPEG 2000), the standard fonts, character maps and colour profiles.
+ * Without them, scanned manuals show blank pages.
+ */
+export function documentOptions() {
+	const at = (folder: string) => new URL(`${__PDFJS_ASSETS__}${folder}/`, location.href).href;
+	return {
+		wasmUrl: at('wasm'),
+		standardFontDataUrl: at('standard_fonts'),
+		cMapUrl: at('cmaps'),
+		cMapPacked: true,
+		iccUrl: at('iccs')
+	};
+}
+
 /** Page count and any page labels of a PDF chosen for upload. */
 export async function readPdfInfo(
 	file: File
 ): Promise<{ pageCount: number; labels: string[] | null; title?: string }> {
 	const pdfjs = await loadPdfJs();
-	const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) });
+	const loadingTask = pdfjs.getDocument({
+		...documentOptions(),
+		data: new Uint8Array(await file.arrayBuffer())
+	});
 	const doc = await loadingTask.promise;
 	try {
 		const [labels, meta] = await Promise.all([
