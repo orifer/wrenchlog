@@ -194,6 +194,32 @@ describe('averageKmPerDay', () => {
 		});
 		expect(averageKmPerDay([], '2027-06-01', 365)).toBeNull();
 	});
+
+	it('works out the odometer at the start of the window between readings', () => {
+		// One old reading, then a busy year, then a quiet one: the window sees the quiet one.
+		const sparse = [
+			{ date: '2020-01-01', km: 0 },
+			{ date: '2026-01-01', km: 60_000 },
+			{ date: '2026-12-01', km: 61_000 }
+		];
+		const rate = averageKmPerDay(sparse, '2026-12-01', 365);
+		expect(rate?.source).toBe('readings');
+		// Starting from 2020 gave 24 km a day. From the odometer worked out for
+		// 1 Dec 2025 (about 59,150 km) it is about 1,850 km in 365 days.
+		expect(rate!.value).toBeCloseTo(5.07, 1);
+	});
+
+	it("doesn't take a vehicle standing still as its pace", () => {
+		const parked = [
+			{ date: '2026-09-01', km: 12_000 },
+			{ date: '2026-12-01', km: 12_001 }
+		];
+		expect(averageKmPerDay(parked, '2026-12-01', 365, 3650)).toEqual({
+			value: 10,
+			source: 'estimate'
+		});
+		expect(averageKmPerDay(parked, '2026-12-01', 365)).toBeNull();
+	});
 });
 
 describe('readings', () => {
@@ -203,8 +229,8 @@ describe('readings', () => {
 			[service({ date: '2027-01-01', km: 1000 }), service({ id: 'x', date: '2027-03-01' })]
 		);
 		expect(r).toEqual([
-			{ date: '2027-01-01', km: 1000 },
-			{ date: '2027-02-01', km: 1500 }
+			{ date: '2027-01-01', km: 1000, from: { kind: 'service', id: 's1' } },
+			{ date: '2027-02-01', km: 1500, from: { kind: 'reading', id: 'o' } }
 		]);
 		expect(currentKm(r)).toBe(1500);
 		expect(currentKm([])).toBeUndefined();

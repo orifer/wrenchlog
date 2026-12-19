@@ -82,6 +82,13 @@ export function formatMonths(months: number): string {
 	return months === 1 ? '1 month' : `${months} months`;
 }
 
+/** An interval in months after "Every": "year", "month", "2 years", "18 months". */
+export function formatEveryMonths(months: number): string {
+	if (months === 12) return 'year';
+	if (months === 1) return 'month';
+	return formatMonths(months);
+}
+
 export function formatMoney(value: number, currency: string): string {
 	try {
 		return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(value);

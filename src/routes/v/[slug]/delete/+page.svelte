@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TextField } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+
+	const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 </script>
 
 <svelte:head>
@@ -16,8 +18,9 @@
 <main class="page">
 	<p>
 		This deletes <strong>{data.file.vehicle.name}</strong> with its
-		{data.file.tasks.length} tasks, {data.file.services.length} service records and
-		{data.file.odometer.length} odometer readings. It can't be undone, except from a backup.
+		{count(data.file.tasks.length, 'task')}, {count(data.file.services.length, 'service record')}
+		and {count(data.file.odometer.length, 'odometer reading')}. It can't be undone, except from a
+		backup.
 	</p>
 	<p class="muted small">Sold it? Archiving keeps the history out of the way instead.</p>
 	<form method="POST" class="stack" use:enhance>

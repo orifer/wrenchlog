@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { Button, PageHeader, TextField } from '#lib';
+	import { Button, KmCheck, PageHeader, TextField } from '#lib';
 	import { formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -32,6 +32,12 @@
 				: undefined}
 			value={form?.values?.km ?? ''}
 			error={form?.errors?.km}
+		/>
+		<KmCheck
+			entry={form?.kmEntry}
+			confirm={form?.confirmKm}
+			value={form?.values?.km ?? ''}
+			unit={data.units.distance}
 		/>
 		<TextField
 			label="Date"

@@ -185,18 +185,24 @@ export function formatValues(values: ValueEntry[]): string {
 
 /**
  * A table typed or pasted as text: the first line holds the column names, cells
- * are separated by tabs (pasted from a spreadsheet) or by "|".
+ * are separated by tabs (pasted from a spreadsheet) or by "|". An empty first
+ * cell, as above row labels, is kept. "\|" is a "|" inside a cell.
  */
 export function parseTable(text: string): { columns: string[]; rows: string[][] } {
 	const rows = text
 		.split(/\r?\n/)
 		.filter((l) => l.trim())
 		.map((line) => {
-			const cells = line.includes('\t') ? line.split('\t') : line.split('|');
-			// "| a | b |" has empty cells at both ends.
-			if (!line.includes('\t') && line.trim().startsWith('|')) cells.shift();
-			if (!line.includes('\t') && line.trim().endsWith('|')) cells.pop();
-			return cells.map((c) => c.trim());
+			if (line.includes('\t')) return line.split('\t').map((c) => c.trim());
+			const cells = line.split(/(?<!\\)\|/);
+			// "| a | b |" is framed: drop the empty cells at both ends, but only
+			// when the line has both, so "| Front | Rear" keeps its empty first cell.
+			const trimmed = line.trim();
+			if (trimmed.length > 1 && trimmed.startsWith('|') && trimmed.endsWith('|')) {
+				cells.shift();
+				cells.pop();
+			}
+			return cells.map((c) => c.trim().replaceAll('\\|', '|'));
 		});
 	if (!rows.length) return { columns: [], rows: [] };
 	const width = Math.max(...rows.map((r) => r.length));
@@ -205,7 +211,9 @@ export function parseTable(text: string): { columns: string[]; rows: string[][] 
 }
 
 export function formatTable(columns: string[], rows: string[][]): string {
-	return [columns, ...rows].map((r) => r.join(' | ')).join('\n');
+	return [columns, ...rows]
+		.map((r) => r.map((c) => c.replaceAll('|', '\\|')).join(' | '))
+		.join('\n');
 }
 
 export function parseTags(text: string): string[] {
@@ -289,6 +297,7 @@ export function search(file: VehicleFile, query: string): SearchResults {
 		return words.every((w) => folded.includes(w));
 	};
 	const groupName = new Map(file.groups.map((g) => [g.id, g.name]));
+	const taskName = new Map(file.tasks.map((t) => [t.id, t.name]));
 	return {
 		blocks: sortBlocks(file.blocks, file.sections).filter((b) =>
 			matches(blockText(b, file.blocks))
@@ -298,7 +307,14 @@ export function search(file: VehicleFile, query: string): SearchResults {
 			.map((t) => t.id),
 		serviceIds: [...file.services]
 			.sort((a, b) => b.date.localeCompare(a.date))
-			.filter((s) => matches([s.title, s.notes, s.vendor ?? ''].join('\n')))
+			// A record is also found by the tasks it covered, as most records have no title.
+			.filter((s) =>
+				matches(
+					[s.title, s.notes, s.vendor ?? '', ...s.taskIds.map((id) => taskName.get(id) ?? '')].join(
+						'\n'
+					)
+				)
+			)
 			.map((s) => s.id),
 		// Part numbers also match without their spaces, dots and dashes: HF204 finds HF-204.
 		partIds: [...file.parts]

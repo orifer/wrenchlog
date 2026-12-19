@@ -4,7 +4,7 @@
  */
 
 import type { Cost, VehicleFile } from '../schemas/vehicle';
-import { addMonths, daysBetween } from './dates';
+import { addDays, addMonths, daysBetween } from './dates';
 import { serviceTitle } from './overview';
 import { kmReadings, type KmReading } from './schedule';
 
@@ -51,18 +51,30 @@ export function kmOn(readings: KmReading[], date: string): number | undefined {
 	return date === before.date ? before.km : undefined;
 }
 
-/** Km ridden between two days, as far as the readings tell; undefined when they don't cover it. */
-export function kmRidden(readings: KmReading[], from: string, to: string): number | undefined {
+/** The part of a period the readings cover, clipped to their first and last day. */
+function covered(readings: KmReading[], from: string, to: string) {
 	if (readings.length < 2) return undefined;
 	const start = from < readings[0].date ? readings[0].date : from;
 	const lastDay = readings[readings.length - 1].date;
 	const end = to > lastDay ? lastDay : to;
-	if (end <= start) return undefined;
-	const a = kmOn(readings, start);
-	const b = kmOn(readings, end);
+	return end > start ? { start, end } : undefined;
+}
+
+/** Km ridden between two days, as far as the readings tell; undefined when they don't cover it. */
+export function kmRidden(readings: KmReading[], from: string, to: string): number | undefined {
+	const span = covered(readings, from, to);
+	if (!span) return undefined;
+	const a = kmOn(readings, span.start);
+	const b = kmOn(readings, span.end);
 	if (a === undefined || b === undefined || b < a) return undefined;
 	return Math.round(b - a);
 }
+
+/**
+ * Cost per km is only worked out when the readings cover at least this share
+ * of the period; otherwise a year of costs would be split over a month of riding.
+ */
+export const PER_KM_COVERAGE = 0.75;
 
 export interface CostLine {
 	kind: 'cost' | 'service';
@@ -73,6 +85,8 @@ export interface CostLine {
 	amount: number;
 	/** The latest day it counted on. */
 	date: string;
+	/** The earliest day it counted on in the period. */
+	firstInPeriod: string;
 	recurrence: Cost['recurrence'];
 	/** How many times a recurring cost counted. */
 	times: number;
@@ -89,10 +103,14 @@ export interface YearCosts {
 	/** The whole year, recurring costs still to come included. */
 	expected: number;
 	lines: CostLine[];
+	/** Costs dated after `until` in the same year, such as next month's insurance. */
+	upcoming: CostLine[];
 	byCategory: { name: string; amount: number }[];
 	maintenance: number;
 	budget?: number;
 	km?: number;
+	/** When the readings start later than the year, the day `km` counts from. */
+	kmSince?: string;
 	perKm?: number;
 }
 
@@ -110,6 +128,7 @@ function linesBetween(file: VehicleFile, from: string, to: string): CostLine[] {
 			category: cost.category,
 			amount: round(cost.amount * days.length),
 			date: days[days.length - 1],
+			firstInPeriod: days[0],
 			recurrence: cost.recurrence,
 			times: days.length,
 			each: cost.amount,
@@ -125,6 +144,7 @@ function linesBetween(file: VehicleFile, from: string, to: string): CostLine[] {
 			category: MAINTENANCE,
 			amount: s.cost,
 			date: s.date,
+			firstInPeriod: s.date,
 			recurrence: 'once',
 			times: 1,
 			each: s.cost,
@@ -150,31 +170,48 @@ export function yearCosts(file: VehicleFile, year: number, today: string): YearC
 		.sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name));
 
 	const spent = sum(lines);
-	const km = kmRidden(kmReadings(file.odometer, file.services), from, until);
+	const readings = kmReadings(file.odometer, file.services);
+	const km = until >= from ? kmRidden(readings, from, until) : undefined;
+	const span = km !== undefined ? covered(readings, from, until) : undefined;
+	const coverage = span
+		? daysBetween(span.start, span.end) / Math.max(1, daysBetween(from, until))
+		: 0;
+	const upcomingFrom = until >= from ? addDays(until, 1) : from;
 	return {
 		year,
 		until,
 		spent,
 		expected: until === end ? spent : sum(linesBetween(file, from, end)),
 		lines,
+		upcoming:
+			upcomingFrom <= end
+				? linesBetween(file, upcomingFrom, end).sort((a, b) =>
+						a.firstInPeriod.localeCompare(b.firstInPeriod)
+					)
+				: [],
 		byCategory,
 		maintenance: round(categories.get(MAINTENANCE) ?? 0),
 		budget: file.vehicle.maintenanceBudget,
 		km,
-		perKm: km ? spent / km : undefined
+		kmSince: span && span.start > from ? span.start : undefined,
+		perKm: km && coverage >= PER_KM_COVERAGE ? spent / km : undefined
 	};
 }
 
-/** Years with costs, oldest first, up to the current year. */
+/** Years with costs, oldest first: up to the current year, or later when a cost starts later. */
 export function costYears(file: VehicleFile, today: string): number[] {
 	const current = Number(today.slice(0, 4));
 	let first = current;
-	for (const c of file.costs) first = Math.min(first, Number(c.date.slice(0, 4)));
+	let last = current;
+	for (const c of file.costs) {
+		first = Math.min(first, Number(c.date.slice(0, 4)));
+		last = Math.max(last, Number(c.date.slice(0, 4)));
+	}
 	for (const s of file.services) {
 		if (s.cost !== undefined) first = Math.min(first, Number(s.date.slice(0, 4)));
 	}
 	const years: number[] = [];
-	for (let y = first; y <= current; y++) years.push(y);
+	for (let y = first; y <= last; y++) years.push(y);
 	return years;
 }
 

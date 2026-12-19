@@ -16,6 +16,7 @@ export { default as VehicleForm } from './components/VehicleForm.svelte';
 export { default as RoadAhead } from './components/RoadAhead.svelte';
 export { default as SystemsBoard } from './components/SystemsBoard.svelte';
 export { default as JobCard } from './components/JobCard.svelte';
+export { default as KmCheck } from './components/KmCheck.svelte';
 export { default as TaskForm } from './components/TaskForm.svelte';
 export { default as NotebookBlock } from './components/NotebookBlock.svelte';
 export { default as BlockForm } from './components/BlockForm.svelte';

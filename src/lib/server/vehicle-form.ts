@@ -25,8 +25,8 @@ export function readVehicleFields(f: Form): VehicleFields {
 			max: 1_000_000
 		}),
 		notes: f.text('notes', { label: 'notes', max: 10_000 }) ?? '',
-		maintenanceBudget: f.decimal('maintenanceBudget', { label: 'the budget', max: 10_000_000 }),
-		workshopPrice: f.decimal('workshopPrice', { label: 'the workshop price', max: 10_000_000 })
+		maintenanceBudget: f.money('maintenanceBudget', { label: 'the budget', max: 10_000_000 }),
+		workshopPrice: f.money('workshopPrice', { label: 'the workshop price', max: 10_000_000 })
 	};
 }
 

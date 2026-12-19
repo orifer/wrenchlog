@@ -18,7 +18,9 @@
 	const index = $derived(data.years.indexOf(c.year));
 	const previous = $derived(index > 0 ? data.years[index - 1] : undefined);
 	const next = $derived(index < data.years.length - 1 ? data.years[index + 1] : undefined);
-	const current = $derived(c.year === data.years[data.years.length - 1]);
+	const thisYear = $derived(Number(data.today.slice(0, 4)));
+	const current = $derived(c.year === thisYear);
+	const future = $derived(c.year > thisYear);
 	const top = $derived(c.byCategory[0]?.amount ?? 0);
 	const yearUrl = (year: number) =>
 		`${resolve('/v/[slug]/costs', { slug: data.slug })}?year=${year}`;
@@ -29,6 +31,14 @@
 		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
 		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
 		return `${every} since ${formatMonth(l.firstDate)}${times}`;
+	}
+
+	/** A cost still to come: when it next counts, and how often until the end of the year. */
+	function upcomingLine(l: CostLine): string {
+		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}`;
+		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
+		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
+		return `${every}, next on ${formatDate(l.firstInPeriod)}${times}`;
 	}
 
 	function href(l: CostLine): string {
@@ -74,8 +84,12 @@
 			{#if perDistance !== undefined}<span>
 					<b class="num">{money(perDistance)}</b> per {u}
 				</span>{/if}
-			{#if c.km !== undefined}<span><b class="num">{formatKm(c.km, u)}</b> {u} ridden</span>{/if}
-			{#if current && c.expected > c.spent}
+			{#if c.km !== undefined}<span>
+					<b class="num">{formatKm(c.km, u)}</b>
+					{u} ridden{#if c.kmSince}
+						since {formatDate(c.kmSince)}{/if}
+				</span>{/if}
+			{#if (current || future) && c.expected > c.spent}
 				<span><b class="num">{money(c.expected)}</b> expected for the year</span>
 			{/if}
 		</p>
@@ -91,6 +105,26 @@
 			</p>
 		{/if}
 	</section>
+
+	{#if c.upcoming.length}
+		<section>
+			<h2 class="label">Coming up in {c.year}</h2>
+			<ul class="lines">
+				{#each c.upcoming as l (l.kind + l.id)}
+					<li>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href() resolves -->
+						<a href={href(l)}>
+							<span class="what">
+								<span class="title">{l.title}</span>
+								<span class="muted small">{upcomingLine(l)}</span>
+							</span>
+							<span class="num amount">{money(l.amount)}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if c.byCategory.length}
 		<section>
@@ -125,7 +159,7 @@
 				{/each}
 			</ul>
 		</section>
-	{:else}
+	{:else if !c.upcoming.length}
 		<p class="muted">
 			Nothing in {c.year} yet. Add insurance, tax and other costs here; costs entered when you log a service
 			count too.

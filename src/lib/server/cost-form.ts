@@ -13,7 +13,7 @@ export function readCostFields(f: Form): CostFields | undefined {
 	const picked = f.text('category', { label: 'the category', max: 40 });
 	const category = typed ?? (picked && picked !== 'other' ? picked : undefined);
 	if (!category && !f.errors.categoryOther) f.fail('categoryOther', 'Pick a category or type one');
-	const amount = f.decimal('amount', { label: 'the amount', required: true, max: 10_000_000 });
+	const amount = f.money('amount', { label: 'the amount', required: true, max: 10_000_000 });
 	const date = f.date('date', { label: 'the date', required: true });
 	const recurrence = f.choice('recurrence', COST_RECURRENCES, 'once');
 	const endDate = recurrence === 'once' ? undefined : f.date('endDate', { label: 'the end date' });

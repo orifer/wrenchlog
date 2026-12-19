@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { serviceTitle } from '#lib/domain/overview.js';

@@ -15,18 +15,60 @@ interface NumberOptions {
 	max?: number;
 }
 
-/** "41,180", "41 180" and "41.180" all mean 41180. */
-function parseWhole(raw: string): number | undefined {
-	const cleaned = raw.replace(/[\s,.'_]/g, '');
-	return /^\d+$/.test(cleaned) ? Number(cleaned) : undefined;
+/** What a number parser gives back: the number, or why the text isn't one. */
+type Parsed = number | { problem: (label: string) => string };
+
+/** "1,250", "1.250" and "1.250.000": groups of three digits after the first. */
+const GROUPED = /^\d{1,3}([.,]\d{3})+$/;
+
+/**
+ * "41,180", "41 180" and "41.180" all mean 41180. A dot or comma counts as a
+ * thousands separator only when exactly three digits follow it, so "41180.5"
+ * and "1,5" are refused instead of being read as 411805 and 15.
+ */
+function parseWhole(raw: string): Parsed | undefined {
+	const cleaned = raw.replace(/[\s'_]/g, '');
+	if (/^\d+$/.test(cleaned)) return Number(cleaned);
+	if (GROUPED.test(cleaned)) return Number(cleaned.replace(/[.,]/g, ''));
+	if (/^\d+[.,]\d+$/.test(cleaned))
+		return { problem: (label) => `${capitalise(label)} must be a whole number, without decimals` };
+	return undefined;
 }
 
-/** "48.80" and "48,80" both mean 48.8. */
-function parseDecimal(raw: string): number | undefined {
-	let cleaned = raw.replace(/[\s_]/g, '');
-	if (!cleaned.includes('.')) cleaned = cleaned.replace(',', '.');
-	else cleaned = cleaned.replace(/,/g, '');
-	return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : undefined;
+/**
+ * "48.80" and "48,80" both mean 48.8. With both separators, the last one is
+ * the decimal: "1.250,50" and "1,250.50" are both 1250.5. A single separator
+ * followed by exactly three digits, as in "1.250", could be either. Amounts of
+ * money never have three decimals, so there it is refused with a question;
+ * other numbers, such as a voltage, read it as decimals.
+ */
+function parseDecimal(raw: string, money = false): Parsed | undefined {
+	const cleaned = raw.replace(/[\s'_]/g, '');
+	if (/^\d+$/.test(cleaned)) return Number(cleaned);
+	const last = Math.max(cleaned.lastIndexOf('.'), cleaned.lastIndexOf(','));
+	if (last < 0) return undefined;
+	const whole = cleaned.slice(0, last);
+	const fraction = cleaned.slice(last + 1);
+	const sep = cleaned[last];
+	const other = sep === '.' ? ',' : '.';
+
+	if (whole.includes(other)) {
+		// Both kinds: the other one only groups thousands.
+		if (!GROUPED.test(whole) || whole.includes(sep) || !/^\d+$/.test(fraction)) return undefined;
+		return Number(`${whole.replace(/[.,]/g, '')}.${fraction}`);
+	}
+	if (whole.includes(sep)) {
+		// The same separator more than once: thousands, as in "1.250.000".
+		return GROUPED.test(cleaned) ? Number(cleaned.replace(/[.,]/g, '')) : undefined;
+	}
+	if (!/^\d+$/.test(whole) || !/^\d+$/.test(fraction)) return undefined;
+	if (money && fraction.length === 3 && whole !== '0') {
+		return {
+			problem: () =>
+				`Is that ${whole}${fraction}? Write it as ${whole}${fraction}, or with two decimals, such as ${whole},${fraction.slice(0, 2)}`
+		};
+	}
+	return Number(`${whole}.${fraction}`);
 }
 
 /** `distance`: the unit km fields are entered in (Settings → Units); they're stored in km. */
@@ -41,7 +83,7 @@ export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {})
 
 	function number(
 		name: string,
-		parse: (raw: string) => number | undefined,
+		parse: (raw: string) => Parsed | undefined,
 		opts: NumberOptions,
 		kind: string
 	): number | undefined {
@@ -53,6 +95,10 @@ export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {})
 		const n = parse(value);
 		if (n === undefined) {
 			errors[name] = `${capitalise(opts.label)} must be ${kind}`;
+			return undefined;
+		}
+		if (typeof n === 'object') {
+			errors[name] = n.problem(opts.label);
 			return undefined;
 		}
 		if (opts.min !== undefined && n < opts.min) {
@@ -75,9 +121,20 @@ export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {})
 		},
 		text(
 			name: string,
-			opts: { label: string; required?: boolean; max: number }
+			opts: {
+				label: string;
+				required?: boolean;
+				max: number;
+				/** Keep spaces and tabs at the start of the first line, such as a table's empty first cell. */
+				keepIndent?: boolean;
+			}
 		): string | undefined {
-			const value = raw(name);
+			const given = form.get(name);
+			const value = opts.keepIndent
+				? typeof given === 'string'
+					? given.replace(/^(\s*\n)+/, '').trimEnd()
+					: ''
+				: raw(name);
 			if (!value) {
 				if (opts.required) errors[name] = `Enter ${opts.label}`;
 				return undefined;
@@ -98,6 +155,11 @@ export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {})
 		},
 		decimal(name: string, opts: NumberOptions) {
 			return number(name, parseDecimal, opts, 'a number');
+		},
+		/** An amount of money, rounded to cents. */
+		money(name: string, opts: NumberOptions) {
+			const value = number(name, (raw) => parseDecimal(raw, true), opts, 'an amount, like 104,20');
+			return value === undefined ? undefined : Math.round(value * 100) / 100;
 		},
 		date(name: string, opts: { label: string; required?: boolean }): string | undefined {
 			const value = raw(name);
