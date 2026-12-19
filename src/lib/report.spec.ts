@@ -90,6 +90,16 @@ describe('service history report', () => {
 		expect(html).toContain('<th class="num">Miles</th>');
 	});
 
+	it('lists overdue tasks under their own heading', () => {
+		const html = report();
+		const overdue = html.indexOf('<h2>Overdue</h2>');
+		const ahead = html.indexOf('<h2>Coming up</h2>');
+		expect(overdue).toBeGreaterThan(-1);
+		expect(overdue).toBeLessThan(html.indexOf('<li class="overdue">Oil &amp; filter'));
+		expect(html.indexOf('<li class="overdue">Oil &amp; filter')).toBeLessThan(ahead);
+		expect(ahead).toBeLessThan(html.indexOf('<li>Chain'));
+	});
+
 	it('has no scripts or outside resources', () => {
 		const html = report();
 		expect(html).not.toMatch(/<script|<link|src=|https?:\/\//);

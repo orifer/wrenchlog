@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { componentWarnings } from '#lib/domain/components.js';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { yearCosts } from '#lib/domain/costs.js';
 	import { formatDate, formatMoney } from '#lib/format.js';

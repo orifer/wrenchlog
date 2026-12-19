@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import type { Task, TaskGroup } from '../schemas/vehicle';
 	import Button from './Button.svelte';
 	import TaskChecklist from './TaskChecklist.svelte';

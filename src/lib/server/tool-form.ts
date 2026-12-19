@@ -11,7 +11,7 @@ export type ToolFields = Omit<Tool, 'id'>;
 export function readToolFields(f: Form): ToolFields | undefined {
 	const name = f.text('name', { label: 'the name', required: true, max: 120 });
 	const owned = f.choice('owned', ['yes', 'no'] as const, 'yes') === 'yes';
-	const price = f.decimal('price', { label: 'the price', max: 10_000_000 });
+	const price = f.money('price', { label: 'the price', max: 10_000_000 });
 	const links = readLinks(f);
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
 	const taskIds = [...new Set(f.all('tasks'))];

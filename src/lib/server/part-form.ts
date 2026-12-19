@@ -39,7 +39,7 @@ export function readPartFields(f: Form): PartFields | undefined {
 
 	const links = readLinks(f);
 	const quantity = f.text('quantity', { label: 'how many', max: 40 });
-	const price = f.decimal('price', { label: 'the price', max: 10_000_000 });
+	const price = f.money('price', { label: 'the price', max: 10_000_000 });
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
 	const taskIds = [...new Set(f.all('tasks'))];
 	if (!f.ok() || !name) return undefined;

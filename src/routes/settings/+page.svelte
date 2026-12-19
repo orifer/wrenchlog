@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import {
 		AppFooter,
@@ -12,6 +12,7 @@
 		TextField
 	} from '#lib';
 	import { field } from '#lib/forms.js';
+	import { formatDate } from '#lib/format.js';
 	import type { Theme } from '#lib/theme.js';
 	import type { PageProps } from './$types';
 
@@ -23,13 +24,7 @@
 		{ value: 'auto', label: 'Auto', hint: 'Follow this device' }
 	];
 
-	function lastSeen(iso: string): string {
-		return new Date(iso).toLocaleDateString(undefined, {
-			day: 'numeric',
-			month: 'short',
-			year: 'numeric'
-		});
-	}
+	const lastSeen = (iso: string) => formatDate(iso.slice(0, 10));
 
 	const message = (section: string) =>
 		form && 'section' in form && form.section === section ? form : null;

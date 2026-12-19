@@ -5,6 +5,7 @@
 
 import type { ScheduleSettings } from '../schemas/settings';
 import type { ServiceRecord, Task, VehicleFile } from '../schemas/vehicle';
+import { daysBetween } from './dates';
 import {
 	averageKmPerDay,
 	bundleUpcoming,
@@ -20,8 +21,14 @@ import {
 	type ScheduledTask
 } from './schedule';
 
+/** A last reading older than this makes km-based dates unreliable, so the header says how old it is. */
+export const STALE_READING_DAYS = 30;
+
 export interface Overview {
 	currentKm?: number;
+	/** When the current odometer was read, and whether that was long enough ago to say so. */
+	currentKmDate?: string;
+	currentKmStale: boolean;
 	kmPerDay: KmPerDay | null;
 	/** Every task, most urgent first. */
 	items: ScheduledTask[];
@@ -54,6 +61,7 @@ function byUrgency(a: ScheduledTask, b: ScheduledTask): number {
 export function overview(file: VehicleFile, settings: ScheduleSettings, today: string): Overview {
 	const readings = kmReadings(file.odometer, file.services);
 	const km = currentKm(readings);
+	const kmDate = readings.findLast((r) => r.km === km)?.date;
 	const kmPerDay = averageKmPerDay(
 		readings,
 		today,
@@ -80,6 +88,8 @@ export function overview(file: VehicleFile, settings: ScheduleSettings, today: s
 
 	return {
 		currentKm: km,
+		currentKmDate: kmDate,
+		currentKmStale: kmDate !== undefined && daysBetween(kmDate, today) > STALE_READING_DAYS,
 		kmPerDay,
 		items,
 		overdue,

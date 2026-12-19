@@ -35,6 +35,70 @@ describe('readForm', () => {
 		expect(f.decimal('c', { label: 'cost' })).toBe(48.8);
 	});
 
+	it('refuses a decimal in a whole-number field instead of reading it ten times too big', () => {
+		const f = readForm(
+			form([
+				['a', '41180.5'],
+				['b', '1,5'],
+				['c', '1.250.000'],
+				['d', '12,50']
+			])
+		);
+		expect(f.whole('a', { label: 'the odometer' })).toBeUndefined();
+		expect(f.whole('b', { label: 'the time interval' })).toBeUndefined();
+		expect(f.whole('c', { label: 'km' })).toBe(1250000);
+		expect(f.whole('d', { label: 'km' })).toBeUndefined();
+		expect(f.errors.a).toBe('The odometer must be a whole number, without decimals');
+		expect(f.errors.b).toBe('The time interval must be a whole number, without decimals');
+	});
+
+	it('reads amounts written the Spanish or the English way', () => {
+		const f = readForm(
+			form([
+				['a', '1.250,50'],
+				['b', '1,250.50'],
+				['c', '1 250,50'],
+				['d', '104,20'],
+				['e', '0,5'],
+				['f', '1.234.567,89'],
+				['g', '29']
+			])
+		);
+		expect(f.money('a', { label: 'the amount' })).toBe(1250.5);
+		expect(f.money('b', { label: 'the amount' })).toBe(1250.5);
+		expect(f.money('c', { label: 'the amount' })).toBe(1250.5);
+		expect(f.money('d', { label: 'the amount' })).toBe(104.2);
+		expect(f.money('e', { label: 'the amount' })).toBe(0.5);
+		expect(f.money('f', { label: 'the amount' })).toBe(1234567.89);
+		expect(f.money('g', { label: 'the amount' })).toBe(29);
+		expect(f.ok()).toBe(true);
+	});
+
+	it('asks about an amount that could be thousands or decimals, and rounds to cents', () => {
+		const f = readForm(
+			form([
+				['a', '1.250'],
+				['b', '1,234'],
+				['c', '12.345'],
+				['d', '0.125'],
+				['e', '1.2.3'],
+				['f', '1,250.50.1']
+			])
+		);
+		expect(f.money('a', { label: 'the amount' })).toBeUndefined();
+		expect(f.errors.a).toBe('Is that 1250? Write it as 1250, or with two decimals, such as 1,25');
+		expect(f.money('b', { label: 'the amount' })).toBeUndefined();
+		expect(f.money('c', { label: 'the amount' })).toBeUndefined();
+		expect(f.money('d', { label: 'the amount' })).toBe(0.13);
+		expect(f.money('e', { label: 'the amount' })).toBeUndefined();
+		expect(f.money('f', { label: 'the amount' })).toBeUndefined();
+	});
+
+	it('reads three decimals as decimals outside money', () => {
+		const f = readForm(form([['volts', '12.650']]));
+		expect(f.decimal('volts', { label: 'the voltage' })).toBe(12.65);
+	});
+
 	it('collects a message per unusable field', () => {
 		const f = readForm(
 			form([

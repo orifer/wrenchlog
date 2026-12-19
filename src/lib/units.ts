@@ -75,10 +75,12 @@ export function convertValue(value: string, unit: string, units: Units): string 
 					: 1 / LBFT_PER_NM;
 	const numbers = value.trim().split(/\s*(?:–|-|to)\s*/);
 	if (!numbers.length || numbers.some((n) => !/^\d+(?:[.,]\d+)?$/.test(n))) return undefined;
-	const digits = to === 'bar' ? 2 : to === 'psi' ? 0 : 0;
 	const converted = numbers.map((n) => {
 		const x = Number(n.replace(',', '.')) * factor;
-		return digits ? x.toFixed(digits) : String(Math.round(x));
+		if (to === 'bar') return x.toFixed(2);
+		// Whole numbers, except small torques, where rounding would lose too much: 1.5 Nm ≈ 1.1 lb-ft.
+		if (to !== 'psi' && x < 10) return String(Math.round(x * 10) / 10);
+		return String(Math.round(x));
 	});
 	return `${converted.join('–')} ${to}`;
 }

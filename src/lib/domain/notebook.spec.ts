@@ -85,6 +85,15 @@ describe('tables', () => {
 		expect(parseTable('')).toEqual({ columns: [], rows: [] });
 		const t = parseTable('a | b\n1 | 2');
 		expect(parseTable(formatTable(t.columns, t.rows))).toEqual(t);
+		// An empty top-left cell, as pasted from a spreadsheet, keeps the columns in place.
+		const labelled = parseTable('\tFront\tRear\nSolo\t2.5\t2.9');
+		expect(labelled).toEqual({ columns: ['', 'Front', 'Rear'], rows: [['Solo', '2.5', '2.9']] });
+		// …and survives being edited and saved, even with the form trimming the text.
+		const edited = formatTable(labelled.columns, labelled.rows).trim();
+		expect(parseTable(edited)).toEqual(labelled);
+		// A "|" inside a cell round-trips.
+		const piped = { columns: ['Size', 'Note'], rows: [['M8', 'A | B']] };
+		expect(parseTable(formatTable(piped.columns, piped.rows))).toEqual(piped);
 	});
 });
 
@@ -143,7 +152,10 @@ describe('search', () => {
 		vehicle: { id: 'v', type: 'motorcycle', name: 'Test', createdAt: T, updatedAt: T },
 		groups: [{ id: 'g', name: 'Brakes', order: 0 }],
 		tasks: [{ id: 't1', groupId: 'g', name: 'Brake fluid – renew', order: 0 }],
-		services: [{ id: 'r1', date: '2027-02-01', title: 'Cambio líquido frenos' }],
+		services: [
+			{ id: 'r1', date: '2027-02-01', title: 'Cambio líquido frenos' },
+			{ id: 'r2', date: '2027-03-01', taskIds: ['t1'] }
+		],
 		blocks: [torque, pressure, steps]
 	});
 
@@ -153,6 +165,10 @@ describe('search', () => {
 		expect(search(file, 'brakes').taskIds).toEqual(['t1']);
 		expect(search(file, 'rear winter').blocks.map((b) => b.id)).toEqual(['v2']);
 		expect(search(file, 'rear summer').blocks).toEqual([]);
+	});
+
+	it('finds a service by the tasks it covered', () => {
+		expect(search(file, 'fluid').serviceIds).toEqual(['r2']);
 	});
 
 	it('finds steps by the values they show', () => {

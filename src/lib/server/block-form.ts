@@ -95,7 +95,9 @@ export function readBlockFields(
 			break;
 		}
 		case 'table': {
-			const raw = f.text('table', { label: 'the table', required: true, max: 60_000 }) ?? '';
+			const raw =
+				f.text('table', { label: 'the table', required: true, max: 60_000, keepIndent: true }) ??
+				'';
 			const { columns, rows } = parseTable(raw);
 			if (raw && !columns.length) f.fail('table', 'Enter the column names on the first line');
 			if (columns.length > 20) f.fail('table', 'Use at most 20 columns');

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { AppFooter, Button, SectionLabel, VehicleIcon } from '#lib';
 	import { formatKm } from '#lib/format.js';

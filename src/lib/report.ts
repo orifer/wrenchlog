@@ -74,6 +74,18 @@ export function buildReport({ file, overview, today, units, currency, options }:
 		.filter((i) => ['overdue', 'soon', 'ok'].includes(i.schedule.status))
 		.slice(0, COMING_UP);
 
+	const overdue = comingUp.filter((i) => i.schedule.status === 'overdue');
+	const ahead = comingUp.filter((i) => i.schedule.status !== 'overdue');
+	const taskList = (heading: string, items: typeof comingUp) =>
+		items.length
+			? `<h2>${heading}</h2>\n<ul>${items
+					.map(
+						(i) =>
+							`<li${i.schedule.status === 'overdue' ? ' class="overdue"' : ''}>${e(i.task.name)} · ${e(statusLine(i.schedule, today, unit))}</li>`
+					)
+					.join('')}</ul>`
+			: '';
+
 	const services = [...file.services].sort(
 		(a, b) => b.date.localeCompare(a.date) || (b.km ?? 0) - (a.km ?? 0)
 	);
@@ -134,16 +146,8 @@ export function buildReport({ file, overview, today, units, currency, options }:
 <h1>${e(v.name)}</h1>
 <p class="sub">Service history · ${e(formatDate(today))}</p>
 ${details.length ? `<h2>Vehicle</h2>\n<dl>${details.map(([k, val]) => `<dt>${e(k)}</dt><dd>${e(val)}</dd>`).join('')}</dl>` : ''}
-${
-	comingUp.length
-		? `<h2>Coming up</h2>\n<ul>${comingUp
-				.map(
-					(i) =>
-						`<li${i.schedule.status === 'overdue' ? ' class="overdue"' : ''}>${e(i.task.name)} · ${e(statusLine(i.schedule, today, unit))}</li>`
-				)
-				.join('')}</ul>`
-		: ''
-}
+${taskList('Overdue', overdue)}
+${taskList('Coming up', ahead)}
 <h2>Services</h2>
 ${
 	services.length

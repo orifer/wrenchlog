@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, FormMessage, PageHeader, TextAreaField, TextField } from '#lib';
+	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -69,9 +70,7 @@
 	{/key}
 
 	<p class="muted small">
-		File: {doc.fileName || 'document.pdf'}. Uploaded {new Date(doc.createdAt).toLocaleDateString(
-			'en-GB'
-		)}.
+		File: {doc.fileName || 'document.pdf'}. Uploaded {formatDate(doc.createdAt.slice(0, 10))}.
 	</p>
 
 	<form

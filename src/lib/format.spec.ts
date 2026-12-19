@@ -5,6 +5,7 @@ import {
 	formatKm,
 	formatMoney,
 	formatMonth,
+	formatEveryMonths,
 	formatMonths,
 	formatMonthly,
 	formatWhen
@@ -49,6 +50,9 @@ describe('format', () => {
 		expect(formatMonths(24)).toBe('2 years');
 		expect(formatMonths(18)).toBe('18 months');
 		expect(formatMonths(1)).toBe('1 month');
+		expect(formatEveryMonths(12)).toBe('year');
+		expect(formatEveryMonths(1)).toBe('month');
+		expect(formatEveryMonths(6)).toBe('6 months');
 	});
 
 	it('formats money in the chosen currency', () => {

@@ -1,5 +1,6 @@
 /** Reading the tyre and battery forms, shared by adding and editing. */
 
+import { dotDate } from '../domain/components';
 import type { Battery, Tyre } from '../schemas/vehicle';
 import { distanceInput, type DistanceUnit } from '../units';
 import type { readForm } from './form';
@@ -11,7 +12,7 @@ export type BatteryFields = Omit<Battery, 'id' | 'readings'>;
 export const TYRE_POSITIONS = ['Front', 'Rear'] as const;
 
 /** The tyre's fields, or undefined when something needs fixing (recorded on the form). */
-export function readTyreFields(f: Form): TyreFields | undefined {
+export function readTyreFields(f: Form, today: string): TyreFields | undefined {
 	const choice = f.choice('position', [...TYRE_POSITIONS, 'other'] as const, 'Front');
 	const position =
 		choice === 'other'
@@ -28,12 +29,16 @@ export function readTyreFields(f: Form): TyreFields | undefined {
 		const week = digits ? Number(digits.slice(0, 2)) : 0;
 		if (!digits || week < 1 || week > 53)
 			f.fail('dot', 'Use the four digits after DOT: week then year, e.g. 2423');
+		else if ((dotDate(digits) ?? '') > today)
+			f.fail('dot', 'That week is still to come. Check the last two digits, the year');
 		else dot = digits;
 	}
 	const fittedDate = f.date('fittedDate', { label: 'the fitted date' });
 	const fittedKm = f.km('fittedKm', { label: 'the odometer', max: 10_000_000 });
 	const removedDate = f.date('removedDate', { label: 'the date it came off' });
 	const removedKm = f.km('removedKm', { label: 'the odometer', max: 10_000_000 });
+	if (fittedDate && fittedDate > today) f.fail('fittedDate', "The date can't be in the future");
+	if (removedDate && removedDate > today) f.fail('removedDate', "The date can't be in the future");
 	if (fittedDate && removedDate && removedDate < fittedDate)
 		f.fail('removedDate', 'It came off before it was fitted');
 	if (fittedKm !== undefined && removedKm !== undefined && removedKm < fittedKm)

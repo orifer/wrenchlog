@@ -320,3 +320,22 @@ Details: [notebook](notebook.md).
 **Why:** one stored unit keeps the schedule, the history and packs simple and
 exact. A mile is longer than a km, so whole miles survive the round trip
 through whole km.
+
+### D20. Numbers: either way of writing them, and ask when unsure
+
+**Decision:**
+- Number fields take both "1.250,50" and "1,250.50". With both separators, the
+  last one is the decimal point; a separator repeated, or one before groups of
+  three digits in a whole-number field, separates thousands.
+- Whole-number fields (odometer, intervals) refuse decimals with a message
+  instead of dropping them.
+- An amount with one separator and exactly three digits after it ("1.250",
+  "12,500") could mean either, so it is refused with a question and the two
+  ways to write it. Amounts are rounded to cents.
+- An odometer value far beyond the usual distance is questioned and saved only
+  when confirmed, and a value that clashes with another entry links to it.
+
+**Why:** the owner writes numbers the Spanish way, browsers and keyboards
+often the English way, and a misread odometer or price quietly corrupts the
+schedule and the costs. A question costs one tap; a wrong value costs a
+search through the history.

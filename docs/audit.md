@@ -1,8 +1,9 @@
 # Audit of v2026.12.14
 
 A review of the finished app after milestones M0 to M5: what is wrong, what is
-awkward, and what would make it better. Nothing here is built or agreed yet.
-The proposed order of work is in the [roadmap](roadmap.md#proposed-after-the-audit).
+awkward, and what would make it better. The proposed order of work is in the
+[roadmap](roadmap.md#proposed-after-the-audit). The bugs (B1 to B21) are fixed
+in milestone M6; the rest is not built yet.
 
 ## How it was done
 

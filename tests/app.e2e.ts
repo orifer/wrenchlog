@@ -25,6 +25,11 @@ test('theme choice is kept per device and applied on the server', async ({ page 
 	expect(background).toBe('rgb(18, 18, 18)');
 });
 
+test('the design page is left out of the released app', async ({ page }) => {
+	const response = await page.goto('/design');
+	expect(response?.status()).toBe(404);
+});
+
 test('health check answers without logging in', async ({ playwright, baseURL }) => {
 	const anonymous = await playwright.request.newContext({
 		baseURL,

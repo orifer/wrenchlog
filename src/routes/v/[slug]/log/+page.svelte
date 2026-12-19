@@ -24,6 +24,8 @@
 			values={form?.values ?? data.values}
 			ticked={form?.ticked ?? data.ticked}
 			errors={form?.errors}
+			kmEntry={form?.kmEntry}
+			confirmKm={form?.confirmKm}
 			today={data.today}
 			currency={data.currency}
 		/>
