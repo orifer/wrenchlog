@@ -111,7 +111,7 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [ ] Tyre and battery warnings on Status and in the garage, in two colours (E2, E7)
 - [ ] Tyres for four wheels, and fitting a set (E3)
 - [ ] Pack import recognises near matches (E4)
-- [ ] Search from every tab (E5)
+- [ ] Search from every tab (E5, with U16)
 - [ ] Larger tap targets (E6)
 
 ### M9 — Hand-over and safety net
@@ -135,33 +135,37 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [ ] Garage mode for procedures (D2)
 - [ ] A year in review (D3)
 - [ ] Home-screen shortcuts (D4)
-- [ ] A true km scale on the road ahead (C2)
 
 ### M12 — One consistent interface
-Slips against the design, fixed without new mockups.
+Slips against the design, fixed without new mockups. Numbered last, but not
+last in priority: most of it is small.
 
 - [ ] One look for Save and for adding (U1)
 - [ ] One section label, one "selected" style, sizes from the tokens (U2, U3, U4)
-- [ ] A neutral notice, the app's own file button and checkboxes (U7, U9)
-- [ ] Pressed, hover and busy states, one confirmation after saving (U10)
-- [ ] The floating button says what it does (U12)
-- [ ] A block's page, the viewer's header, the job card's task groups (U17, U18, U20)
+- [ ] One style for detail page titles (U5)
+- [ ] A neutral notice, the app's own file button, select and checkboxes (U7, U9)
+- [ ] The road ahead: one date style, a wider rail label (U19)
+- [ ] The job card's tasks under their groups (U20)
 - [ ] Sub-page headers on a desktop (U21)
-- [ ] Spacing and wrapping slips, detail page titles (U5, U24)
+- [ ] Update km as a sheet (U22)
+- [ ] Spacing and wrapping slips (U24)
 - [ ] Design document up to date (U25)
 
 ### M13 — Screens redrawn
-Changes to designs that were agreed. Each needs a mockup first.
+Changes to designs that were agreed, and screens that never had one. Each
+needs a mockup first.
 
 - [ ] Accent colour for actions only (U11)
+- [ ] The floating button says what it does (U12)
 - [ ] Line icons for block types (U6)
 - [ ] Stronger field borders (U8)
+- [ ] Pressed, hover and busy states, one confirmation after saving (U10)
 - [ ] More as a vehicle card and places to go (U13)
 - [ ] Settings in cards (U14)
 - [ ] History as the road behind (U15)
-- [ ] A shorter top for the Notebook (U16)
-- [ ] The road ahead: one date style, a largest gap (U19)
-- [ ] Update km as a sheet (U22)
+- [ ] A shorter top for the Notebook, with search (U16, E5)
+- [ ] A block's page and the viewer's header (U17, U18)
+- [ ] The road ahead: a largest gap, or a true km scale (U19, C2)
 - [ ] A photo or colour per vehicle (U23)
 
 ## Backlog

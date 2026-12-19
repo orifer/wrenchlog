@@ -16,8 +16,8 @@ The proposed order of work is in the [roadmap](roadmap.md#proposed-after-the-aud
   checked with a small test where possible.
 - An automated accessibility check (WCAG 2 A and AA) ran on 17 pages in both
   themes.
-- For the interface design, 26 screens were looked at on a phone, the main
-  ones again on a desktop and in the dark theme, and held against the
+- For the interface design, about two dozen screens were looked at on a
+  phone, the main ones again on a desktop and in the dark theme, and held against the
   principles and tokens in [design](design.md). Type sizes, corner radii,
   control heights and accent-coloured controls were counted on every screen,
   and the contrast of each colour pair was worked out from the tokens.
@@ -130,55 +130,58 @@ screen against another. Three kinds of entry:
   the same thing differently.
 - **Change:** the screen follows the mockup that was agreed, and this proposes
   changing it. It needs a mockup before any building.
-- **Idea:** something new.
+- **New:** a screen or behaviour that never had a design. It needs a mockup
+  too.
 
 What already works: the three fonts, the two themes, status always in words,
-and text contrast, which passes 4.5:1 for every pair in both themes.
+and text contrast: every text and background pair in the tokens passes 4.5:1
+in both themes. Placeholder text is left to the browser's own colour and
+wasn't measured.
 
 #### One system
 
 | ID | Finding | Evidence | Proposed change | Size |
 |---|---|---|---|---|
-| U1 | The same action looks three ways | **Seen. Slip.** Save is a full-width filled button on the job card and task form, a small outlined one in Settings (twice), a small filled one in document settings. Adding is "+ Add cost" in the header on Costs, Parts, Tools and Tyres, "Add task" under the header on Tasks, and a 15 px text link for "+ Fit a battery" | One rule: a form ends in one full-width filled button; a list's add button sits in its header | S |
+| U1 | The same action looks three ways | **Seen. Slip.** Save is a full-width filled button on the job card and task form, a small outlined one in Settings (twice), a small filled one in document settings. Adding is "+ Add cost" in the header on Costs, Parts, Tools and Tyres, "Add task" under the header on Tasks, and a 15 px text link for "+ Fit a battery" (also [E6](#ease-of-use)) | One rule: a form ends in one full-width filled button; a list's add button sits in its header | S |
 | U2 | Section labels come in three styles | **Seen. Slip.** Bold condensed capitals in Settings and Tasks ("APPEARANCE", "ENGINE"), small spaced capitals in the body font on More and Tools ("DETAILS", "WISHLIST"), a third, smaller one on a notebook block ("LINKED TASKS"). The design names one | The one section label component everywhere | S |
 | U3 | "Selected" looks two ways | **Seen. Slip.** The switches for Road ahead and Systems, the History filter and the units show the chosen option in a neutral fill. The notebook's section chips show it in the accent colour, which principle 3 keeps for the main action | Neutral fill for the chosen chip | S |
-| U4 | Sizes off the scale | **Read.** The tokens define corner radii of 8, 12 and 14 px; 5, 6, 7, 10 and 16 px are written by hand in 15 places. Three type sizes (17, 28 and 30 px) are outside the six in the tokens | Use the tokens, or add the missing step to them | S |
-| U5 | Detail pages title themselves differently | **Seen.** A task's page has its name in condensed capitals at 30 px; a notebook block's and a pack's have it in the body font at 20 px | Decide one. Check the block page against its mockup first | S |
+| U4 | Sizes off the scale | **Read. Slip.** The tokens define corner radii of 8, 12 and 14 px; 5, 6, 7, 10 and 16 px are written by hand in 15 places. Three type sizes (17, 28 and 30 px) are outside the six in the tokens | Use the tokens, or add the missing step to them | S |
+| U5 | Detail pages title themselves differently | **Seen. Slip.** A task's page has its name in condensed capitals at 30 px; a notebook block's and a pack's have it in the body font at 20 px | Decide one. Check the block page against its mockup first | S |
 | U6 | Block types have characters for icons | **Seen. Change.** "Add a block" and "Add to notebook" use "12 Nm", ▦, "1·2·3", ¶, ☐, ↗, "PDF" and ◧, which come out at different sizes and weights. The rest of the app uses drawn line icons (vehicle, search, settings, back) | Eight line icons in the same style | M |
-| U7 | A plain notice borrows the overdue colours | **Seen. Slip.** The pack preview says a manual isn't uploaded in the red box meant for overdue. There is no neutral notice style | A notice on the card colour with the normal border and a short label, with no new colour | S |
-| U8 | Field and card edges are faint | **Read.** Worked out from the tokens, the border against a field is 1.4:1 in Paper and 1.2:1 in Workshop; the usual guidance for the edge of an input is 3:1. Text is fine | A stronger border for fields only. It is a darker step of the existing line colour, so it needs a yes, given the "no new colours" rule | S |
-| U9 | Two controls are still the browser's own | **Seen. Slip.** File pickers show the browser's "Choose File" button, and the report's two options are 13 px native checkboxes (also [E6](#ease-of-use)) | A file button in the app's style that shows the chosen file's name; the job card's checkbox on the report page | S |
-| U10 | Nothing responds to a touch | **Read.** The styles hold one hover rule, one pressed rule and no transitions. A row, card or button looks the same while pressed, and Save looks the same while sending (see [B5](#bugs)). After logging a service the app returns to Status without a word, while Groups says "Added" and Settings says "Saved" | A pressed and a hover state for everything tappable, a busy state on submit, and one short confirmation used the same way after every save | M |
+| U7 | A plain notice borrows the overdue colours | **Seen. Slip.** The pack preview says a manual isn't uploaded in the red box meant for overdue. There is no neutral notice style. The tyre warnings in [E7](#ease-of-use) use the same box, so decide the two together | A notice on the card colour with the normal border and a short label, with no new colour | S |
+| U8 | Field and card edges are faint | **Read. Change.** Fields take their border from the line token. Worked out from the tokens, the border against a field is 1.4:1 in Paper and 1.2:1 in Workshop; the usual guidance for the edge of an input is 3:1. Text is fine | A stronger border for fields only. It is a darker step of the existing line colour, so it needs a yes, given the "no new colours" rule | S |
+| U9 | Two controls are still the browser's own | **Seen. Slip.** File pickers show the browser's "Choose File" button, and the report's two options are 13 px native checkboxes (also [E6](#ease-of-use)). The pack preview has a native drop-down and native checkboxes, beside the app's own on the job card | A file button in the app's style that shows the chosen file's name; the job card's checkbox and the app's own select on the report and pack preview | S |
+| U10 | Nothing responds to a touch | **Read. New.** The styles hold one hover rule, no pressed rule and no transitions. A row, card or button looks the same while pressed, and Save looks the same while sending (see [B5](#bugs)). After logging a service the app returns to Status without a word, while Groups says "Added" and Settings says "Saved" | A pressed and a hover state for everything tappable, a busy state on submit, and one short confirmation used the same way after every save | M |
 
 #### Colour
 
 | ID | Finding | Evidence | Proposed change | Size |
 |---|---|---|---|---|
 | U11 | The accent colour means too many things | **Seen. Change.** Principle 3 keeps it for the main action. It is also the colour of notebook values ("30 Nm", "3.5 L"), linked values inside steps, the chosen section chip, vehicle icons in the garage and the whole "Next check" banner on Systems. The first screen of the Notebook has at least four accent elements. In Workshop the accent is amber, so values and the banner read as warnings | Values in the text colour, bold, in the number font. "Next check" on the card colour with an accent edge. Accent left for actions, links and the current tab | M |
-| U12 | Two "+" buttons on one screen | **Seen.** The Notebook has "+ Add block" in its header and the floating "+", which logs a service. The floating button has no label on any tab | A wrench or "Log" on the floating button, so "+" always means "add to this list" | S |
+| U12 | Two "+" buttons on one screen | **Seen. Change.** The Notebook has "+ Add block" in its header and the floating "+", which logs a service. The floating button has no label on any tab | A wrench or "Log" on the floating button, so "+" always means "add to this list" | S |
 
 #### Screens
 
 | ID | Finding | Evidence | Proposed change | Size |
 |---|---|---|---|---|
-| U13 | More is one long menu | **Seen. Change.** Twenty rows in six groups. Five of them (Make & model, Plate · VIN, Owned since, Yearly budget, Workshop price) open the same form. Some rows show a value, some an arrow, and the make and model are cut off. Delete sits one row under Export | A vehicle card at the top with the details and one Edit. Below it only places to go, each with its count. Archive and Delete apart at the bottom | M |
+| U13 | More is one long menu | **Seen. Change.** Twenty rows in six groups. Five of them (Make & model, Plate · VIN, Owned since, Yearly budget, Workshop price) open the same form. Some rows show a value, some an arrow, and the make and model are cut off. Delete sits in the same card as Export | A vehicle card at the top with the details and one Edit. Below it only places to go, each with its count. Archive and Delete apart at the bottom | M |
 | U14 | Settings is one page of 2,300 px with two Save buttons and a third form | **Seen. Change.** Six unrelated sections one after another, not in cards as on More | One card per section. Choices such as units save when tapped, as the theme already does | M |
-| U15 | History is the plainest screen | **Seen.** Bare rows; a service and an odometer reading look alike; the delete cross sits on the row. The task, part and tool lists use cards | "The road behind": the Status rail continued backwards, services as cards on it, readings as small ticks, one line per year with the number of services and the total | M |
-| U16 | The Notebook starts a third of the way down | **Seen. Change.** Vehicle header, title and add button, search, manuals and section chips come first; the first block begins about 330 px down an 844 px screen | Search and add in one row, manuals as the first chips | M |
-| U17 | A block's page is half management | **Seen.** Under a procedure sit Pin, Move up, Move down and Delete as four buttons in three styles | Pin as an icon in the header, the rest in a menu beside Edit | S |
-| U18 | The viewer's header cuts the title | **Seen.** "Service m…" between two underlined text links, "Add to notebook" and "Settings". One of the screens built without a mockup | Icon buttons, or one menu, so the title has the room | S |
-| U19 | The road ahead, in detail | **Seen.** A single task shows its date with a clock, in the body font; the same date in a bundle is bold in the number font with no clock. The rail label breaks into three lines ("in 31 / days"). On a phone three stops fill a screen, because gaps follow the distance. The last is a **change** | One style for a due date. A wider rail label. A largest gap, with the distance skipped written on the rail | M |
-| U20 | The job card lists tasks flat | **Seen.** With nothing due it shows "Tasks · 13" as one list ordered by due date. The part form shows the same tasks under their groups | Group them as the part form does | S |
-| U21 | Sub-pages are misaligned on a desktop | **Seen.** On the job card the back arrow and title sit at the window's left edge and the form in the centre column. Part of [D1](#bigger-ideas), but quick on its own | Put the header in the same column as the content | S |
+| U15 | History is the plainest screen | **Seen. New.** Bare rows; a service and an odometer reading look alike; the delete cross sits on the row. The task, part and tool lists use cards | "The road behind": the Status rail continued backwards, services as cards on it, readings as small ticks, one line per year with the number of services and the total | M |
+| U16 | The Notebook starts a third of the way down | **Seen. Change.** Vehicle header, title and add button, search, manuals and section chips come first; the first block begins about 330 px down an 844 px screen | Search and add in one row, manuals as the first chips. [E5](#ease-of-use) also moves search, so decide the two together | M |
+| U17 | A block's page is half management | **Seen. Change.** Under a procedure sit Pin, Move up, Move down and Delete as four buttons in three styles | Pin as an icon in the header, the rest in a menu beside Edit | S |
+| U18 | The viewer's header cuts the title | **Seen. New.** "Service m…" between two underlined text links, "Add to notebook" and "Settings". One of the screens built without a mockup | Icon buttons, or one menu, so the title has the room | S |
+| U19 | The road ahead, in detail | **Seen. Slip, and one change.** A single task shows its date with a clock, in the body font; the same date in a bundle is bold in the number font with no clock. The rail label breaks into three lines ("in 31 / days"). On a phone three stops fill a screen, because gaps follow the distance. That last one is the change, and it pulls against the true km scale in [C2](#carried-over), so the two are one decision | One style for a due date. A wider rail label. A largest gap, with the distance skipped written on the rail | M |
+| U20 | The job card lists tasks flat | **Seen. Slip.** With nothing due it shows "Tasks · 13" as one list ordered by due date. The part form shows the same tasks under their groups | Group them as the part form does | S |
+| U21 | Sub-pages are misaligned on a desktop | **Seen. Slip.** On the job card the back arrow and title sit at the window's left edge and the form in the centre column. Part of [D1](#bigger-ideas), but quick on its own | Put the header in the same column as the content | S |
 | U22 | Update km is a full page | **Seen. Slip.** The design calls it a small sheet | A sheet over the current tab, so the screen behind stays in view | M |
-| U23 | Vehicles look alike in the garage | **Idea. Change.** Two motorcycles differ only by name | A photo or a colour per vehicle, shown in the garage and the header | M |
+| U23 | Vehicles look alike in the garage | **Seen. Change.** Two motorcycles differ only by name | A photo or a colour per vehicle, shown in the garage and the header | M |
 
 #### Small things
 
 | ID | Finding | Evidence | Proposed change | Size |
 |---|---|---|---|---|
-| U24 | Spacing and wrapping slips | **Seen.** No space before the dot in "Car· no tasks yet" and "Chrome on Android· this device". "BY TIME" and "COMES FIRST" break over four lines on a task's page. "Last time not known" squeezes long task names in the list. The Import button on the pack preview stays accent-coloured when it can't be used | Fix each; "Not placed" for the long label | S |
-| U25 | The design document is behind the app | **Read.** Its screen table still has the report "to design", four screens "to review", and no tyres, battery, units or notifications | Bring it up to date once these are decided | S |
+| U24 | Spacing and wrapping slips | **Seen. Slip.** No space before the dot in "Car· no tasks yet" and "Chrome on Android· this device". "BY TIME" and "COMES FIRST" break over four lines on a task's page. "Last time not known" squeezes long task names in the list | Fix each; "Not placed" for the long label | S |
+| U25 | The design document is behind the app | **Read. Slip.** Its screen table still has the report "to design", four screens "to review", and no tyres, battery, units or notifications | Bring it up to date once these are decided | S |
 
 ### Hand-over and safety
 
