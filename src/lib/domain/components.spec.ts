@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { convert } from '../server/storage/conversions';
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type Tyre } from '../schemas/vehicle';
-import { charge, componentWarnings, dotDate, tyreAge, tyreKm, tyreLists } from './components';
+import {
+	charge,
+	componentWarnings,
+	dotDate,
+	takeOverBattery,
+	takeOverTyre,
+	tyreAge,
+	tyreKm,
+	tyreLists
+} from './components';
 
 // Made-up example data only.
 const tyre = (t: Partial<Tyre>): Tyre => ({ id: 'x', position: 'Front', notes: '', ...t });
@@ -51,6 +60,34 @@ describe('tyres', () => {
 		expect(lists.removed.map((t) => t.id)).toEqual(['old']);
 		// The 7-year-old rear tyre and the low battery.
 		expect(componentWarnings(file, '2027-06-01')).toBe(2);
+	});
+});
+
+describe('fitting a new one', () => {
+	it('takes over from the tyre in that position, but not when back-dated', () => {
+		const rear = tyre({ id: 'now', position: 'Rear', fittedDate: '2026-01-01', fittedKm: 20_000 });
+		const front = tyre({ id: 'f', position: 'Front', fittedDate: '2026-01-01' });
+		takeOverTyre([rear, front], {
+			...tyre({ position: 'Rear' }),
+			fittedDate: '2024-05-01',
+			fittedKm: 12_000
+		});
+		expect(rear.removedDate).toBeUndefined();
+		takeOverTyre([rear, front], {
+			...tyre({ position: 'Rear' }),
+			fittedDate: '2027-03-01',
+			fittedKm: 24_000
+		});
+		expect(rear).toMatchObject({ removedDate: '2027-03-01', removedKm: 24_000 });
+		expect(front.removedDate).toBeUndefined();
+	});
+
+	it('takes over from the battery in use, but not when back-dated', () => {
+		const now = { id: 'b', fittedDate: '2025-01-01', readings: [], notes: '' };
+		takeOverBattery([now], { fittedDate: '2023-01-01', notes: '' });
+		expect(now).not.toHaveProperty('removedDate');
+		takeOverBattery([now], { fittedDate: '2026-06-01', notes: '' });
+		expect(now).toMatchObject({ removedDate: '2026-06-01' });
 	});
 });
 

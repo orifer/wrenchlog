@@ -14,6 +14,13 @@ test('notifications: settings, test message and removing a device', async ({ pag
 	await push.getByRole('button', { name: 'Send a test' }).click();
 	await expect(push.getByText('No device has notifications on yet.')).toBeVisible();
 
+	// The app registers its service worker, which the device toggle waits for.
+	const script = await page.evaluate(async () => {
+		const reg = await navigator.serviceWorker.ready;
+		return reg.active?.scriptURL ?? '';
+	});
+	expect(script).toMatch(/\/service-worker\.js$/);
+
 	// The service worker is served without a login, for the browser to register.
 	const sw = await page.request.get('/service-worker.js', { maxRedirects: 0 });
 	expect(sw.status()).toBe(200);

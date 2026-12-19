@@ -1,5 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { readTyreFields } from '#lib/server/component-form.js';
+import { takeOverTyre } from '#lib/domain/components.js';
 import { readForm } from '#lib/server/form.js';
 import { changeVehicle, distanceUnit } from '#lib/server/vehicle-page.js';
 import { newId } from '#lib/server/vehicles.js';
@@ -17,13 +18,7 @@ export const actions: Actions = {
 		const fields = readTyreFields(f);
 		if (!fields) return fail(400, { values: f.values(), errors: f.errors });
 		await changeVehicle(params.slug, (file) => {
-			// A new tyre in the same place takes over: the old one comes off.
-			for (const old of file.tyres) {
-				if (old.position === fields.position && !old.removedDate && fields.fittedDate) {
-					old.removedDate = fields.fittedDate;
-					if (fields.fittedKm !== undefined) old.removedKm = fields.fittedKm;
-				}
-			}
+			takeOverTyre(file.tyres, fields);
 			file.tyres.push({ id: newId(), ...fields });
 		});
 		redirect(303, `/v/${params.slug}/tyres`);

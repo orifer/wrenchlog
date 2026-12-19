@@ -107,3 +107,36 @@ export function componentWarnings(file: VehicleFile, today: string): number {
 	}).length;
 	return tyres + batteries;
 }
+
+/** A newer fitting replaces what's in use; an older one is only history. */
+function replaces(newFitted: string | undefined, oldFitted: string | undefined): boolean {
+	return !!newFitted && (!oldFitted || oldFitted <= newFitted);
+}
+
+/**
+ * A tyre fitted in a position takes over from the one there: it comes off on
+ * that day. Adding an older tyre for the record, or one already taken off,
+ * changes nothing.
+ */
+export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id'>): void {
+	if (fitted.removedDate) return;
+	for (const old of tyres) {
+		if (old.position !== fitted.position || old.removedDate) continue;
+		if (!replaces(fitted.fittedDate, old.fittedDate)) continue;
+		old.removedDate = fitted.fittedDate;
+		if (fitted.fittedKm !== undefined && (old.fittedKm ?? 0) <= fitted.fittedKm)
+			old.removedKm = fitted.fittedKm;
+	}
+}
+
+/** A battery fitted takes over from the one in use, unless it's older or already out. */
+export function takeOverBattery(
+	batteries: Battery[],
+	fitted: Omit<Battery, 'id' | 'readings'>
+): void {
+	if (fitted.removedDate) return;
+	for (const old of batteries) {
+		if (old.removedDate || !replaces(fitted.fittedDate, old.fittedDate)) continue;
+		old.removedDate = fitted.fittedDate;
+	}
+}
