@@ -75,6 +75,99 @@ After M3, everything the spreadsheet did is covered.
 - [x] Tyres: brand, model, size, fitted date and km, DOT date and age warning, wear notes
 - [x] Battery: model, fitted date, measured voltages over time
 
+## Proposed after the audit
+
+**Not agreed yet.** These come from the [audit of v2026.12.14](audit.md); the
+IDs point to its tables, which hold the evidence and the proposed fix for each.
+Items move into a milestone above, or out, once decided.
+
+### M6 — Fix what the audit found
+Goal: no wrong value is saved without a word, and no page crashes.
+
+- [ ] Numbers typed the Spanish way, decimals in whole-number fields, emptied settings (B3, B4, B9)
+- [ ] Vehicles that hardly move: the crash, tasks piled at "now", old readings, the averaging window (B1, B7, B13, B14)
+- [ ] Miles: the job card's odometer, small torque values (B2, B17)
+- [ ] One save per tap, on every form (B5)
+- [ ] Costs: future dates, cost per km on partial readings (B6, B15)
+- [ ] Odometer typos: confirm, and a way back (B10)
+- [ ] Notebook tables and search by task (B8, B20)
+- [ ] Imported services keep their workshop (B11)
+- [ ] Tyre checks (B16)
+- [ ] Phone overflow, date formats, wording, the component page (B12, B18, B19, B21)
+
+### M7 — A sturdier server
+- [ ] Login and visitors who aren't logged in (S1, S2, S3)
+- [ ] Errors that explain themselves: logging, refused saves as field messages (S4, S5)
+- [ ] Damaged login and notification files (S6)
+- [ ] Security headers (S7)
+- [ ] Time zone made visible (S8)
+- [ ] Export and import of large files, piece by piece (S9)
+- [ ] Notification check retries (S10)
+- [ ] Start the image in CI before release (S11)
+- [ ] Small things (S13)
+
+### M8 — Easier every day
+- [ ] Starter schedules for a motorcycle and a car (E1)
+- [ ] Tyre and battery warnings on Status and in the garage, in two colours (E2, E7)
+- [ ] Tyres for four wheels, and fitting a set (E3)
+- [ ] Pack import recognises near matches (E4)
+- [ ] Search from every tab (E5, with U16)
+- [ ] Larger tap targets (E6)
+
+### M9 — Hand-over and safety net
+- [ ] A fuller buyer's report: tasks per service, schedule with last done, tyres, battery (H1)
+- [ ] Export without private things (H2)
+- [ ] Download everything (H3)
+- [ ] Daily copies of the data files (S12)
+- [ ] Receipts and photos on a service (H4)
+
+### M10 — More from what's recorded
+- [ ] Laid up: no distance expected until a date (F1)
+- [ ] Shopping list for the next job (F2)
+- [ ] Reminders for dated costs (F3)
+- [ ] Trend lines for battery voltage and tyre tread (F4)
+- [ ] Make a pack from a vehicle (F5)
+- [ ] Battery type sets the voltage limits (F6)
+- [ ] Number and date format setting (F7)
+
+### M11 — Bigger ideas
+- [ ] Desktop layout (D1)
+- [ ] Garage mode for procedures (D2)
+- [ ] A year in review (D3)
+- [ ] Home-screen shortcuts (D4)
+
+### M12 — One consistent interface
+Slips against the design, fixed without new mockups. Numbered last, but not
+last in priority: most of it is small.
+
+- [ ] One look for Save and for adding (U1)
+- [ ] One section label, one "selected" style, sizes from the tokens (U2, U3, U4)
+- [ ] One style for detail page titles (U5)
+- [ ] A neutral notice, the app's own file button, select and checkboxes (U7, U9)
+- [ ] The road ahead: one date style, a wider rail label (U19)
+- [ ] The job card's tasks under their groups (U20)
+- [ ] Sub-page headers on a desktop (U21)
+- [ ] Update km as a sheet (U22)
+- [ ] Spacing and wrapping slips (U24)
+- [ ] Design document up to date (U25)
+
+### M13 — Screens redrawn
+Changes to designs that were agreed, and screens that never had one. Each
+needs a mockup first.
+
+- [ ] Accent colour for actions only (U11)
+- [ ] The floating button says what it does (U12)
+- [ ] Line icons for block types (U6)
+- [ ] Stronger field borders (U8)
+- [ ] Pressed, hover and busy states, one confirmation after saving (U10)
+- [ ] More as a vehicle card and places to go (U13)
+- [ ] Settings in cards (U14)
+- [ ] History as the road behind (U15)
+- [ ] A shorter top for the Notebook, with search (U16, E5)
+- [ ] A block's page and the viewer's header (U17, U18)
+- [ ] The road ahead: a largest gap, or a true km scale (U19, C2)
+- [ ] A photo or colour per vehicle (U23)
+
 ## Backlog
 
 | Idea | Notes |
