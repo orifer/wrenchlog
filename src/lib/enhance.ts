@@ -30,12 +30,19 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 		showRefusal(form, undefined);
 		return async (result) => {
 			try {
+				let refusal: string | undefined;
 				if (result.result.type === 'error' && result.result.status === 422) {
 					// The server refused to store a value: keep what was typed and say why.
-					showRefusal(form, (result.result.error as { message?: string }).message);
+					refusal = (result.result.error as { message?: string }).message ?? 'Nothing was saved.';
 				} else if (loginRanOut(result.result)) {
 					// Going to the login now would lose what was typed.
-					showRefusal(form, LOGIN_RAN_OUT);
+					refusal = LOGIN_RAN_OUT;
+				}
+				if (refusal) {
+					showRefusal(form, refusal);
+					// The page's own handler still runs (to clear a "busy" state, say),
+					// but nothing is updated, so the form stays as it is.
+					if (after) await after({ ...result, update: async () => {} });
 				} else if (after) await after(result);
 				else await result.update();
 			} finally {
@@ -99,13 +106,16 @@ export function guardSubmit(event: SubmitEvent) {
 /**
  * Checks the chosen files before anything is sent: each against its field's
  * `data-max-bytes`, and all of them against the server's upload limit (set
- * on the page as `data-upload-limit`). A file too large gets a message on its
+ * on the page as `data-upload-limit`) unless the form is `data-streamed`. A file too large gets a message on its
  * field instead of a long upload that fails.
  */
 function fileTooLarge(form: HTMLFormElement): boolean {
 	const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')];
 	if (!inputs.length) return false;
-	const limit = Number(document.documentElement.dataset.uploadLimit) || Infinity;
+	// A form marked data-streamed is sent piece by piece, so only its fields' own limits apply.
+	const limit =
+		(form.dataset.streamed === undefined && Number(document.documentElement.dataset.uploadLimit)) ||
+		Infinity;
 	let total = 0;
 	for (const input of inputs) {
 		input.setCustomValidity('');

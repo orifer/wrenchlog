@@ -3,6 +3,7 @@ import {
 	isFormSubmission,
 	isHttps,
 	isSameOriginForm,
+	bodyOver,
 	tooLargeForVisitor
 } from './request-origin.js';
 
@@ -78,5 +79,14 @@ describe('tooLargeForVisitor', () => {
 		expect(tooLargeForVisitor(post({ 'content-length': 'lots' }))).toBe(true);
 		expect(tooLargeForVisitor(post({ 'transfer-encoding': 'chunked' }))).toBe(true);
 		expect(tooLargeForVisitor(new Request('http://localhost/login'))).toBe(false);
+	});
+});
+
+describe('bodyOver', () => {
+	it('refuses a body over the limit, or of unknown size, before reading it', () => {
+		expect(bodyOver(post({ 'content-length': '100' }), 100)).toBe(false);
+		expect(bodyOver(post({ 'content-length': '101' }), 100)).toBe(true);
+		expect(bodyOver(post({ 'transfer-encoding': 'chunked' }), 100)).toBe(true);
+		expect(bodyOver(new Request('http://localhost/'), 0)).toBe(false);
 	});
 });

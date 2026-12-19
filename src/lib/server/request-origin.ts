@@ -59,13 +59,18 @@ export function isHttps(request: Request): boolean {
 const VISITOR_BODY_LIMIT = 16 * 1024;
 
 /**
- * True for a request with a body over the visitors' limit, or of unknown size,
+ * True for a request with a body over `limit` bytes, or of unknown size,
  * judged from its headers before any of it is read.
  */
-export function tooLargeForVisitor(request: Request): boolean {
+export function bodyOver(request: Request, limit: number): boolean {
 	if (request.method === 'GET' || request.method === 'HEAD') return false;
 	const length = request.headers.get('content-length');
 	if (length === null) return request.headers.has('transfer-encoding');
 	const bytes = Number(length);
-	return !Number.isFinite(bytes) || bytes > VISITOR_BODY_LIMIT;
+	return !Number.isFinite(bytes) || bytes > limit;
+}
+
+/** True for a request with a body over the visitors' limit, or of unknown size. */
+export function tooLargeForVisitor(request: Request): boolean {
+	return bodyOver(request, VISITOR_BODY_LIMIT);
 }

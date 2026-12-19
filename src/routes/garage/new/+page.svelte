@@ -83,6 +83,7 @@
 			enctype="multipart/form-data"
 			class="stack"
 			onsubmit={sendImport}
+			data-streamed
 		>
 			<label class="file">
 				<span class="small">Wrenchlog file</span>

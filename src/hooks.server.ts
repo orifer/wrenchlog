@@ -2,7 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import type { RequestEvent } from '@sveltejs/kit';
 import { building } from '$app/env';
-import { parseBytes } from '#lib/limits.js';
+import { FORM_BODY_LIMIT, formatBytes, parseBytes } from '#lib/limits.js';
 import { parseTheme, THEME_COOKIE, themeColorMeta } from '#lib/theme.js';
 import { clientAddress } from '#lib/server/auth/client.js';
 import { cookieOptions, SESSION_COOKIE, validateSession } from '#lib/server/auth/sessions.js';
@@ -12,6 +12,7 @@ import {
 	isFormSubmission,
 	isHttps,
 	isSameOriginForm,
+	bodyOver,
 	tooLargeForVisitor
 } from '#lib/server/request-origin.js';
 import { prepareStorage } from '#lib/server/startup.js';
@@ -38,7 +39,11 @@ export const init: ServerInit = async () => {
 };
 
 /** The server's upload limit (adapter-node's BODY_SIZE_LIMIT, 512 KB by default), for the browser to check against. */
-const UPLOAD_LIMIT = parseBytes(process.env.BODY_SIZE_LIMIT, 512 * 1024);
+/** The most a form may send: BODY_SIZE_LIMIT, kept to what a form read whole can take. */
+const UPLOAD_LIMIT = Math.min(parseBytes(process.env.BODY_SIZE_LIMIT, 512 * 1024), FORM_BODY_LIMIT);
+
+/** Requests streamed to disk instead of read whole, so not held to UPLOAD_LIMIT. */
+const STREAMED = new Set(['/garage/import']);
 
 /**
  * Where a visitor without a valid login is sent, with the page to come back to.
@@ -103,6 +108,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 				`to ${path} from ${clientAddress(event)}, who isn't logged in.`
 		);
 		error(413, 'This request is too large.');
+	}
+
+	if (event.locals.session && !STREAMED.has(path) && bodyOver(event.request, UPLOAD_LIMIT)) {
+		console.warn(
+			`Wrenchlog: refused a ${event.request.headers.get('content-length') ?? 'streamed'}-byte upload ` +
+				`to ${path}; the most a form may send is ${formatBytes(UPLOAD_LIMIT)}.`
+		);
+		error(413, `This is too large to send; the most is ${formatBytes(UPLOAD_LIMIT)}.`);
 	}
 
 	const response = await resolve(event, {

@@ -74,7 +74,9 @@ The **Visitor address header** setting (`CLIENT_ADDRESS_HEADER=cf-connecting-ip`
 tells the app to read each visitor's real address from Cloudflare instead, so a
 stranger guessing passwords is slowed down without locking you out as well. The
 container log says so when requests arrive through Cloudflare and the setting
-is missing.
+is missing. An existing container doesn't pick up a new template setting: add
+it by hand under **Add another Path, Port, Variable, Label or Device**, as a
+Variable with key `CLIENT_ADDRESS_HEADER` and value `cf-connecting-ip`.
 
 **Uploads over 100 MB don't go through the tunnel.** Cloudflare's free plan
 refuses any upload larger than that. It only matters when importing a Wrenchlog
@@ -158,7 +160,7 @@ Environment variables read by the container:
 | `ORIGIN` | none | Public URL of the app (the tunnel hostname). Required. The app also works at the server's own address on your network, e.g. `http://192.168.1.20:3002`; you log in separately at each address |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
-| `CLIENT_ADDRESS_HEADER` | none | Header that carries the visitor's real address, for the login limit: `cf-connecting-ip` behind a Cloudflare tunnel. Only set it when every request comes through a proxy that sets the header, since anyone else could send it with a made-up address |
-| `BODY_SIZE_LIMIT` | `Infinity` | Largest upload the app accepts once logged in. Imports and uploads are written to disk piece by piece, so there's no need for a limit; visitors who aren't logged in can send at most 16 KB whatever this says. Cloudflare's free plan stops uploads at 100 MB on its own |
+| `CLIENT_ADDRESS_HEADER` | none (`cf-connecting-ip` in the Unraid template) | Header that carries the visitor's real address, for the login limit: `cf-connecting-ip` behind a Cloudflare tunnel. Someone on your own network who opens the local address could send it with a made-up address; the limit for the app as a whole still holds then. Leave it empty when the app isn't behind Cloudflare |
+| `BODY_SIZE_LIMIT` | `Infinity` | Largest upload the app accepts. A vehicle import is written to disk piece by piece, so it needs no limit; other forms (a manual, a picture) are read whole and are kept to 100 MB whatever this says, and visitors who aren't logged in to 16 KB. Cloudflare's free plan stops uploads at 100 MB on its own |
 | `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set. **Settings → Date and time** shows the one in use |
 | `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |
