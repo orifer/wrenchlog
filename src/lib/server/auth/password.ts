@@ -18,7 +18,8 @@ function scrypt(
 	);
 }
 
-const N = 2 ** 15;
+// OWASP's minimum for scrypt: N = 2^17, r = 8, p = 1 (128 MiB per check).
+const N = 2 ** 17;
 const R = 8;
 const P = 1;
 const KEY_LENGTH = 64;
@@ -45,6 +46,12 @@ export async function hashPassword(password: string): Promise<string> {
 		maxmem: MAX_MEMORY
 	});
 	return ['scrypt', N, R, P, salt.toString('base64'), key.toString('base64')].join('$');
+}
+
+/** True for a stored hash made with weaker settings than today's, to be redone at the next login. */
+export function needsRehash(stored: string): boolean {
+	const [kind, n, r, p] = stored.split('$');
+	return kind !== 'scrypt' || Number(n) < N || Number(r) < R || Number(p) < P;
 }
 
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {

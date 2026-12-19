@@ -1,9 +1,11 @@
+import { rename } from 'node:fs/promises';
 import type { z } from 'zod';
 import { convert, type conversions } from './conversions';
 import {
 	keepCopyBeforeConversion,
 	parseOrThrow,
 	readJsonRaw,
+	RefusedSaveError,
 	StorageError,
 	withLock,
 	writeJsonAtomic
@@ -23,14 +25,42 @@ export class JsonStore<S extends z.ZodType> {
 	constructor(
 		readonly kind: keyof typeof conversions,
 		readonly schema: S,
-		readonly version: number
+		readonly version: number,
+		/**
+		 * For files the app can do without (logins, notification devices): a
+		 * damaged one is moved aside, with a line in the log, and the app goes
+		 * on with an empty one instead of failing.
+		 */
+		readonly options: { rebuildIfDamaged?: boolean } = {}
 	) {}
 
 	private async load(path: string): Promise<Loaded<z.output<S>> | undefined> {
+		try {
+			return await this.loadStrict(path);
+		} catch (error) {
+			// Only broken content: a file that can't be read, or comes from a newer version, stays.
+			if (!this.options.rebuildIfDamaged || !(error instanceof StorageError) || !error.damaged)
+				throw error;
+			const aside = `${path}.damaged-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+			try {
+				await rename(path, aside);
+				console.error(
+					`Wrenchlog: ${error.message}. Moved it to ${aside} and started a new, empty one.`
+				);
+			} catch (moveError) {
+				console.error(
+					`Wrenchlog: ${error.message}, and it couldn't be moved aside (${(moveError as Error).message}). Going on without it.`
+				);
+			}
+			return undefined;
+		}
+	}
+
+	private async loadStrict(path: string): Promise<Loaded<z.output<S>> | undefined> {
 		const raw = await readJsonRaw(path);
 		if (raw === undefined) return undefined;
 		if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-			throw new StorageError(`${path} is not a JSON object`, path);
+			throw new StorageError(`${path} is not a JSON object`, path, { damaged: true });
 		}
 		let result: ReturnType<typeof convert>;
 		try {
@@ -45,7 +75,12 @@ export class JsonStore<S extends z.ZodType> {
 	}
 
 	private async persist(path: string, value: unknown): Promise<z.output<S>> {
-		const parsed = parseOrThrow(this.schema, value, path);
+		let parsed: z.output<S>;
+		try {
+			parsed = parseOrThrow(this.schema, value, path);
+		} catch (error) {
+			throw error instanceof StorageError ? new RefusedSaveError(error) : error;
+		}
 		await writeJsonAtomic(path, parsed);
 		return parsed;
 	}

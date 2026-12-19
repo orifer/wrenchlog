@@ -1,3 +1,4 @@
+import { inTheFuture } from '#lib/domain/dates.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { readForm, type FieldErrors } from '#lib/server/form.js';
 import { kmEntryPath, kmProblem, NO_KM_PROBLEM } from '#lib/server/km-check.js';
@@ -11,7 +12,7 @@ export const actions: Actions = {
 		const f = readForm(await request.formData(), { distance: unit });
 		const km = f.km('km', { label: 'the odometer', required: true, max: 10_000_000 });
 		const date = f.date('date', { label: 'the date', required: true });
-		if (date && date > todayHere()) f.fail('date', "The date can't be in the future");
+		if (date && inTheFuture(date, todayHere())) f.fail('date', "The date can't be in the future");
 		if (!f.ok() || km === undefined || !date) {
 			return fail(400, { values: f.values(), errors: f.errors, ...NO_KM_PROBLEM });
 		}

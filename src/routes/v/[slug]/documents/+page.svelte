@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MAX_DOCUMENT_BYTES } from '#lib/limits.js';
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TextField } from '#lib';
@@ -101,6 +102,7 @@
 				id="pdf-file"
 				type="file"
 				name="file"
+				data-max-bytes={MAX_DOCUMENT_BYTES}
 				accept="application/pdf,.pdf"
 				required
 				onchange={choose}

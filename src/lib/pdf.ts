@@ -32,7 +32,9 @@ export function documentOptions() {
 		standardFontDataUrl: at('standard_fonts'),
 		cMapUrl: at('cmaps'),
 		cMapPacked: true,
-		iccUrl: at('iccs')
+		iccUrl: at('iccs'),
+		// The app's content security policy forbids eval; PDF.js draws fonts without it.
+		isEvalSupported: false
 	};
 }
 

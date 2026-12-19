@@ -29,7 +29,9 @@ const sessionsFileSchema = z.object({
 
 export type Session = z.infer<typeof sessionSchema>;
 
-const store = new JsonStore('sessions', sessionsFileSchema, SESSIONS_SCHEMA_VERSION);
+const store = new JsonStore('sessions', sessionsFileSchema, SESSIONS_SCHEMA_VERSION, {
+	rebuildIfDamaged: true
+});
 const initial = () => ({ schemaVersion: SESSIONS_SCHEMA_VERSION as 1, sessions: [] });
 
 function hashToken(token: string): string {

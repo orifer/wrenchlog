@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MAX_IMAGE_BYTES } from '#lib/limits.js';
 	import { blockTitle, valueReference, valueSummary } from '../domain/notebook';
 	import type { Block, NotebookSection, VehicleDocument } from '../schemas/notebook';
 	import { pageLabel } from '../domain/page-labels';
@@ -275,6 +276,7 @@
 			class="file"
 			type="file"
 			name="image"
+			data-max-bytes={MAX_IMAGE_BYTES}
 			accept="image/jpeg,image/png,image/webp"
 			required={!currentImage && !presetImage}
 			onchange={choose}

@@ -205,4 +205,19 @@ describe('blocks taken from a manual page', () => {
 		);
 		expect(edited.source).toEqual({ documentId: 'd1', page: 2 });
 	});
+
+	it('refuses what the stored format would refuse', () => {
+		const long = 'x'.repeat(81);
+		const table = form({ title: 'T', table: `${long}\tB\n1\t2` });
+		readBlockFields(table, 'table');
+		expect(table.errors.table).toMatch(/column name under 80/);
+
+		const value = form({ title: 'V', values: 'a, b, c, d, e, f, g, h, i, j, k: 5' });
+		readBlockFields(value, 'value');
+		expect(value.errors.values).toMatch(/at most 10 conditions/);
+
+		const link = form({ title: 'L', url: `example.com/${'a'.repeat(1985)}` });
+		readBlockFields(link, 'link');
+		expect(link.errors.url).toMatch(/2,000 characters/);
+	});
 });

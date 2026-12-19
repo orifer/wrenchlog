@@ -35,7 +35,10 @@ export const actions: Actions = {
 		const name = upload instanceof File ? upload.name.slice(0, 255) : '';
 		const title =
 			f.text('title', { label: 'a title', max: 160 }) ||
-			name.replace(/\.pdf$/i, '').slice(0, 160) ||
+			name
+				.replace(/\.pdf$/i, '')
+				.trim()
+				.slice(0, 160) ||
 			'Manual';
 		// Page labels some PDFs carry, read in the browser; optional and checked here.
 		let pageLabels: z.infer<typeof pageLabelSchema>[] = [];

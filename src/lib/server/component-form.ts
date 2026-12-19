@@ -1,5 +1,6 @@
 /** Reading the tyre and battery forms, shared by adding and editing. */
 
+import { inTheFuture } from '../domain/dates';
 import { dotDate } from '../domain/components';
 import type { Battery, Tyre } from '../schemas/vehicle';
 import { distanceInput, type DistanceUnit } from '../units';
@@ -29,7 +30,7 @@ export function readTyreFields(f: Form, today: string): TyreFields | undefined {
 		const week = digits ? Number(digits.slice(0, 2)) : 0;
 		if (!digits || week < 1 || week > 53)
 			f.fail('dot', 'Use the four digits after DOT: week then year, e.g. 2423');
-		else if ((dotDate(digits) ?? '') > today)
+		else if (inTheFuture(dotDate(digits) ?? '', today))
 			f.fail('dot', 'That week is still to come. Check the last two digits, the year');
 		else dot = digits;
 	}
@@ -37,8 +38,10 @@ export function readTyreFields(f: Form, today: string): TyreFields | undefined {
 	const fittedKm = f.km('fittedKm', { label: 'the odometer', max: 10_000_000 });
 	const removedDate = f.date('removedDate', { label: 'the date it came off' });
 	const removedKm = f.km('removedKm', { label: 'the odometer', max: 10_000_000 });
-	if (fittedDate && fittedDate > today) f.fail('fittedDate', "The date can't be in the future");
-	if (removedDate && removedDate > today) f.fail('removedDate', "The date can't be in the future");
+	if (fittedDate && inTheFuture(fittedDate, today))
+		f.fail('fittedDate', "The date can't be in the future");
+	if (removedDate && inTheFuture(removedDate, today))
+		f.fail('removedDate', "The date can't be in the future");
 	if (fittedDate && removedDate && removedDate < fittedDate)
 		f.fail('removedDate', 'It came off before it was fitted');
 	if (fittedKm !== undefined && removedKm !== undefined && removedKm < fittedKm)
@@ -101,7 +104,7 @@ export function batteryValues(battery: Battery): Record<string, string> {
 export function readReading(f: Form, today: string) {
 	const volts = f.decimal('volts', { label: 'the voltage', required: true, min: 0, max: 30 });
 	const date = f.date('date', { label: 'the date', required: true });
-	if (date && date > today) f.fail('date', 'The date is in the future');
+	if (date && inTheFuture(date, today)) f.fail('date', 'The date is in the future');
 	const note = f.text('note', { label: 'the note', max: 200 });
 	if (!f.ok() || volts === undefined || !date) return undefined;
 	return { volts, date, note };

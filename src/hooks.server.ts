@@ -1,18 +1,31 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
 import { building } from '$app/env';
+import { parseBytes } from '#lib/limits.js';
 import { parseTheme, THEME_COOKIE, themeColorMeta } from '#lib/theme.js';
+import { clientAddress } from '#lib/server/auth/client.js';
 import { cookieOptions, SESSION_COOKIE, validateSession } from '#lib/server/auth/sessions.js';
 import { createSetupCode, formatSetupCode } from '#lib/server/auth/setup-code.js';
 import { getSettings } from '#lib/server/settings.js';
-import { isFormSubmission, isHttps, isSameOriginForm } from '#lib/server/request-origin.js';
+import {
+	isFormSubmission,
+	isHttps,
+	isSameOriginForm,
+	tooLargeForVisitor
+} from '#lib/server/request-origin.js';
 import { prepareStorage } from '#lib/server/startup.js';
+import { describeRefusal, RefusedSaveError } from '#lib/server/storage/files.js';
+import { ZodError } from 'zod';
 import { startPushTimer } from '#lib/server/push/push.js';
+import { serverTimeZone, todayHere } from '#lib/server/vehicle-page.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
 	await prepareStorage();
 	startPushTimer();
+	console.log(
+		`Wrenchlog: time zone ${serverTimeZone()}, today is ${todayHere()}. Set TZ to change it.`
+	);
 	const settings = await getSettings();
 	if (!settings.passwordHash) {
 		const code = formatSetupCode(createSetupCode());
@@ -22,6 +35,9 @@ export const init: ServerInit = async () => {
 		);
 	}
 };
+
+/** The server's upload limit (adapter-node's BODY_SIZE_LIMIT, 512 KB by default), for the browser to check against. */
+const UPLOAD_LIMIT = parseBytes(process.env.BODY_SIZE_LIMIT, 512 * 1024);
 
 /** Pages anyone may open. Everything else needs a login. */
 const PUBLIC = new Set(['/login', '/healthz']);
@@ -66,14 +82,78 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return resolve(event, {
+	if (!event.locals.session && tooLargeForVisitor(event.request)) {
+		console.warn(
+			`Wrenchlog: refused a ${event.request.headers.get('content-length') ?? 'streamed'}-byte request ` +
+				`to ${path} from ${clientAddress(event)}, who isn't logged in.`
+		);
+		error(413, 'This request is too large.');
+	}
+
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%wl.theme%', theme).replace('%wl.theme-color%', themeColorMeta(theme))
+			html
+				.replace('%wl.theme%', theme)
+				.replace('%wl.theme-color%', themeColorMeta(theme))
+				.replace('%wl.upload-limit%', String(UPLOAD_LIMIT))
 	});
+	logFailure(event.request.method, path, response.status);
+	addSecurityHeaders(response);
+	return response;
 };
 
-/** Errors thrown by the app's own code go to the container log; the page stays generic. */
+/** Standard headers on every response; a route that sets its own keeps them. */
+const SECURITY_HEADERS: Record<string, string> = {
+	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'DENY',
+	'referrer-policy': 'same-origin',
+	'permissions-policy': 'geolocation=(), microphone=(), payment=(), usb=()',
+	'cross-origin-opener-policy': 'same-origin'
+};
+
+function addSecurityHeaders(response: Response) {
+	try {
+		for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
+			if (!response.headers.has(name)) response.headers.set(name, value);
+		}
+	} catch {
+		// Some responses (like a redirect) have headers that can't be changed.
+	}
+}
+
+/**
+ * Every failed request leaves a line in the container log, except pages
+ * that don't exist, forms sent back with a message on a field, and refused
+ * login attempts (logged by the login limit).
+ */
+function logFailure(method: string, path: string, status: number) {
+	if (status < 400 || status === 404) return;
+	if (status === 400 && method === 'POST') return;
+	// Too many attempts are logged by the login limit, refused saves by handleError.
+	if (status === 429 || status === 422) return;
+	console.warn(`Wrenchlog: ${method} ${path} answered ${status}.`);
+}
+
+/**
+ * Errors go to the container log; the page stays generic. Unexpected ones
+ * with their stack, refusals (like an upload over the size limit) with their
+ * reason. "Not found" isn't logged.
+ */
 export const handleError: HandleServerError = ({ kind, error: err, event }) => {
-	if (kind === 'unknown')
-		console.error(`Error on ${event.request.method} ${event.url.pathname}:`, err);
+	const where = `${event.request.method} ${event.url.pathname}`;
+	// A value the form let through but the file's format doesn't allow.
+	if (kind === 'unknown' && err instanceof RefusedSaveError) {
+		console.warn(`Wrenchlog: refused a save on ${where}: ${(err.cause as Error).message}`);
+		return { status: 422, message: err.message };
+	}
+	if (kind === 'unknown' && err instanceof ZodError) {
+		const issue = err.issues[0];
+		console.warn(
+			`Wrenchlog: refused a save on ${where} at ${issue?.path.join('.') || '(root)'}: ${issue?.message}`
+		);
+		return { status: 422, message: describeRefusal(issue) };
+	}
+	if (kind === 'unknown') console.error(`Wrenchlog: error on ${where}:`, err);
+	else if (kind === 'framework' && err.status !== 404)
+		console.warn(`Wrenchlog: refused ${where}: ${err.status} ${err.message}`);
 };

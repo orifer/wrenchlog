@@ -10,8 +10,10 @@ import { writeFileAtomic } from './storage/files';
 import { imagePath } from './storage/paths';
 import { newId } from './vehicles';
 
+import { MAX_IMAGE_BYTES } from '../limits';
+
 /** Photos are made smaller on the phone first; this is for uploads without that. */
-export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+export { MAX_IMAGE_BYTES };
 
 export class ImageError extends Error {}
 

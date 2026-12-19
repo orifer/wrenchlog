@@ -7,6 +7,7 @@
  */
 
 import { enhance as kitEnhance } from '$app/forms';
+import { formatBytes } from './limits';
 
 type SubmitFunction = NonNullable<Parameters<typeof kitEnhance>[1]>;
 
@@ -26,15 +27,37 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 			delete form.dataset[SENDING];
 			return;
 		}
+		showRefusal(form, undefined);
 		return async (result) => {
 			try {
-				if (after) await after(result);
+				if (result.result.type === 'error' && result.result.status === 422) {
+					// The server refused to store a value: keep what was typed and say why.
+					showRefusal(form, (result.result.error as { message?: string }).message);
+				} else if (after) await after(result);
 				else await result.update();
 			} finally {
 				delete form.dataset[SENDING];
 			}
 		};
 	});
+}
+
+/** Shows, replaces or (with no message) removes the refusal note above the form's Save button. */
+function showRefusal(form: HTMLFormElement, message: string | undefined) {
+	let note = form.querySelector<HTMLParagraphElement>(':scope p.form-refused');
+	if (!message) {
+		note?.remove();
+		return;
+	}
+	if (!note) {
+		note = document.createElement('p');
+		note.className = 'form-refused';
+		note.setAttribute('role', 'alert');
+		const submit = form.querySelector('[type="submit"]');
+		const anchor = submit?.closest('form > *') ?? null;
+		form.insertBefore(note, anchor);
+	}
+	note.textContent = message;
 }
 
 /**
@@ -45,6 +68,11 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 export function guardSubmit(event: SubmitEvent) {
 	const form = event.target;
 	if (!(form instanceof HTMLFormElement) || form.method !== 'post') return;
+	if (fileTooLarge(form)) {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		return;
+	}
 	const target = event.submitter?.getAttribute('formtarget') ?? form.target;
 	if (target && target !== '_self') return;
 	if (form.dataset[SENDING]) {
@@ -53,6 +81,35 @@ export function guardSubmit(event: SubmitEvent) {
 		return;
 	}
 	form.dataset[SENDING] = '1';
+}
+
+/**
+ * Checks the chosen files before anything is sent: each against its field's
+ * `data-max-bytes`, and all of them against the server's upload limit (set
+ * on the page as `data-upload-limit`). A file too large gets a message on its
+ * field instead of a long upload that fails.
+ */
+function fileTooLarge(form: HTMLFormElement): boolean {
+	const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')];
+	if (!inputs.length) return false;
+	const limit = Number(document.documentElement.dataset.uploadLimit) || Infinity;
+	let total = 0;
+	for (const input of inputs) {
+		input.setCustomValidity('');
+		for (const file of input.files ?? []) {
+			total += file.size;
+			const max = Number(input.dataset.maxBytes) || Infinity;
+			const most = Math.min(max, limit);
+			if (file.size > most || total > limit) {
+				const message = `This file is ${formatBytes(file.size)}; the most that can be sent is ${formatBytes(most)}.`;
+				input.setCustomValidity(message);
+				input.addEventListener('change', () => input.setCustomValidity(''), { once: true });
+				input.reportValidity();
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 /** A page shown again from the back/forward cache starts with no form sending. */

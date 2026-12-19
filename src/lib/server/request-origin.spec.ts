@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isFormSubmission, isHttps, isSameOriginForm } from './request-origin.js';
+import {
+	isFormSubmission,
+	isHttps,
+	isSameOriginForm,
+	tooLargeForVisitor
+} from './request-origin.js';
 
 function post(headers: Record<string, string>, type = 'application/x-www-form-urlencoded') {
 	return new Request('http://localhost/login', {
@@ -63,5 +68,15 @@ describe('isHttps', () => {
 		expect(isHttps(post({ origin: 'https://a.example' }))).toBe(true);
 		expect(isHttps(post({ origin: 'http://192.168.1.20:3002' }))).toBe(false);
 		expect(isHttps(new Request('http://localhost/'))).toBe(false);
+	});
+});
+
+describe('tooLargeForVisitor', () => {
+	it('judges the size from the headers alone', () => {
+		expect(tooLargeForVisitor(post({ 'content-length': '120' }))).toBe(false);
+		expect(tooLargeForVisitor(post({ 'content-length': String(20 * 1024 * 1024) }))).toBe(true);
+		expect(tooLargeForVisitor(post({ 'content-length': 'lots' }))).toBe(true);
+		expect(tooLargeForVisitor(post({ 'transfer-encoding': 'chunked' }))).toBe(true);
+		expect(tooLargeForVisitor(new Request('http://localhost/login'))).toBe(false);
 	});
 });

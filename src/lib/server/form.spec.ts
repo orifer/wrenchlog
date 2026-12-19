@@ -145,4 +145,17 @@ describe('readForm', () => {
 		expect(f.bool('other')).toBe(false);
 		expect(f.all('task')).toEqual(['a', 'b']);
 	});
+
+	it('applies a km maximum after converting from miles', () => {
+		const f = readForm(
+			form([
+				['a', '6,213,711'],
+				['b', '6,213,712']
+			]),
+			{ distance: 'mi' }
+		);
+		expect(f.km('a', { label: 'the odometer', max: 10_000_000 })).toBeLessThanOrEqual(10_000_000);
+		expect(f.km('b', { label: 'the odometer', max: 10_000_000 })).toBeUndefined();
+		expect(f.errors.b).toMatch(/at most 6213711/);
+	});
 });

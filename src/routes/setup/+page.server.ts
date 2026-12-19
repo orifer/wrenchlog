@@ -1,15 +1,7 @@
 import { isHttps } from '#lib/server/request-origin.js';
 import { fail, redirect } from '@sveltejs/kit';
-import { clientAddress } from '#lib/server/auth/client.js';
+import { limitedCheck } from '#lib/server/auth/attempts.js';
 import { hashPassword, passwordProblem } from '#lib/server/auth/password.js';
-import {
-	describeWait,
-	globalDelay,
-	recordFailure,
-	recordSuccess,
-	sleep,
-	waitFor
-} from '#lib/server/auth/rate-limit.js';
 import {
 	cookieOptions,
 	createSession,
@@ -37,21 +29,18 @@ export const load: PageServerLoad = () => {
 
 export const actions: Actions = {
 	default: async (event) => {
-		const address = clientAddress(event);
-		const wait = waitFor(address);
-		if (wait > 0)
-			return fail(429, { error: `Too many attempts. Try again in ${describeWait(wait)}.` });
-		await sleep(globalDelay());
-
 		const form = await event.request.formData();
 		const code = field(form, 'code');
 		const password = field(form, 'password');
 		const confirm = field(form, 'confirm');
 
-		if (!checkSetupCode(code)) {
-			recordFailure(address);
-			return fail(400, { error: 'That setup code is wrong. Copy it from the container log.' });
-		}
+		const result = await limitedCheck(
+			event,
+			'setup code',
+			() => checkSetupCode(code),
+			'That setup code is wrong. Copy it from the container log.'
+		);
+		if (!result.ok) return fail(result.status, { error: result.error });
 		const problem = passwordProblem(password);
 		if (problem) return fail(400, { error: problem });
 		if (password !== confirm) return fail(400, { error: "The passwords don't match" });
@@ -65,7 +54,6 @@ export const actions: Actions = {
 		if (!claimed) redirect(303, '/login');
 
 		clearSetupCode();
-		recordSuccess(address);
 		// After a reset (password removed by hand), devices logged in before must log in again.
 		await endAllSessions();
 		const { token } = await createSession(event.request.headers.get('user-agent'));

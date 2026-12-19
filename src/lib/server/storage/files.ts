@@ -9,11 +9,62 @@ export class StorageError extends Error {
 	constructor(
 		message: string,
 		readonly file: string,
-		options?: { cause?: unknown }
+		options?: { cause?: unknown; issue?: z.core.$ZodIssue; damaged?: boolean }
 	) {
 		super(message, options);
 		this.name = 'StorageError';
+		this.issue = options?.issue;
+		this.damaged = options?.damaged ?? false;
 	}
+
+	/** The first schema problem, when the file didn't match its format. */
+	readonly issue?: z.core.$ZodIssue;
+	/** The file was read but its content is broken: not JSON, or not in its format. */
+	readonly damaged: boolean;
+}
+
+/**
+ * Thrown when a change would store a value its file's format doesn't allow.
+ * Nothing was written. The message is meant for the person saving.
+ */
+export class RefusedSaveError extends StorageError {
+	constructor(cause: StorageError) {
+		super(describeRefusal(cause.issue), cause.file, { cause, issue: cause.issue });
+		this.name = 'RefusedSaveError';
+	}
+}
+
+/** "columns", "intervalKm" → "interval km". */
+function fieldName(path: PropertyKey[]): string | undefined {
+	const key = path.findLast((p): p is string => typeof p === 'string');
+	return key?.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+}
+
+/** A schema problem in words: "a value in “columns” is too long (at most 80 characters)". */
+export function describeRefusal(issue: z.core.$ZodIssue | undefined): string {
+	const name = issue ? fieldName(issue.path) : undefined;
+	const what = name ? `a value in “${name}”` : 'a value';
+	let problem = 'isn’t allowed';
+	if (issue?.code === 'too_big') {
+		const most = Number(issue.maximum).toLocaleString('en-GB');
+		problem =
+			issue.origin === 'string'
+				? `is too long (at most ${most} characters)`
+				: issue.origin === 'array' || issue.origin === 'set'
+					? `has too many entries (at most ${most})`
+					: `is too large (at most ${most})`;
+	} else if (issue?.code === 'too_small') {
+		const least = Number(issue.minimum).toLocaleString('en-GB');
+		problem =
+			issue.origin === 'string'
+				? Number(issue.minimum) <= 1
+					? 'is empty'
+					: `is too short (at least ${least} characters)`
+				: issue.origin === 'array' || issue.origin === 'set'
+					? `has too few entries (at least ${least})`
+					: `is too small (at least ${least})`;
+	}
+	return `That couldn’t be saved: ${what} ${problem}. Nothing was changed.`;
 }
 
 const locks = new Map<string, Promise<unknown>>();
@@ -55,7 +106,7 @@ export async function readJsonRaw(path: string): Promise<unknown> {
 	try {
 		return JSON.parse(text) as unknown;
 	} catch (error) {
-		throw new StorageError(`${path} is not valid JSON`, path, { cause: error });
+		throw new StorageError(`${path} is not valid JSON`, path, { cause: error, damaged: true });
 	}
 }
 
@@ -70,7 +121,8 @@ export function parseOrThrow<S extends z.ZodType>(
 		const where = issue?.path.join('.') || '(root)';
 		throw new StorageError(
 			`${path} doesn't match the expected format at ${where}: ${issue?.message}`,
-			path
+			path,
+			{ issue, damaged: true }
 		);
 	}
 	return result.data;

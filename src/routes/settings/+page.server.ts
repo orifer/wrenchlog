@@ -1,12 +1,15 @@
 import { getPush, notifyAll, removeSubscription } from '#lib/server/push/push.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
+import { limitedCheck } from '#lib/server/auth/attempts.js';
 import { hashPassword, passwordProblem, verifyPassword } from '#lib/server/auth/password.js';
 import { endAllSessions, readSessions, SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import { isHttps } from '#lib/server/request-origin.js';
 import { field } from '#lib/forms.js';
+import { formatDistance } from '#lib/format.js';
+import { serverTimeZone, todayHere } from '#lib/server/vehicle-page.js';
 import {
 	DISTANCE_UNITS,
 	fromDistance,
@@ -20,6 +23,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const settings = await getSettings();
 	const sessions = await readSessions();
 	return {
+		timeZone: serverTimeZone(),
+		today: todayHere(),
 		theme: locals.theme,
 		schedule: settings.schedule,
 		currency: settings.currency,
@@ -110,6 +115,13 @@ export const actions: Actions = {
 			});
 		}
 		const v = parsed.data;
+		const unit = (await getSettings()).units.distance;
+		if (fromDistance(v.capKm, unit) > 100_000) {
+			return fail(400, {
+				section: 'schedule',
+				error: `Keep the distance limit at ${formatDistance(100_000, unit)} or less.`
+			});
+		}
 		await updateSettings((s) => {
 			const capKm = fromDistance(v.capKm, s.units.distance);
 			s.schedule.dueSoon = { share: v.sharePercent / 100, capKm, capDays: v.capDays };
@@ -142,22 +154,27 @@ export const actions: Actions = {
 		return { section: 'units', success: 'Saved' };
 	},
 
-	password: async ({ request, locals }) => {
+	password: async (event) => {
+		const { request, locals } = event;
 		const form = await request.formData();
 		const current = field(form, 'current');
 		const next = field(form, 'password');
 		const confirm = field(form, 'confirm');
-		const settings = await getSettings();
-		if (!settings.passwordHash || !(await verifyPassword(current, settings.passwordHash))) {
-			return fail(400, { section: 'password', error: 'The current password is wrong' });
-		}
+		const hash = (await getSettings()).passwordHash;
+		const result = await limitedCheck(
+			event,
+			'current password',
+			async () => !!hash && (await verifyPassword(current, hash)),
+			'The current password is wrong'
+		);
+		if (!result.ok) return fail(result.status, { section: 'password', error: result.error });
 		const problem = passwordProblem(next);
 		if (problem) return fail(400, { section: 'password', error: problem });
 		if (next !== confirm)
 			return fail(400, { section: 'password', error: "The new passwords don't match" });
-		const hash = await hashPassword(next);
+		const newHash = await hashPassword(next);
 		await updateSettings((s) => {
-			s.passwordHash = hash;
+			s.passwordHash = newHash;
 		});
 		// Other devices must log in again with the new password.
 		await endAllSessions(locals.session?.id);

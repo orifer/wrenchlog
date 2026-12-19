@@ -11,8 +11,9 @@ import { writeFileAtomic } from './storage/files';
 import { documentPath } from './storage/paths';
 import { newId } from './vehicles';
 
-/** Cloudflare's free plan stops uploads at 100 MB; this leaves room for the form around it. */
-export const MAX_DOCUMENT_BYTES = 95 * 1024 * 1024;
+import { MAX_DOCUMENT_BYTES } from '../limits';
+
+export { MAX_DOCUMENT_BYTES };
 
 export class DocumentError extends Error {}
 

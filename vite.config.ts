@@ -68,7 +68,27 @@ export default defineConfig({
 			adapter: adapter(),
 			// The app is opened at its public URL and at its local address, but SvelteKit's
 			// check only knows one. hooks.server.ts checks form posts against both instead.
-			csrf: { trustedOrigins: ['*'] }
+			csrf: { trustedOrigins: ['*'] },
+			// Only the app's own files run or load. SvelteKit adds a hash or nonce for
+			// its own inline script. PDF.js needs WebAssembly for scanned pages, a
+			// worker, and blob: and data: pictures; Svelte sets inline styles.
+			csp: {
+				mode: 'auto',
+				directives: {
+					'default-src': ['self'],
+					'script-src': ['self', 'wasm-unsafe-eval'],
+					'style-src': ['self', 'unsafe-inline'],
+					'img-src': ['self', 'data:', 'blob:'],
+					'font-src': ['self', 'data:'],
+					'connect-src': ['self'],
+					'worker-src': ['self', 'blob:'],
+					'manifest-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['self'],
+					'form-action': ['self'],
+					'frame-ancestors': ['none']
+				}
+			}
 		})
 	],
 	test: {

@@ -69,3 +69,11 @@ export function maxDate(dates: (string | undefined | null)[]): string | undefine
 
 /** Average length of a month in days, for converting month intervals. */
 export const DAYS_PER_MONTH = 30.4375;
+
+/**
+ * True for a date after tomorrow. A day of slack: just after midnight, a
+ * device east or west of the server's time zone can already be on another day.
+ */
+export function inTheFuture(date: string, today: string): boolean {
+	return date > addDays(today, 1);
+}

@@ -1,5 +1,6 @@
 /** Reads the create and edit task forms. */
 
+import { inTheFuture } from '../domain/dates';
 import type { Task, TaskGroup, VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
 import { newId } from './vehicles';
@@ -39,7 +40,7 @@ export function readTaskFields(f: Form, today: string, withActive: boolean): Tas
 		notes: f.text('notes', { label: 'notes', max: 5000 }) ?? '',
 		active: withActive ? f.bool('active') : true
 	};
-	if (fields.baseline.date && fields.baseline.date > today) {
+	if (fields.baseline.date && inTheFuture(fields.baseline.date, today)) {
 		f.fail('baselineDate', "The date can't be in the future");
 	}
 	return fields;

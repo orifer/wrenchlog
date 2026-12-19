@@ -4,9 +4,14 @@
  */
 
 import { isIsoDate } from '../domain/dates';
-import { fromDistance, type DistanceUnit } from '../units';
+import { fromDistance, toDistance, type DistanceUnit } from '../units';
 
 export type FieldErrors = Record<string, string>;
+
+/** One field's message, typed like readForm's errors so either can be sent back. */
+export function fieldError(name: string, message: string): FieldErrors {
+	return { [name]: message };
+}
 
 interface NumberOptions {
 	label: string;
@@ -149,8 +154,10 @@ export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {})
 			return number(name, parseWhole, opts, 'a whole number');
 		},
 		/** A whole distance entered in the chosen unit, returned in km. */
+		/** A distance typed in the chosen unit, as km. `max` is in km, as stored. */
 		km(name: string, opts: NumberOptions) {
-			const value = number(name, parseWhole, opts, 'a whole number');
+			const max = opts.max === undefined ? undefined : Math.floor(toDistance(opts.max, unit));
+			const value = number(name, parseWhole, { ...opts, max }, 'a whole number');
 			return value === undefined ? undefined : fromDistance(value, unit);
 		},
 		decimal(name: string, opts: NumberOptions) {
