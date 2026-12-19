@@ -1,6 +1,6 @@
 {
 	"format": "wrenchlog-pack",
-	"formatVersion": 1,
+	"formatVersion": 2,
 	"pack": {
 		"id": "example-roadster-basics",
 		"name": "Example Roadster 900: basics",
@@ -153,6 +153,34 @@
 			"type": "image",
 			"caption": "Front wheel parts (placeholder picture)",
 			"imageId": "wheel-diagram-picture"
+		}
+	],
+	"parts": [
+		{
+			"id": "oil-filter",
+			"name": "Oil filter",
+			"partNumbers": ["EX-1234", "EX-1234B"],
+			"quantity": "1",
+			"price": 11.5,
+			"links": ["https://shop.example/oil-filter"],
+			"taskIds": ["engine-oil"]
+		},
+		{
+			"id": "engine-oil-10w40",
+			"name": "Engine oil 10W-40",
+			"quantity": "4 L",
+			"price": 38,
+			"taskIds": ["engine-oil"]
+		}
+	],
+	"tools": [
+		{
+			"id": "filter-wrench",
+			"name": "Oil filter wrench",
+			"owned": false,
+			"price": 10,
+			"links": ["https://shop.example/filter-wrench"],
+			"taskIds": ["engine-oil"]
 		}
 	],
 	"images": [

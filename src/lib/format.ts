@@ -4,18 +4,24 @@
  */
 
 import { daysBetween, DAYS_PER_MONTH } from './domain/dates.js';
+import { toDistance, type DistanceUnit } from './units.js';
 
 const LOCALE = 'en-GB';
 const integer = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
-/** 41109 → "41,109". */
-export function formatKm(km: number): string {
-	return integer.format(Math.round(km));
+/** A stored km value as a number in the distance unit: 41109 → "41,109" (or "25,544" mi). */
+export function formatKm(km: number, unit: DistanceUnit = 'km'): string {
+	return integer.format(Math.round(toDistance(km, unit)));
 }
 
-/** An average km per day as km per month, rounded: "150", "1,200", "8". */
-export function formatMonthly(kmPerDay: number): string {
-	const monthly = kmPerDay * DAYS_PER_MONTH;
+/** A km value with its unit: "41,109 km", "25,544 mi". */
+export function formatDistance(km: number, unit: DistanceUnit = 'km'): string {
+	return `${formatKm(km, unit)} ${unit}`;
+}
+
+/** An average km per day as distance per month, rounded: "150", "1,200", "8". */
+export function formatMonthly(kmPerDay: number, unit: DistanceUnit = 'km'): string {
+	const monthly = toDistance(kmPerDay, unit) * DAYS_PER_MONTH;
 	const step = monthly >= 1000 ? 50 : monthly >= 100 ? 10 : 1;
 	return integer.format(Math.round(monthly / step) * step);
 }

@@ -3,6 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { Button, FormMessage, PageHeader } from '#lib';
 	import { kindName } from '#lib/domain/notebook.js';
+	import { formatDistance, formatMoney } from '#lib/format.js';
+	import type { ItemPlan } from '#lib/server/packs.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -28,7 +30,8 @@
 		!!plan &&
 			!!groups &&
 			groups.same + groups.unavailable.length === plan.blocks.length &&
-			!tasksToShow.length
+			!tasksToShow.length &&
+			![...plan.parts, ...plan.tools].some((i) => i.status === 'new')
 	);
 
 	/** What each new pack task is linked to, as chosen in its menu. */
@@ -39,12 +42,23 @@
 
 	function interval(t: { intervalKm?: number; intervalMonths?: number }): string {
 		const parts = [];
-		if (t.intervalKm) parts.push(`${t.intervalKm.toLocaleString('en-GB')} km`);
+		if (t.intervalKm) parts.push(formatDistance(t.intervalKm, data.units.distance));
 		if (t.intervalMonths)
 			parts.push(`${t.intervalMonths} month${t.intervalMonths === 1 ? '' : 's'}`);
 		return parts.join(' or ') || 'no interval';
 	}
 	const freeName = (id: string) => plan?.freeTasks.find((t) => t.id === id)?.name;
+
+	/** "€12.79 · 2 links" */
+	function itemDetail(i: ItemPlan): string {
+		return [
+			i.wishlist ? 'wishlist' : '',
+			i.price !== undefined ? formatMoney(i.price, data.currency) : '',
+			i.links ? `${i.links} link${i.links === 1 ? '' : 's'}` : ''
+		]
+			.filter(Boolean)
+			.join(' · ');
+	}
 </script>
 
 <svelte:head>
@@ -62,6 +76,12 @@
 				{d.added} block{d.added === 1 ? '' : 's'} added, {d.updated} updated.
 				{#if d.tasksAdded || d.tasksLinked || d.tasksUpdated}
 					Tasks: {d.tasksAdded} added, {d.tasksLinked} linked to yours, {d.tasksUpdated} updated.
+				{/if}
+				{#if d.partsAdded || d.toolsAdded}
+					{d.partsAdded} part{d.partsAdded === 1 ? '' : 's'} and {d.toolsAdded} tool{d.toolsAdded ===
+					1
+						? ''
+						: 's'} added.
 				{/if}
 			</p>
 			<div><Button href={notebook} variant="primary">Open the notebook</Button></div>
@@ -236,6 +256,38 @@
 					</ul>
 				</section>
 			{/if}
+
+			{#snippet items(title: string, kind: 'part' | 'tool', list: ItemPlan[])}
+				{#if list.length}
+					<section class="stack">
+						<h3 class="label">{title}</h3>
+						<ul class="items">
+							{#each list as i (i.itemId)}
+								<li>
+									{#if i.status === 'new'}
+										<label class="check">
+											<input type="checkbox" name="take" value="{kind}:{i.itemId}" checked />
+											<span>
+												<strong>{i.name}</strong>
+												{#if itemDetail(i)}<span class="muted small">· {itemDetail(i)}</span>{/if}
+											</span>
+										</label>
+									{:else}
+										<p>
+											<strong>{i.name}</strong>
+											<span class="muted small">
+												· already here; the pack's task links are added
+											</span>
+										</p>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
+			{/snippet}
+			{@render items('Parts', 'part', plan.parts)}
+			{@render items('Tools', 'tool', plan.tools)}
 
 			{#if groups.same}
 				<p class="muted small">

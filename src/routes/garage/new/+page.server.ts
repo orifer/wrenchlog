@@ -10,20 +10,20 @@ import { writeFileAtomic } from '#lib/server/storage/files.js';
 import { documentPath, imagePath } from '#lib/server/storage/paths.js';
 import { readForm } from '#lib/server/form.js';
 import { readVehicleFields } from '#lib/server/vehicle-form.js';
-import { todayHere } from '#lib/server/vehicle-page.js';
+import { distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
 import { ImportError, MAX_IMPORT_BYTES, readImport } from '#lib/server/transfer.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
 	const { vehicles } = await listVehicles();
-	return { first: vehicles.length === 0 };
+	return { first: vehicles.length === 0, distance: await distanceUnit() };
 };
 
 export const actions: Actions = {
 	create: async ({ request }) => {
-		const f = readForm(await request.formData());
+		const f = readForm(await request.formData(), { distance: await distanceUnit() });
 		const fields = readVehicleFields(f);
-		const km = f.whole('km', { label: 'the odometer', max: 10_000_000 });
+		const km = f.km('km', { label: 'the odometer', max: 10_000_000 });
 		if (!f.ok()) return fail(400, { values: f.values(), errors: f.errors, importError: undefined });
 
 		const file = emptyVehicleFile({ ...fields, status: 'active', history: [] });

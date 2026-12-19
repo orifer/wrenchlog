@@ -1,0 +1,60 @@
+import { expect, test } from '@playwright/test';
+
+// Made-up example data only. Changes app-wide settings: runs after the other tests.
+test('units: miles, psi and lb-ft are shown and entered, then back to km', async ({ page }) => {
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(`Units ${Date.now().toString(36)}`);
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const v = new URL(page.url()).pathname;
+	await page.goto(`${v}/km`);
+	await page.getByLabel('Odometer').fill('16093');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('16,093 km')).toBeVisible();
+
+	// A torque value in the notebook.
+	await page.goto(`${v}/notebook/new/value`);
+	await page.getByLabel('Title').fill('Axle nut');
+	await page.getByLabel('Value', { exact: true }).fill('110');
+	await page.getByLabel('Unit (optional)').fill('Nm');
+	await page.getByRole('button', { name: 'Save' }).click();
+
+	// Switch to imperial.
+	const units = page.getByRole('region', { name: 'Units' });
+	await page.goto('/settings');
+	await units.getByRole('radio', { exact: true, name: 'miles' }).check();
+	await units.getByRole('radio', { exact: true, name: 'psi' }).check();
+	await units.getByRole('radio', { exact: true, name: 'lb-ft' }).check();
+	await units.getByRole('button', { name: 'Save' }).click();
+	await expect(units.getByText('Saved')).toBeVisible();
+
+	// The odometer reads in miles; an interval entered in miles is kept.
+	await page.goto(v);
+	await expect(page.getByText('10,000 mi')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Update miles' })).toBeVisible();
+	await page.goto(`${v}/tasks/new`);
+	await page.getByLabel('Name').fill('Chain – adjust');
+	await page.getByLabel('Every', { exact: true }).fill('500');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).toHaveURL(/\/tasks$/);
+	await expect(page.getByRole('main')).toContainText('500 mi');
+	await page.getByRole('main').getByRole('link', { name: 'Chain – adjust' }).click();
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await expect(page.getByLabel('Every', { exact: true })).toHaveValue('500');
+
+	// Notebook values show the conversion.
+	await page.goto(`${v}/notebook`);
+	await expect(page.getByText('≈ 81 lb-ft')).toBeVisible();
+
+	// Back to metric: the same interval in km.
+	await page.goto('/settings');
+	await units.getByRole('radio', { exact: true, name: 'km' }).check();
+	await units.getByRole('radio', { exact: true, name: 'bar' }).check();
+	await units.getByRole('radio', { exact: true, name: 'Nm' }).check();
+	await units.getByRole('button', { name: 'Save' }).click();
+	await expect(units.getByText('Saved')).toBeVisible();
+	await page.goto(`${v}/tasks`);
+	await expect(page.getByRole('main')).toContainText('805 km');
+	await page.goto(`${v}/notebook`);
+	await expect(page.getByText('≈ 81 lb-ft')).toHaveCount(0);
+});

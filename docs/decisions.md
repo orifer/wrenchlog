@@ -232,7 +232,21 @@ subscriptions), but that's the app's job, not the user's.
 - The server needs outgoing internet access to the browsers' push services
   (Apple, Google, Mozilla).
 
-**To verify when built:** delivery on an iPhone home-screen app in the EU.
+**As built (M4):**
+- Settings → Notifications turns them on for the device in hand, lists the
+  devices that have them on, and sends a test.
+- The check runs once a day from 9:00 in the container's time zone (`TZ`). Each
+  vehicle with tasks that became due soon or overdue gets one message listing
+  them. A task is remembered by its status and due point, so it's sent again
+  only when it becomes overdue or, after it's done, due again.
+- Nothing is marked as sent unless a device got it. Devices the push service
+  says are gone are removed.
+- Sending uses Node's own crypto (VAPID and aes128gcm), so the container needs
+  no extra packages. The keys, devices and what was sent are kept in
+  `push.json` in appdata, never in a vehicle file or an export.
+- The service worker only shows notifications; it caches nothing.
+
+**To verify:** delivery on an iPhone home-screen app in the EU.
 
 ### D15. Design: minimal, light by default
 
@@ -290,3 +304,19 @@ vehicle export file ([migration](migration.md)).
 code changes. A one-off extraction tied to one manual would be hardcoding.
 
 Details: [notebook](notebook.md).
+
+### D19. Units: stored metric, shown your way
+
+**Decision:**
+- Settings → Units picks km or miles, bar or psi, Nm or lb-ft, and the
+  currency. The choice is app-wide, like the currency.
+- Everything is stored in km (and the notebook's values as written). Distances
+  are converted when shown and when entered, so switching units never changes
+  the data.
+- Notebook values are free text with a unit. A value written in bar, psi, Nm
+  or lb-ft in the other unit also shows the conversion, e.g. "110 Nm ≈ 81
+  lb-ft". Other units are left as written.
+
+**Why:** one stored unit keeps the schedule, the history and packs simple and
+exact. A mile is longer than a km, so whole miles survive the round trip
+through whole km.

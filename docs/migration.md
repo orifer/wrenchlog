@@ -10,7 +10,8 @@ then loaded with the app's normal **Import vehicle**. The conversion and the
 spreadsheet are never committed to this repository.
 
 It happens in two passes, following the roadmap: vehicle, schedule, history and
-odometer in M1; costs, parts, tools and links once M3 adds them.
+odometer in M1; parts, tools and links once M3 adds them (see
+[Second pass](#second-pass)).
 
 The rules below describe how the conversion reads the spreadsheet.
 
@@ -23,11 +24,11 @@ The rules below describe how the conversion reads the spreadsheet.
 | **Maintenance**, notes | Vehicle notes |
 | **Maintenance**, vehicle history | Service records, or vehicle history events for non-maintenance entries (registrations) |
 | **Kilometers** | Odometer readings |
-| **Yearly cost** | Recurring costs (tax, insurance). The "approximate maintenance" line is a budget, not a cost, so it becomes a yearly budget setting instead, to avoid counting maintenance twice |
-| **Misc. Links** | Parts, tools, and procedure stubs with difficulty, time and video links |
+| **Yearly cost** | Recurring costs (tax, insurance), entered by hand in the second pass. The "approximate maintenance" line is a budget, not a cost, so it becomes the vehicle's yearly budget instead, to avoid counting maintenance twice |
+| **Misc. Links** | Parts and tools with prices and shop links, linked to their tasks. Video links, time and difficulty go into the task notes |
 
-The workshop price in **Misc. Links** becomes a setting used to compare DIY with
-workshop costs.
+The workshop price in **Misc. Links** goes into the vehicle's "Typical workshop
+price", kept for reference.
 
 ## Linking history to tasks
 
@@ -69,3 +70,19 @@ Before the export file is written, a report lists:
 
 The export file is then imported with the app's normal vehicle import, which
 shows its own preview.
+
+## Second pass
+
+By the second pass the vehicle is already in the app and has been used, so a
+second vehicle import would make a copy. Instead:
+
+- **Parts, tools and links** go into a private pack (format version 2) made by
+  the throwaway conversion and imported with **Notebook → Import a pack**. Its
+  tasks carry the spreadsheet's task names, so the preview links them to the
+  vehicle's own tasks, and each part and tool is linked to the tasks that use
+  it. Tools marked as not needed are left out. Tools you already added by hand
+  (same name) aren't added twice. The pack, like the spreadsheet, is never
+  committed.
+- **Costs and the workshop price** are a handful of personal values, so they're
+  entered by hand: insurance and tax as recurring costs in More → Costs, the
+  workshop price in the vehicle's details.

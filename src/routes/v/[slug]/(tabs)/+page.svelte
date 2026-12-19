@@ -23,8 +23,9 @@
 		<div class="empty">
 			<h2>No tasks yet</h2>
 			<p class="muted">
-				Add the maintenance jobs you want to keep track of, such as an oil change every 6,000 km or
-				12 months, whichever comes first. The intervals usually come from the owner's manual.
+				Add the maintenance jobs you want to keep track of, such as an oil change every 6,000 {data
+					.units.distance} or 12 months, whichever comes first. The intervals usually come from the owner's
+				manual.
 			</p>
 			<Button variant="primary" href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>
 				Add first task
@@ -40,18 +41,18 @@
 
 		{#if o.currentKm === undefined}
 			<p class="hint small">
-				The odometer isn't set yet, so km-based tasks can't be placed.
+				The odometer isn't set yet, so tasks due by distance can't be placed.
 				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Enter it now</a>
 			</p>
 		{/if}
 
 		{#if view === 'systems'}
-			<SystemsBoard slug={data.slug} {o} today={data.today} />
+			<SystemsBoard slug={data.slug} {o} today={data.today} distance={data.units.distance} />
 		{:else}
 			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
 				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
 			{/if}
-			<RoadAhead slug={data.slug} {o} today={data.today} />
+			<RoadAhead slug={data.slug} {o} today={data.today} distance={data.units.distance} />
 		{/if}
 	{/if}
 </main>

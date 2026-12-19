@@ -4,7 +4,7 @@
 	import { Button, NotebookBlock } from '#lib';
 	import { search, sortBlocks } from '#lib/domain/notebook.js';
 	import { serviceTitle } from '#lib/domain/overview.js';
-	import { formatDate, formatKm } from '#lib/format.js';
+	import { formatDate, formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -104,6 +104,7 @@
 					{#each results.blocks as b (b.id)}
 						<li>
 							<NotebookBlock
+								units={data.units}
 								{imageHref}
 								{documentHref}
 								documents={data.file.documents}
@@ -177,7 +178,7 @@
 								<span>{serviceTitle(s, file.tasks)}</span>
 								<span class="muted small num">
 									{formatDate(s.date)}{#if s.km !== undefined}
-										· {formatKm(s.km)} km{/if}
+										· {formatDistance(s.km, data.units.distance)}{/if}
 								</span>
 							</a>
 						</li>
@@ -227,6 +228,7 @@
 				{#each shown as b (b.id)}
 					<li>
 						<NotebookBlock
+							units={data.units}
 							{imageHref}
 							{documentHref}
 							documents={data.file.documents}

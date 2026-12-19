@@ -24,3 +24,6 @@ export { default as PageCropper } from './components/PageCropper.svelte';
 export { default as CostForm } from './components/CostForm.svelte';
 export { default as PartForm } from './components/PartForm.svelte';
 export { default as ToolForm } from './components/ToolForm.svelte';
+export { default as PushSettings } from './components/PushSettings.svelte';
+export { default as TyreForm } from './components/TyreForm.svelte';
+export { default as BatteryForm } from './components/BatteryForm.svelte';

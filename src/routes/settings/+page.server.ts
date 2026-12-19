@@ -1,3 +1,4 @@
+import { getPush, notifyAll, removeSubscription } from '#lib/server/push/push.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { hashPassword, passwordProblem, verifyPassword } from '#lib/server/auth/password.js';
@@ -6,6 +7,13 @@ import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import { isHttps } from '#lib/server/request-origin.js';
 import { field } from '#lib/forms.js';
+import {
+	DISTANCE_UNITS,
+	fromDistance,
+	PRESSURE_UNITS,
+	toDistance,
+	TORQUE_UNITS
+} from '#lib/units.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -15,6 +23,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 		theme: locals.theme,
 		schedule: settings.schedule,
 		currency: settings.currency,
+		units: settings.units,
+		pushDevices: (await getPush()).subscriptions.map((p) => ({
+			id: p.id,
+			device: p.device,
+			createdAt: p.createdAt
+		})),
+		/** The due-soon distance cap in the chosen unit. */
+		capDistance: Math.round(toDistance(settings.schedule.dueSoon.capKm, settings.units.distance)),
 		devices: sessions
 			.map((s) => ({
 				id: s.id,
@@ -40,6 +56,34 @@ function isKnownCurrency(code: string): boolean {
 }
 
 export const actions: Actions = {
+	pushTest: async () => {
+		const { delivered, failed } = await notifyAll({
+			title: 'Wrenchlog',
+			body: 'Test notification: notifications work on this device.',
+			url: '/settings'
+		});
+		if (!delivered && !failed)
+			return fail(400, { section: 'push', error: 'No device has notifications on yet.' });
+		if (!delivered)
+			return fail(502, {
+				section: 'push',
+				error: 'The push service didn’t take it. The container log has the details.'
+			});
+		return {
+			section: 'push',
+			success:
+				`Sent to ${delivered} ${delivered === 1 ? 'device' : 'devices'}` +
+				(failed ? `; ${failed} couldn’t be reached` : '')
+		};
+	},
+
+	pushRemove: async ({ request }) => {
+		const id = field(await request.formData(), 'id');
+		const sub = (await getPush()).subscriptions.find((p) => p.id === id);
+		if (sub) await removeSubscription(sub.endpoint);
+		return { section: 'push', success: 'Removed' };
+	},
+
 	theme: async ({ request, cookies }) => {
 		const form = await request.formData();
 		const theme = parseTheme(field(form, 'theme'));
@@ -63,26 +107,35 @@ export const actions: Actions = {
 		}
 		const v = parsed.data;
 		await updateSettings((s) => {
-			s.schedule.dueSoon = { share: v.sharePercent / 100, capKm: v.capKm, capDays: v.capDays };
+			const capKm = fromDistance(v.capKm, s.units.distance);
+			s.schedule.dueSoon = { share: v.sharePercent / 100, capKm, capDays: v.capDays };
 			s.schedule.kmPerDayWindowDays = v.kmPerDayWindowDays;
 		});
 		return { section: 'schedule', success: 'Saved' };
 	},
 
-	currency: async ({ request }) => {
-		const currency = field(await request.formData(), 'currency')
-			.trim()
-			.toUpperCase();
+	units: async ({ request }) => {
+		const form = await request.formData();
+		const currency = field(form, 'currency').trim().toUpperCase();
 		if (!/^[A-Z]{3}$/.test(currency) || !isKnownCurrency(currency)) {
 			return fail(400, {
-				section: 'currency',
-				error: 'Use a three-letter code such as EUR or USD'
+				section: 'units',
+				error: 'Use a three-letter currency code such as EUR or USD'
 			});
+		}
+		const pick = <T extends string>(name: string, options: readonly T[]): T | undefined =>
+			options.find((o) => o === field(form, name));
+		const distance = pick('distance', DISTANCE_UNITS);
+		const pressure = pick('pressure', PRESSURE_UNITS);
+		const torque = pick('torque', TORQUE_UNITS);
+		if (!distance || !pressure || !torque) {
+			return fail(400, { section: 'units', error: 'Pick a unit for each' });
 		}
 		await updateSettings((s) => {
 			s.currency = currency;
+			s.units = { distance, pressure, torque };
 		});
-		return { section: 'currency', success: 'Saved' };
+		return { section: 'units', success: 'Saved' };
 	},
 
 	password: async ({ request, locals }) => {

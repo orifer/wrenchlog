@@ -9,7 +9,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 5;
+export const VEHICLE_SCHEMA_VERSION = 6;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -135,6 +135,52 @@ export const toolSchema = z.object({
 	taskIds: z.array(id).max(500).default([])
 });
 
+/** A tyre's DOT date code: week and year it was made, "2423" = week 24 of 2023. */
+export const dotCode = z
+	.string()
+	.regex(
+		/^(0[1-9]|[1-4]\d|5[0-3])\d{2}$/,
+		'Use the four digits after DOT: week then year, e.g. 2423'
+	);
+
+/**
+ * A tyre, on the vehicle or taken off. Removed tyres stay as history.
+ * Distances in km.
+ */
+export const tyreSchema = z.object({
+	id,
+	/** "Front", "Rear", or your own: "Front left", "Spare". */
+	position: text(40).min(1),
+	brand: text(60).optional(),
+	model: text(80).optional(),
+	size: text(40).optional(),
+	dot: dotCode.optional(),
+	fittedDate: isoDate.optional(),
+	fittedKm: km.optional(),
+	removedDate: isoDate.optional(),
+	removedKm: km.optional(),
+	/** Wear, pressures you like, punctures… */
+	notes: text(5000).default('')
+});
+
+export const batteryReadingSchema = z.object({
+	id,
+	date: isoDate,
+	/** Resting voltage. */
+	volts: z.number().min(0).max(30),
+	note: text(200).optional()
+});
+
+/** A battery, in the vehicle or taken out, with its measured voltages. */
+export const batterySchema = z.object({
+	id,
+	model: text(120).optional(),
+	fittedDate: isoDate.optional(),
+	removedDate: isoDate.optional(),
+	readings: z.array(batteryReadingSchema).max(1000).default([]),
+	notes: text(5000).default('')
+});
+
 export const vehicleEventSchema = z.object({
 	id,
 	date: isoDate.optional(),
@@ -173,6 +219,8 @@ export const vehicleFileSchema = z.object({
 	costs: z.array(costSchema).default([]),
 	parts: z.array(partSchema).default([]),
 	tools: z.array(toolSchema).default([]),
+	tyres: z.array(tyreSchema).default([]),
+	batteries: z.array(batterySchema).default([]),
 	sections: z.array(notebookSectionSchema).default([]),
 	blocks: z.array(blockSchema).default([]),
 	documents: z.array(documentSchema).default([]),
@@ -188,6 +236,9 @@ export type Cost = z.infer<typeof costSchema>;
 export type CostRecurrence = Cost['recurrence'];
 export type Part = z.infer<typeof partSchema>;
 export type Tool = z.infer<typeof toolSchema>;
+export type Tyre = z.infer<typeof tyreSchema>;
+export type Battery = z.infer<typeof batterySchema>;
+export type BatteryReading = z.infer<typeof batteryReadingSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type VehicleType = Vehicle['type'];
 export type VehicleFile = z.infer<typeof vehicleFileSchema>;

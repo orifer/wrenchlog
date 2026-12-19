@@ -17,13 +17,15 @@ A JSON file, usually named `<something>.wrenchlog-pack.json`:
 ```json
 {
   "format": "wrenchlog-pack",
-  "formatVersion": 1,
+  "formatVersion": 2,
   "pack": { "id": "example-roadster-basics", "name": "Example Roadster 900: basics", "version": "1", "description": "…" },
   "documents": [{ "id": "manual", "title": "Service manual", "fingerprint": "<sha256 of the PDF>", "pageLabels": [] }],
   "groups": [{ "id": "engine", "name": "Engine" }],
   "tasks": [{ "id": "engine-oil", "groupId": "engine", "name": "Engine oil and filter", "intervalKm": 10000, "intervalMonths": 12 }],
   "sections": [{ "id": "engine", "name": "Engine" }],
   "blocks": [{ "id": "drain-plug-torque", "sectionId": "engine", "type": "value", "title": "Sump drain plug", "unit": "Nm", "values": [{ "value": "30" }], "taskIds": ["engine-oil"], "source": { "documentId": "manual", "page": 12 } }],
+  "parts": [{ "id": "oil-filter", "name": "Oil filter", "partNumbers": ["EX-1234"], "quantity": "1", "price": 11.5, "links": ["https://shop.example/oil-filter"], "taskIds": ["engine-oil"] }],
+  "tools": [{ "id": "filter-wrench", "name": "Oil filter wrench", "owned": false, "price": 10, "taskIds": ["engine-oil"] }],
   "images": [{ "id": "wheel-diagram-picture", "data": "<base64 JPEG, PNG or WebP>" }]
 }
 ```
@@ -47,8 +49,13 @@ A JSON file, usually named `<something>.wrenchlog-pack.json`:
   have no source; upload the PDF and import the pack again to add them.
 - **Tasks** take `name`, `intervalKm`, `intervalMonths` and `notes`. When a
   task was done last stays the vehicle's business: packs never change history.
-- Not in packs yet: parts, tools and costs. Parts and tools are added in the
-  app, under More → Maintenance; they may come to packs later.
+- **Parts and tools** (format version 2) use the same fields as in the app
+  (see [data model](data-model.md#part)), with `taskIds` pointing at the pack's
+  tasks. A part or tool whose name the vehicle already has isn't added again:
+  only the pack's task links are added to yours. Prices are in the vehicle's
+  currency.
+- Not in packs: costs (insurance, tax), which belong to the owner, and when
+  tasks were last done.
 
 ## What importing does
 

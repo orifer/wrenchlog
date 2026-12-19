@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { serviceTitle } from '#lib/domain/overview.js';
-	import { formatDate, formatKm, formatMoney } from '#lib/format.js';
+	import { formatDate, formatDistance, formatMoney } from '#lib/format.js';
 	import type { ServiceRecord } from '#lib/schemas/vehicle.js';
 	import type { PageProps } from './$types';
 
@@ -87,7 +87,9 @@
 					>
 						<span class="when num">
 							{s.dateEstimated ? '≈ ' : ''}{formatDate(s.date)}
-							{#if s.km !== undefined}<span class="km">{formatKm(s.km)} km</span>{/if}
+							{#if s.km !== undefined}<span class="km">
+									{formatDistance(s.km, data.units.distance)}
+								</span>{/if}
 						</span>
 						<span class="what">
 							<span class="title">{serviceTitle(s, data.file.tasks)}</span>
@@ -101,7 +103,7 @@
 				<li class="entry reading">
 					<span class="when num">
 						{formatDate(e.date)}
-						<span class="km">{formatKm(e.km)} km</span>
+						<span class="km">{formatDistance(e.km, data.units.distance)}</span>
 					</span>
 					<span class="what muted small">Odometer reading</span>
 					<form
@@ -112,7 +114,11 @@
 						}}
 					>
 						<input type="hidden" name="id" value={e.id} />
-						<button class="remove" type="submit" aria-label="Delete reading of {formatKm(e.km)} km">
+						<button
+							class="remove"
+							type="submit"
+							aria-label="Delete reading of {formatDistance(e.km, data.units.distance)}"
+						>
 							✕
 						</button>
 					</form>

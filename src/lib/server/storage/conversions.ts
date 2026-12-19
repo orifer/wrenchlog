@@ -8,7 +8,7 @@ type Conversion = (data: Record<string, unknown>) => Record<string, unknown>;
 
 /** conversions[kind][n] converts version n to n + 1. */
 export const conversions: Record<
-	'settings' | 'vehicle' | 'sessions',
+	'settings' | 'vehicle' | 'sessions' | 'push',
 	Record<number, Conversion>
 > = {
 	settings: {},
@@ -35,9 +35,12 @@ export const conversions: Record<
 		// 3 → 4: parts.
 		3: (data) => ({ ...data, parts: [] }),
 		// 4 → 5: tools and the wishlist.
-		4: (data) => ({ ...data, tools: [] })
+		4: (data) => ({ ...data, tools: [] }),
+		// 5 → 6: tyres and batteries.
+		5: (data) => ({ ...data, tyres: [], batteries: [] })
 	},
-	sessions: {}
+	sessions: {},
+	push: {}
 };
 
 export function storedVersion(data: unknown): number | undefined {

@@ -139,6 +139,57 @@ describe('importing a pack', () => {
 		expect(file.sections.map((s) => s.name)).toEqual(['Engine', 'Wheels']);
 	});
 
+	it("adds parts and tools linked to the vehicle's tasks, and merges links into ones already here", async () => {
+		const file = vehicle();
+		file.tools.push({
+			id: 'my-wrench',
+			name: 'oil filter wrench',
+			owned: true,
+			links: [],
+			notes: '',
+			taskIds: ['my-chain']
+		});
+		const pack = readPack(EXAMPLE);
+		const plan = planImport(file, pack, new Map());
+		expect(plan.parts.map((p) => [p.name, p.status])).toEqual([
+			['Oil filter', 'new'],
+			['Engine oil 10W-40', 'new']
+		]);
+		expect(plan.tools[0]).toMatchObject({ status: 'same', localId: 'my-wrench' });
+
+		// Leave the oil out.
+		const choices = defaultChoices(plan);
+		choices.take.delete('part:engine-oil-10w40');
+		const summary = await importAll(file, pack, new Map(), choices);
+		expect(summary).toMatchObject({ partsAdded: 1, toolsAdded: 0 });
+		expect(file.parts).toHaveLength(1);
+		expect(file.parts[0]).toMatchObject({
+			name: 'Oil filter',
+			partNumbers: ['EX-1234', 'EX-1234B'],
+			price: 11.5,
+			taskIds: ['my-oil']
+		});
+		expect(file.parts[0].id).not.toBe('oil-filter');
+		// Your tool is kept as it is, with the pack's task added.
+		expect(file.tools).toEqual([
+			expect.objectContaining({ owned: true, taskIds: ['my-chain', 'my-oil'] })
+		]);
+
+		// Next time the filter is already here.
+		expect(planImport(file, pack, new Map()).parts[0].status).toBe('same');
+	});
+
+	it('refuses parts and tools that refer to tasks outside the pack', () => {
+		const data = JSON.parse(EXAMPLE);
+		data.parts[0].taskIds = ['nowhere'];
+		expect(() => readPack(JSON.stringify(data))).toThrow(
+			/Part “oil-filter” refers to task “nowhere”/
+		);
+		const again = JSON.parse(EXAMPLE);
+		again.tools.push(again.tools[0]);
+		expect(() => readPack(JSON.stringify(again))).toThrow(/two tools/);
+	});
+
 	it('finds nothing to do the second time, even after moving and pinning things', async () => {
 		const file = vehicle();
 		const pack = readPack(EXAMPLE);

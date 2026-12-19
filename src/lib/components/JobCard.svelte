@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { DistanceUnit } from '../units';
 	import { enhance } from '$app/forms';
 	import type { ScheduledTask } from '../domain/schedule';
 	import { statusLine } from '../status';
@@ -20,7 +21,8 @@
 		today,
 		currency,
 		action,
-		submitLabel = 'Save'
+		submitLabel = 'Save',
+		distance = 'km'
 	}: {
 		items: ScheduledTask[];
 		values: Record<string, string>;
@@ -31,6 +33,7 @@
 		/** Form action, e.g. "?/save"; the page's default action when not given. */
 		action?: string;
 		submitLabel?: string;
+		distance?: DistanceUnit;
 	} = $props();
 
 	// The form starts from the given values, then belongs to the person filling it in.
@@ -67,7 +70,7 @@
 			<input type="checkbox" name="task" value={item.task.id} bind:group={selected} />
 			<span class="task-name">{item.task.name}</span>
 			{#if item.schedule.status === 'overdue' || item.schedule.status === 'soon'}
-				<span class="tag {item.schedule.status}">{statusLine(item.schedule, today)}</span>
+				<span class="tag {item.schedule.status}">{statusLine(item.schedule, today, distance)}</span>
 			{/if}
 		</label>
 	</li>
@@ -95,7 +98,7 @@
 			label="Odometer"
 			name="km"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			autocomplete="off"
 			value={values.km}
 			error={errors.km}

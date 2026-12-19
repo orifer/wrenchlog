@@ -1,7 +1,16 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { AppFooter, Button, FormMessage, PageHeader, SectionLabel, TextField } from '#lib';
+	import {
+		AppFooter,
+		Button,
+		ChoiceField,
+		FormMessage,
+		PageHeader,
+		PushSettings,
+		SectionLabel,
+		TextField
+	} from '#lib';
 	import { field } from '#lib/forms.js';
 	import type { Theme } from '#lib/theme.js';
 	import type { PageProps } from './$types';
@@ -91,8 +100,8 @@
 					type="number"
 					inputmode="numeric"
 					min={0}
-					unit="km"
-					value={data.schedule.dueSoon.capKm}
+					unit={data.units.distance}
+					value={data.capDistance}
 				/>
 				<TextField
 					label="Or at most"
@@ -118,16 +127,43 @@
 		</form>
 	</section>
 
-	<section aria-labelledby="money">
-		<SectionLabel><span id="money">Costs</span></SectionLabel>
+	<section aria-labelledby="units">
+		<SectionLabel><span id="units">Units</span></SectionLabel>
 		<form
 			method="POST"
-			action="?/currency"
+			action="?/units"
 			class="stack"
 			use:enhance={() =>
 				async ({ update }) =>
 					update({ reset: false })}
 		>
+			<ChoiceField
+				label="Distance"
+				name="distance"
+				value={data.units.distance}
+				options={[
+					{ value: 'km', label: 'km' },
+					{ value: 'mi', label: 'miles' }
+				]}
+			/>
+			<ChoiceField
+				label="Pressure"
+				name="pressure"
+				value={data.units.pressure}
+				options={[
+					{ value: 'bar', label: 'bar' },
+					{ value: 'psi', label: 'psi' }
+				]}
+			/>
+			<ChoiceField
+				label="Torque"
+				name="torque"
+				value={data.units.torque}
+				options={[
+					{ value: 'Nm', label: 'Nm' },
+					{ value: 'lb-ft', label: 'lb-ft' }
+				]}
+			/>
 			<div class="grid">
 				<TextField
 					label="Currency"
@@ -138,8 +174,38 @@
 					value={data.currency}
 				/>
 			</div>
-			<FormMessage error={message('currency')?.error} success={message('currency')?.success} />
+			<p class="muted note">
+				Everything is kept in km, bar and Nm and shown in your units. Notebook values in the other
+				unit show both, e.g. 110 Nm ≈ 81 lb-ft.
+			</p>
+			<FormMessage error={message('units')?.error} success={message('units')?.success} />
 			<div><Button type="submit">Save</Button></div>
+		</form>
+	</section>
+
+	<section aria-labelledby="push">
+		<SectionLabel><span id="push">Notifications</span></SectionLabel>
+		<p class="muted note">
+			Once a day from 9:00, one message per vehicle when a task becomes due soon and again when it
+			becomes overdue. Each phone or computer is turned on separately.
+		</p>
+		<PushSettings />
+		{#if data.pushDevices.length}
+			<ul class="list">
+				{#each data.pushDevices as d (d.id)}
+					<li>
+						<span>{d.device}</span>
+						<form method="POST" action="?/pushRemove" use:enhance>
+							<input type="hidden" name="id" value={d.id} />
+							<Button type="submit" variant="quiet">Remove</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<FormMessage error={message('push')?.error} success={message('push')?.success} />
+		<form method="POST" action="?/pushTest" use:enhance>
+			<Button type="submit">Send a test</Button>
 		</form>
 	</section>
 

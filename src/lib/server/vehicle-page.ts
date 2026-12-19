@@ -3,7 +3,14 @@
 import { error } from '@sveltejs/kit';
 import { today } from '../domain/dates';
 import type { VehicleFile } from '../schemas/vehicle';
+import type { DistanceUnit } from '../units';
+import { getSettings } from './settings';
 import { getVehicle, updateVehicle } from './vehicles';
+
+/** The distance unit chosen in Settings, for reading forms. */
+export async function distanceUnit(): Promise<DistanceUnit> {
+	return (await getSettings()).units.distance;
+}
 
 /** Today's date where the app runs. The container's TZ variable sets the time zone. */
 export function todayHere(): string {

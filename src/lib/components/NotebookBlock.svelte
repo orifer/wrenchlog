@@ -9,6 +9,7 @@
 	} from '../domain/notebook';
 	import type { Block, VehicleDocument } from '../schemas/notebook';
 	import { pageText } from '../domain/page-labels';
+	import { convertValue, DEFAULT_UNITS, type Units } from '../units';
 
 	/**
 	 * One notebook block. "card" is the compact form used in lists (the whole
@@ -23,7 +24,8 @@
 		valueHref,
 		imageHref,
 		documents = [],
-		documentHref
+		documentHref,
+		units = DEFAULT_UNITS
 	}: {
 		block: Block;
 		/** All the vehicle's blocks, to show the values steps refer to. */
@@ -39,6 +41,8 @@
 		documents?: VehicleDocument[];
 		/** The viewer at a page; `block` marks it as opened from this block. */
 		documentHref?: (id: string, page: number, block?: string) => string;
+		/** Pressure and torque values in the other unit also show converted. */
+		units?: Units;
 	} = $props();
 
 	const docOf = (id: string) => documents.find((d) => d.id === id);
@@ -91,7 +95,12 @@
 					<a class="cover" href={coverHref}>{heading}</a>
 				{:else}{heading}{/if}
 			</h3>
-			<p class="big num">{valueSummary(block)}</p>
+			<p class="big num">
+				{valueSummary(block)}
+				{#if convertValue(block.values[0].value, block.unit, units)}
+					<span class="converted">≈ {convertValue(block.values[0].value, block.unit, units)}</span>
+				{/if}
+			</p>
 		</div>
 	{:else}
 		{#if block.title || block.type !== 'note'}
@@ -111,7 +120,12 @@
 				{#each block.values as v, i (i)}
 					<div>
 						<dt>{v.conditions.join(', ') || '—'}</dt>
-						<dd class="num">{withUnit(v.value, block.unit)}</dd>
+						<dd class="num">
+							{withUnit(v.value, block.unit)}
+							{#if convertValue(v.value, block.unit, units)}
+								<span class="converted">≈ {convertValue(v.value, block.unit, units)}</span>
+							{/if}
+						</dd>
 					</div>
 				{/each}
 			</dl>
@@ -300,6 +314,14 @@
 
 	.cover:focus-visible {
 		outline: none;
+	}
+
+	.converted {
+		display: block;
+		font-size: var(--text-xs);
+		font-weight: 500;
+		color: var(--muted);
+		text-align: inherit;
 	}
 
 	.value-row {

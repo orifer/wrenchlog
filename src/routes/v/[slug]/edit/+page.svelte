@@ -15,7 +15,12 @@
 
 <main class="page">
 	<form method="POST" class="stack" use:enhance>
-		<VehicleForm mode="edit" values={form?.values ?? data.values} errors={form?.errors} />
+		<VehicleForm
+			distance={data.units.distance}
+			mode="edit"
+			values={form?.values ?? data.values}
+			errors={form?.errors}
+		/>
 		<Button type="submit" variant="primary" block>Save</Button>
 	</form>
 	<p class="muted small">

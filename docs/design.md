@@ -119,7 +119,6 @@ One set for both themes, served with the app (no requests to font services):
 | Costs: year view, add and edit a cost (in More → Money) | Designed in M3, built from the mockup |
 | Parts: list, add and edit a part, "What you need" on a task (in More → Maintenance) | Designed in M3, built from the mockup |
 | Tools and wishlist, tools on a task (in More → Maintenance) | Designed in M3, built from the mockup |
-| DIY vs workshop | To design during M3 |
 | Service history report | To design during M4 |
 
 New screens follow the same components and tokens; no new colours or fonts.

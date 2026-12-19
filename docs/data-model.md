@@ -10,8 +10,9 @@ All data lives in the container's appdata volume (on Unraid, by default
 
 ```
 data/
-├── settings.json               # password hash, "due soon" thresholds, later units
+├── settings.json               # password hash, "due soon" thresholds, units, currency
 ├── sessions.json               # logged-in devices (only a hash of each token)
+├── push.json                   # push keys, devices with notifications on, what was sent
 └── vehicles/
     └── my-motorcycle/          # one folder per vehicle (example name)
         ├── vehicle.json        # everything below except binary files
@@ -43,7 +44,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
-| `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
+| `workshopPrice` | What a workshop charges for the usual service. Kept for your reference |
 | `history` | Vehicle events not tied to maintenance (first registration, import to another country, ownership changes) |
 | `status` | active or archived. Archived vehicles are hidden from the dashboard and can be restored. Deleting removes the folder |
 
@@ -131,6 +132,31 @@ A tool you have or would like (schema version 5).
 | `notes` | |
 | `taskIds` | Tasks that use it. A task lists its tools under its parts, the ones still to buy first |
 
+### Tyre
+A tyre on the vehicle, or taken off and kept as history (schema version 6).
+Shown in More → Tyres & battery.
+
+| Field | Notes |
+|---|---|
+| `position` | "Front", "Rear", or your own ("Front left", "Spare") |
+| `brand`, `model`, `size` | Optional |
+| `dot` | The DOT date code: week and year, "2423" = week 24 of 2023. From 5 years old the tyre gets a warning to check for cracks; from 10, to replace it |
+| `fittedDate`, `fittedKm` | Optional. The km on it are counted from `fittedKm` |
+| `removedDate`, `removedKm` | Set when it came off. Fitting a new tyre in the same position fills them in for the old one |
+| `notes` | Wear notes |
+
+### Battery
+A battery in the vehicle, or taken out (schema version 6).
+
+| Field | Notes |
+|---|---|
+| `model` | Optional |
+| `fittedDate`, `removedDate` | Optional. Fitting a new battery marks the one in use as taken out |
+| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Below 12.4 V is low, below 12.0 V flat |
+| `notes` | |
+
+More shows how many tyres and batteries need a look ("2 to check").
+
 ### Notebook section
 | Field | Notes |
 |---|---|
@@ -185,7 +211,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 5, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 6, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }]
 }
@@ -211,6 +237,17 @@ PDFs are checked by their content too and their fingerprint is worked out again;
 a document whose PDF is missing is left out, but its manual page blocks stay and
 say the document is missing, so another one can be picked.
 
+## Service history report
+
+More → Service history report makes one HTML page for a buyer: the vehicle's
+details, what's coming up and every service (date, distance, work done, who
+did it, and optionally notes and costs), in the units chosen in Settings. The
+VIN shows only its last four characters unless the full one is asked for. The
+page has inline styles and nothing else (no scripts, fonts, pictures or
+outside requests), so it opens in any browser and prints to PDF. The notebook,
+photos and documents stay out. It is made from the vehicle file each time and
+not stored.
+
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
@@ -227,3 +264,11 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 (the token itself is only in the browser's cookie), a device description from
 the browser, and when it was created and last seen. A session lasts 90 days from
 its last use; changing the password or "log out all devices" removes entries.
+
+### Push notifications
+`push.json` holds the server's push keys (made on first use), one subscription
+per device that turned notifications on (the push service's https address, the
+device's public key and auth secret, and a device description), the tasks
+already notified (`"slug/taskId"` → status and due point), and the day of the
+last daily check. It's app-wide and never part of an export
+([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later)).

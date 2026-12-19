@@ -1,12 +1,18 @@
 <script lang="ts">
+	import type { DistanceUnit } from '../units';
 	import { resolve } from '$app/paths';
 	import type { Overview } from '../domain/overview';
 	import type { ScheduledTask } from '../domain/schedule';
-	import { formatKm, formatWhen } from '../format';
+	import { formatDistance, formatKm, formatWhen } from '../format';
 	import { overdueBy, statusLine } from '../status';
 
 	/** Overdue tasks behind you, then upcoming ones in the order you'll reach them. */
-	let { slug, o, today }: { slug: string; o: Overview; today: string } = $props();
+	let {
+		slug,
+		o,
+		today,
+		distance = 'km'
+	}: { slug: string; o: Overview; today: string; distance?: DistanceUnit } = $props();
 
 	const SHOWN_OVERDUE = 3;
 	/** px per km between entries, so close tasks sit close together. */
@@ -25,9 +31,9 @@
 	function figure(item: ScheduledTask): { text: string; time: boolean } {
 		const s = item.schedule;
 		if (s.remainingKm !== undefined && s.comesFirst !== 'time')
-			return { text: `${formatKm(s.remainingKm)} km`, time: false };
+			return { text: formatDistance(s.remainingKm, distance), time: false };
 		if (s.nextDate) return { text: formatWhen(s.nextDate, today), time: true };
-		return { text: `${formatKm(s.positionKm ?? 0)} km`, time: false };
+		return { text: formatDistance(s.positionKm ?? 0, distance), time: false };
 	}
 </script>
 
@@ -38,7 +44,7 @@
 			{#each o.overdue.slice(0, SHOWN_OVERDUE) as item (item.task.id)}
 				<li>
 					<a class="chip" href={taskHref(item)}>
-						{item.task.name} <b class="num">{overdueBy(item.schedule)}</b>
+						{item.task.name} <b class="num">{overdueBy(item.schedule, distance)}</b>
 					</a>
 				</li>
 			{/each}
@@ -50,7 +56,7 @@
 					{#each o.overdue.slice(SHOWN_OVERDUE) as item (item.task.id)}
 						<li>
 							<a class="chip" href={taskHref(item)}>
-								{item.task.name} <b class="num">{overdueBy(item.schedule)}</b>
+								{item.task.name} <b class="num">{overdueBy(item.schedule, distance)}</b>
 							</a>
 						</li>
 					{/each}
@@ -68,7 +74,7 @@
 			{#each o.bundles as bundle, i (bundle.items[0].task.id)}
 				<li class="stop" style:margin-top="{gapBefore(i)}px">
 					<div class="where">
-						<span class="num">+{formatKm(Math.max(0, bundle.positionKm))}</span>
+						<span class="num">+{formatKm(Math.max(0, bundle.positionKm), distance)}</span>
 						{#if bundle.predictedDate}
 							<span class="when">{formatWhen(bundle.predictedDate, today)}</span>
 						{/if}
@@ -125,13 +131,15 @@
 {#if o.unplaced.length}
 	<section class="list-section" aria-labelledby="dates-title">
 		<h2 id="dates-title">By date</h2>
-		<p class="muted small">Without km per day these can't be placed on the road.</p>
+		<p class="muted small">
+			Without an average distance per day these can't be placed on the road.
+		</p>
 		<ul class="rows">
 			{#each o.unplaced as item (item.task.id)}
 				<li>
 					<a class="row" href={taskHref(item)}>
 						<span>{item.task.name}</span>
-						<span class="muted small">{statusLine(item.schedule, today)}</span>
+						<span class="muted small">{statusLine(item.schedule, today, distance)}</span>
 					</a>
 				</li>
 			{/each}

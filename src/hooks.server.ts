@@ -7,10 +7,12 @@ import { createSetupCode, formatSetupCode } from '#lib/server/auth/setup-code.js
 import { getSettings } from '#lib/server/settings.js';
 import { isFormSubmission, isHttps, isSameOriginForm } from '#lib/server/request-origin.js';
 import { prepareStorage } from '#lib/server/startup.js';
+import { startPushTimer } from '#lib/server/push/push.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
 	await prepareStorage();
+	startPushTimer();
 	const settings = await getSettings();
 	if (!settings.passwordHash) {
 		const code = formatSetupCode(createSetupCode());

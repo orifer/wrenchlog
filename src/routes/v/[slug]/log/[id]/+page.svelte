@@ -16,6 +16,7 @@
 <main class="page">
 	{#key form}
 		<JobCard
+			distance={data.units.distance}
 			items={data.overview.items}
 			values={form?.values ?? data.values}
 			ticked={form?.ticked ?? data.ticked}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DISTANCE_UNITS, PRESSURE_UNITS, TORQUE_UNITS } from '../units';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
 
@@ -26,6 +27,14 @@ export const settingsFileSchema = z.object({
 		.string()
 		.regex(/^[A-Z]{3}$/)
 		.default('EUR'),
+	/** How values are shown and entered; stored values stay in km, bar and Nm. */
+	units: z
+		.object({
+			distance: z.enum(DISTANCE_UNITS).default('km'),
+			pressure: z.enum(PRESSURE_UNITS).default('bar'),
+			torque: z.enum(TORQUE_UNITS).default('Nm')
+		})
+		.default({ distance: 'km', pressure: 'bar', torque: 'Nm' }),
 	schedule: scheduleSettingsSchema.default({
 		dueSoon: { share: 0.1, capKm: 500, capDays: 30 },
 		kmPerDayWindowDays: 365
