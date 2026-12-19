@@ -132,6 +132,31 @@ A tool you have or would like (schema version 5).
 | `notes` | |
 | `taskIds` | Tasks that use it. A task lists its tools under its parts, the ones still to buy first |
 
+### Tyre
+A tyre on the vehicle, or taken off and kept as history (schema version 6).
+Shown in More → Tyres & battery.
+
+| Field | Notes |
+|---|---|
+| `position` | "Front", "Rear", or your own ("Front left", "Spare") |
+| `brand`, `model`, `size` | Optional |
+| `dot` | The DOT date code: week and year, "2423" = week 24 of 2023. From 5 years old the tyre gets a warning to check for cracks; from 10, to replace it |
+| `fittedDate`, `fittedKm` | Optional. The km on it are counted from `fittedKm` |
+| `removedDate`, `removedKm` | Set when it came off. Fitting a new tyre in the same position fills them in for the old one |
+| `notes` | Wear notes |
+
+### Battery
+A battery in the vehicle, or taken out (schema version 6).
+
+| Field | Notes |
+|---|---|
+| `model` | Optional |
+| `fittedDate`, `removedDate` | Optional. Fitting a new battery marks the one in use as taken out |
+| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Below 12.4 V is low, below 12.0 V flat |
+| `notes` | |
+
+More shows how many tyres and batteries need a look ("2 to check").
+
 ### Notebook section
 | Field | Notes |
 |---|---|
@@ -186,7 +211,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 5, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 6, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }]
 }

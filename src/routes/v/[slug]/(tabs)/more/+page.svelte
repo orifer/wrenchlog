@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { componentWarnings } from '#lib/domain/components.js';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { yearCosts } from '#lib/domain/costs.js';
@@ -13,6 +14,7 @@
 	const year = $derived(Number(data.today.slice(0, 4)));
 	const spent = $derived(yearCosts(data.file, year, data.today).spent);
 	const wished = $derived(data.file.tools.filter((t) => !t.owned).length);
+	const toCheck = $derived(componentWarnings(data.file, data.today));
 	const edit = $derived(resolve('/v/[slug]/edit', { slug: data.slug }));
 </script>
 
@@ -79,6 +81,13 @@
 				<a href={resolve('/v/[slug]/tools', { slug: data.slug })}>
 					<span>Tools &amp; wishlist</span><span class="value num">
 						{wished ? `${wished} to buy` : data.file.tools.length || '›'}
+					</span>
+				</a>
+			</li>
+			<li>
+				<a href={resolve('/v/[slug]/tyres', { slug: data.slug })}>
+					<span>Tyres &amp; battery</span><span class="value num" class:warn={toCheck > 0}>
+						{toCheck ? `${toCheck} to check` : '›'}
 					</span>
 				</a>
 			</li>
@@ -238,6 +247,11 @@
 		text-align: left;
 		text-decoration: none;
 		cursor: pointer;
+	}
+
+	.value.warn {
+		color: var(--overdue-ink);
+		font-weight: 600;
 	}
 
 	.value {

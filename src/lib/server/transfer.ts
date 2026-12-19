@@ -121,6 +121,9 @@ export function readImport(text: string): Import {
 		['service records', file.services],
 		['parts', file.parts],
 		['tools', file.tools],
+		['tyres', file.tyres],
+		['batteries', file.batteries],
+		['battery readings', file.batteries.flatMap((b) => b.readings)],
 		['odometer readings', file.odometer],
 		['notebook sections', file.sections],
 		['notebook blocks', file.blocks]

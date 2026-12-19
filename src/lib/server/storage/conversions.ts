@@ -35,7 +35,9 @@ export const conversions: Record<
 		// 3 → 4: parts.
 		3: (data) => ({ ...data, parts: [] }),
 		// 4 → 5: tools and the wishlist.
-		4: (data) => ({ ...data, tools: [] })
+		4: (data) => ({ ...data, tools: [] }),
+		// 5 → 6: tyres and batteries.
+		5: (data) => ({ ...data, tyres: [], batteries: [] })
 	},
 	sessions: {},
 	push: {}

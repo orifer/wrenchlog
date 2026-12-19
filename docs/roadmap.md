@@ -72,8 +72,8 @@ After M3, everything the spreadsheet did is covered.
 - [x] Service history report for a buyer: one self-contained HTML page, printable to PDF
 
 ## M5 — Component tracking
-- [ ] Tyres: brand, model, size, fitted date and km, DOT date and age warning, wear notes
-- [ ] Battery: model, fitted date, measured voltages over time
+- [x] Tyres: brand, model, size, fitted date and km, DOT date and age warning, wear notes
+- [x] Battery: model, fitted date, measured voltages over time
 
 ## Backlog
 
