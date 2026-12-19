@@ -157,6 +157,11 @@
 					</a>
 				</li>
 			{/if}
+			<li>
+				<a href={resolve('/v/[slug]/report', { slug: data.slug })}>
+					<span>Service history report</span><span class="value">For a buyer</span>
+				</a>
+			</li>
 			{#if v.status === 'active'}
 				<li>
 					<form

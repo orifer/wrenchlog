@@ -211,6 +211,17 @@ PDFs are checked by their content too and their fingerprint is worked out again;
 a document whose PDF is missing is left out, but its manual page blocks stay and
 say the document is missing, so another one can be picked.
 
+## Service history report
+
+More → Service history report makes one HTML page for a buyer: the vehicle's
+details, what's coming up and every service (date, distance, work done, who
+did it, and optionally notes and costs), in the units chosen in Settings. The
+VIN shows only its last four characters unless the full one is asked for. The
+page has inline styles and nothing else (no scripts, fonts, pictures or
+outside requests), so it opens in any browser and prints to PDF. The notebook,
+photos and documents stay out. It is made from the vehicle file each time and
+not stored.
+
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 

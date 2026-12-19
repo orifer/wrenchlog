@@ -69,7 +69,7 @@ After M3, everything the spreadsheet did is covered.
 ## M4 — Alerts, units and hand-over
 - [ ] Push notifications via Web push: due soon and overdue, sent once each ([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later))
 - [x] Unit settings: km or miles, bar or psi, Nm or lb-ft, currency ([D19](decisions.md#d19-units-stored-metric-shown-your-way))
-- [ ] Service history report for a buyer (self-contained HTML, printable to PDF)
+- [x] Service history report for a buyer: one self-contained HTML page, printable to PDF
 
 ## M5 — Component tracking
 - [ ] Tyres: brand, model, size, fitted date and km, DOT date and age warning, wear notes
