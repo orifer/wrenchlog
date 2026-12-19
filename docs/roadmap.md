@@ -61,7 +61,6 @@ See [notebook and manuals](notebook.md).
 - [x] Yearly totals, cost per km, spending by category, yearly budget
 - [x] Parts with part numbers, prices and links, linked to tasks
 - [x] Tools and wishlist
-- [ ] DIY vs workshop comparison
 
 - [ ] Migration, second pass: costs, parts, tools and links
 

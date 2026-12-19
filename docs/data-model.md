@@ -43,7 +43,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
-| `workshopPrice` | What a workshop charges for the usual service, for DIY vs workshop comparisons |
+| `workshopPrice` | What a workshop charges for the usual service. Kept for your reference |
 | `history` | Vehicle events not tied to maintenance (first registration, import to another country, ownership changes) |
 | `status` | active or archived. Archived vehicles are hidden from the dashboard and can be restored. Deleting removes the folder |
 
