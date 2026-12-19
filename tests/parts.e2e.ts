@@ -32,7 +32,7 @@ test('parts: add from a task, see them on it, find, edit and delete', async ({ p
 	await openTask(page, v, 'Engine oil – renew');
 	const needs = page.getByRole('region', { name: 'What you need' });
 	await expect(needs).toBeVisible();
-	await needs.getByRole('link', { name: '+ Add a part for this task' }).click();
+	await needs.getByRole('link', { name: '+ Add a part' }).click();
 	await expect(page.getByRole('checkbox', { name: 'Engine oil – renew' })).toBeChecked();
 
 	// A mistake first: links must be web addresses; ticks and fields are kept.

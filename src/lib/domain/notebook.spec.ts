@@ -164,7 +164,8 @@ describe('search', () => {
 			blocks: [],
 			taskIds: [],
 			serviceIds: [],
-			partIds: []
+			partIds: [],
+			toolIds: []
 		});
 	});
 });

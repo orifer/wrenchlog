@@ -121,10 +121,15 @@ Each task shows the parts it needs and the sum of their known prices. Deleting
 a task removes it from its parts; the parts stay.
 
 ### Tool
+A tool you have or would like (schema version 5).
+
 | Field | Notes |
 |---|---|
-| `name`, `price`, `links` | |
-| `owned` | false = on the wishlist |
+| `name` | e.g. "Torque wrench 40–200 Nm" |
+| `owned` | false = on the wishlist. "Got it" on the wishlist sets it to true |
+| `price`, `links` | Optional. The wishlist adds up the known prices |
+| `notes` | |
+| `taskIds` | Tasks that use it. A task lists its tools under its parts, the ones still to buy first |
 
 ### Notebook section
 | Field | Notes |
@@ -180,7 +185,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 3,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 4, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 5, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }]
 }

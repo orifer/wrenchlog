@@ -47,8 +47,8 @@ A JSON file, usually named `<something>.wrenchlog-pack.json`:
   have no source; upload the PDF and import the pack again to add them.
 - **Tasks** take `name`, `intervalKm`, `intervalMonths` and `notes`. When a
   task was done last stays the vehicle's business: packs never change history.
-- Not in packs yet: parts, tools and costs. Parts are added in the app, under
-  More → Maintenance → Parts; part numbers may come to packs later.
+- Not in packs yet: parts, tools and costs. Parts and tools are added in the
+  app, under More → Maintenance; they may come to packs later.
 
 ## What importing does
 
