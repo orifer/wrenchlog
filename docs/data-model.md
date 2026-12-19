@@ -12,6 +12,7 @@ All data lives in the container's appdata volume (on Unraid, by default
 data/
 ├── settings.json               # password hash, "due soon" thresholds, units, currency
 ├── sessions.json               # logged-in devices (only a hash of each token)
+├── push.json                   # push keys, devices with notifications on, what was sent
 └── vehicles/
     └── my-motorcycle/          # one folder per vehicle (example name)
         ├── vehicle.json        # everything below except binary files
@@ -238,3 +239,11 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 (the token itself is only in the browser's cookie), a device description from
 the browser, and when it was created and last seen. A session lasts 90 days from
 its last use; changing the password or "log out all devices" removes entries.
+
+### Push notifications
+`push.json` holds the server's push keys (made on first use), one subscription
+per device that turned notifications on (the push service's https address, the
+device's public key and auth secret, and a device description), the tasks
+already notified (`"slug/taskId"` → status and due point), and the day of the
+last daily check. It's app-wide and never part of an export
+([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later)).

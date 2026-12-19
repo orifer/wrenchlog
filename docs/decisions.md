@@ -232,7 +232,21 @@ subscriptions), but that's the app's job, not the user's.
 - The server needs outgoing internet access to the browsers' push services
   (Apple, Google, Mozilla).
 
-**To verify when built:** delivery on an iPhone home-screen app in the EU.
+**As built (M4):**
+- Settings → Notifications turns them on for the device in hand, lists the
+  devices that have them on, and sends a test.
+- The check runs once a day from 9:00 in the container's time zone (`TZ`). Each
+  vehicle with tasks that became due soon or overdue gets one message listing
+  them. A task is remembered by its status and due point, so it's sent again
+  only when it becomes overdue or, after it's done, due again.
+- Nothing is marked as sent unless a device got it. Devices the push service
+  says are gone are removed.
+- Sending uses Node's own crypto (VAPID and aes128gcm), so the container needs
+  no extra packages. The keys, devices and what was sent are kept in
+  `push.json` in appdata, never in a vehicle file or an export.
+- The service worker only shows notifications; it caches nothing.
+
+**To verify:** delivery on an iPhone home-screen app in the EU.
 
 ### D15. Design: minimal, light by default
 

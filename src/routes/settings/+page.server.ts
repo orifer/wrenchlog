@@ -1,3 +1,4 @@
+import { getPush, notifyAll, removeSubscription } from '#lib/server/push/push.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { hashPassword, passwordProblem, verifyPassword } from '#lib/server/auth/password.js';
@@ -23,6 +24,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		schedule: settings.schedule,
 		currency: settings.currency,
 		units: settings.units,
+		pushDevices: (await getPush()).subscriptions.map((p) => ({
+			id: p.id,
+			device: p.device,
+			createdAt: p.createdAt
+		})),
 		/** The due-soon distance cap in the chosen unit. */
 		capDistance: Math.round(toDistance(settings.schedule.dueSoon.capKm, settings.units.distance)),
 		devices: sessions
@@ -50,6 +56,34 @@ function isKnownCurrency(code: string): boolean {
 }
 
 export const actions: Actions = {
+	pushTest: async () => {
+		const { delivered, failed } = await notifyAll({
+			title: 'Wrenchlog',
+			body: 'Test notification: notifications work on this device.',
+			url: '/settings'
+		});
+		if (!delivered && !failed)
+			return fail(400, { section: 'push', error: 'No device has notifications on yet.' });
+		if (!delivered)
+			return fail(502, {
+				section: 'push',
+				error: 'The push service didn’t take it. The container log has the details.'
+			});
+		return {
+			section: 'push',
+			success:
+				`Sent to ${delivered} ${delivered === 1 ? 'device' : 'devices'}` +
+				(failed ? `; ${failed} couldn’t be reached` : '')
+		};
+	},
+
+	pushRemove: async ({ request }) => {
+		const id = field(await request.formData(), 'id');
+		const sub = (await getPush()).subscriptions.find((p) => p.id === id);
+		if (sub) await removeSubscription(sub.endpoint);
+		return { section: 'push', success: 'Removed' };
+	},
+
 	theme: async ({ request, cookies }) => {
 		const form = await request.formData();
 		const theme = parseTheme(field(form, 'theme'));

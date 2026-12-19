@@ -7,6 +7,7 @@
 		ChoiceField,
 		FormMessage,
 		PageHeader,
+		PushSettings,
 		SectionLabel,
 		TextField
 	} from '#lib';
@@ -179,6 +180,32 @@
 			</p>
 			<FormMessage error={message('units')?.error} success={message('units')?.success} />
 			<div><Button type="submit">Save</Button></div>
+		</form>
+	</section>
+
+	<section aria-labelledby="push">
+		<SectionLabel><span id="push">Notifications</span></SectionLabel>
+		<p class="muted note">
+			Once a day from 9:00, one message per vehicle when a task becomes due soon and again when it
+			becomes overdue. Each phone or computer is turned on separately.
+		</p>
+		<PushSettings />
+		{#if data.pushDevices.length}
+			<ul class="list">
+				{#each data.pushDevices as d (d.id)}
+					<li>
+						<span>{d.device}</span>
+						<form method="POST" action="?/pushRemove" use:enhance>
+							<input type="hidden" name="id" value={d.id} />
+							<Button type="submit" variant="quiet">Remove</Button>
+						</form>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<FormMessage error={message('push')?.error} success={message('push')?.success} />
+		<form method="POST" action="?/pushTest" use:enhance>
+			<Button type="submit">Send a test</Button>
 		</form>
 	</section>
 
