@@ -67,12 +67,15 @@ export function parseLabelRanges(
 		.split(/\r?\n/)
 		.map((l) => l.trim())
 		.filter(Boolean);
+	if (lines.length > 500) return { labels, error: 'Use at most 500 ranges' };
 	for (const [i, line] of lines.entries()) {
 		const m = /^(\d+)\s*[-–—]\s*(\d+)\s*[=:]\s*(.*?)(\d+)$/.exec(line);
 		if (!m) return { labels, error: `Line ${i + 1}: write it like “9-44 = 1.1”` };
 		const [fromPage, toPage, prefix, start] = [Number(m[1]), Number(m[2]), m[3], Number(m[4])];
 		if (fromPage < 1 || toPage < fromPage || toPage > pageCount)
 			return { labels, error: `Line ${i + 1}: use PDF pages between 1 and ${pageCount}` };
+		if (start > 100_000)
+			return { labels, error: `Line ${i + 1}: start counting at 100000 or lower` };
 		if (prefix.length > 20)
 			return { labels, error: `Line ${i + 1}: the part before the number is too long` };
 		if (labels.some((r) => fromPage <= r.toPage && toPage >= r.fromPage))

@@ -235,9 +235,14 @@ and blocks, and since version 3 the costs. `images` holds the picture files that
 (format version 2), and `documents` the PDF files that `vehicle.documents`
 describes (format version 3). Older files have neither and still import. An
 export can leave the PDFs out (`?documents=0`, "Export without documents" in
-More) to keep the file small. Files travel as base64 (a third larger) and imports
-are limited to 95 MB, so More warns when a full export would be too large to
-import and suggests leaving the documents out.
+More) to keep the file small. Files travel as base64 (a third larger). Both ways
+are streamed: the export is written piece by piece as it downloads, and the
+import decodes each picture and PDF straight to disk (under
+`.incoming/` in the data folder, cleared at start), checks it, and only then
+creates the vehicle, so a file of any size fits in a little memory. Cloudflare's
+free plan refuses uploads over 100 MB, so More warns when a full export is
+larger than that and suggests importing at the local address or leaving the
+documents out.
 
 Importing refuses files from newer versions and files that don't match the
 schema (the message says where). It also tidies references to groups, tasks or

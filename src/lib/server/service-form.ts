@@ -1,5 +1,6 @@
 /** Reads the job card (log or edit a service record). */
 
+import { inTheFuture } from '../domain/dates';
 import type { ServiceRecord, VehicleFile } from '../schemas/vehicle';
 import type { DistanceUnit } from '../units';
 import type { readForm } from './form';
@@ -12,7 +13,7 @@ export type ServiceFields = Omit<ServiceRecord, 'id'>;
 /** Checks the fields that don't need the stored vehicle. */
 export function readServiceFields(f: Form, today: string): ServiceFields {
 	const date = f.date('date', { label: 'the date', required: true });
-	if (date && date > today) f.fail('date', "The date can't be in the future");
+	if (date && inTheFuture(date, today)) f.fail('date', "The date can't be in the future");
 	const who = f.choice('who', ['diy', 'shop', ''] as const, '');
 	const fields: ServiceFields = {
 		date: date ?? today,

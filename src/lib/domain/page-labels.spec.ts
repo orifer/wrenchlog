@@ -49,3 +49,11 @@ describe('page labels', () => {
 		expect(rangesFromPdfLabels(['1', '2', '3'])).toEqual([]);
 	});
 });
+
+describe('page label limits', () => {
+	it('refuses a start beyond 100000 and more than 500 ranges', () => {
+		expect(parseLabelRanges('1-5 = 999999', 10).error).toMatch(/100000/);
+		const many = Array.from({ length: 501 }, (_, i) => `${i + 1}-${i + 1} = ${i + 1}`).join('\n');
+		expect(parseLabelRanges(many, 600).error).toMatch(/500 ranges/);
+	});
+});

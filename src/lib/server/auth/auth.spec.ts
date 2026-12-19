@@ -2,8 +2,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hashPassword, passwordProblem, verifyPassword } from './password';
-import { globalDelay, recordFailure, recordSuccess, resetRateLimits, waitFor } from './rate-limit';
+import { hashPassword, needsRehash, passwordProblem, verifyPassword } from './password';
+import {
+	APP_CHECKS_PER_MINUTE,
+	beginAttempt,
+	oneAtATime,
+	recordSuccess,
+	resetRateLimits,
+	waitFor
+} from './rate-limit';
 import { checkSetupCode, clearSetupCode, createSetupCode, formatSetupCode } from './setup-code';
 import {
 	createSession,
@@ -35,6 +42,8 @@ describe('password', () => {
 		expect(await verifyPassword('correct horse battery', hash)).toBe(true);
 		expect(await verifyPassword('wrong horse battery', hash)).toBe(false);
 		expect(await verifyPassword('anything', 'garbage')).toBe(false);
+		expect(needsRehash(hash)).toBe(false);
+		expect(needsRehash(hash.replace('scrypt$131072$', 'scrypt$32768$'))).toBe(true);
 	});
 
 	it('checks length', () => {
@@ -90,18 +99,46 @@ describe('sessions', () => {
 });
 
 describe('rate limit', () => {
-	it('lets a few mistakes through, then makes the address wait longer each time', () => {
+	it('counts an attempt before it is checked, then makes the address wait longer each time', () => {
 		const t = 1_000_000;
-		for (let i = 0; i < 4; i++) recordFailure('1.2.3.4', t);
-		expect(waitFor('1.2.3.4', t)).toBe(0);
-		recordFailure('1.2.3.4', t);
+		// Five sent at once: all counted before any answer comes back.
+		for (let i = 0; i < 5; i++) expect(beginAttempt('1.2.3.4', t).allowed).toBe(true);
+		expect(beginAttempt('1.2.3.4', t)).toMatchObject({ allowed: false, scope: 'address' });
 		expect(waitFor('1.2.3.4', t)).toBe(60_000);
-		recordFailure('1.2.3.4', t);
-		expect(waitFor('1.2.3.4', t)).toBe(120_000);
+		expect(beginAttempt('1.2.3.4', t + 60_000).allowed).toBe(true);
+		expect(waitFor('1.2.3.4', t + 60_000)).toBe(120_000);
 		expect(waitFor('5.6.7.8', t)).toBe(0);
-		expect(globalDelay(t)).toBe(600);
 		recordSuccess('1.2.3.4');
-		expect(waitFor('1.2.3.4', t)).toBe(0);
+		expect(waitFor('1.2.3.4', t + 60_000)).toBe(0);
+	});
+
+	it('caps checks for the whole app, whatever the address', () => {
+		const t = 1_000_000;
+		for (let i = 0; i < APP_CHECKS_PER_MINUTE; i++) {
+			expect(beginAttempt(`10.0.0.${i}`, t + i).allowed).toBe(true);
+		}
+		expect(beginAttempt('10.0.1.1', t + 100)).toMatchObject({ allowed: false, scope: 'app' });
+		expect(beginAttempt('10.0.1.1', t + 60_001).allowed).toBe(true);
+	});
+
+	it('adds a delay for recent wrong attempts from anywhere', () => {
+		const t = 1_000_000;
+		for (let i = 0; i < 6; i++) beginAttempt(`10.0.0.${i}`, t);
+		expect(beginAttempt('10.0.0.99', t)).toMatchObject({ allowed: true, delay: 600 });
+	});
+
+	it('runs checks one at a time', async () => {
+		let running = 0;
+		let most = 0;
+		const check = () =>
+			oneAtATime(async () => {
+				most = Math.max(most, ++running);
+				await new Promise((r) => setTimeout(r, 5));
+				running--;
+				return true;
+			});
+		await Promise.all([check(), check(), check()]);
+		expect(most).toBe(1);
 	});
 });
 

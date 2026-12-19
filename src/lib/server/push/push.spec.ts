@@ -9,7 +9,14 @@ import { planAlerts } from '../../domain/alerts';
 import { DEFAULT_SCHEDULE_SETTINGS } from '../../schemas/settings';
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema } from '../../schemas/vehicle';
 import { createVehicle } from '../vehicles';
-import { addSubscription, getPush, notifyAll, runDailyCheck, vapidPublicKey } from './push';
+import {
+	addSubscription,
+	getPush,
+	notifyAll,
+	runDailyCheck,
+	sendRetries,
+	vapidPublicKey
+} from './push';
 import { encryptPayload, generateVapidKeys, isPushEndpoint, vapidAuthorization } from './webpush';
 
 /** The reference implementation's decrypt, typed for this test. */
@@ -181,7 +188,7 @@ describe('the daily check', () => {
 
 	it('marks nothing without devices, then sends once and drops gone devices', async () => {
 		await createVehicle(bike('Test bike'));
-		expect(await runDailyCheck(TODAY)).toEqual({ sent: 0 });
+		expect(await runDailyCheck(TODAY)).toEqual({ sent: 0, complete: true });
 		expect((await getPush()).sent).toEqual({});
 
 		await vapidPublicKey();
@@ -196,7 +203,7 @@ describe('the daily check', () => {
 			'https://wl.example.test'
 		);
 		const service = fakeService((url) => (url.endsWith('/gone') ? 410 : 201));
-		expect(await runDailyCheck(TODAY, service.fetchImpl)).toEqual({ sent: 1 });
+		expect(await runDailyCheck(TODAY, service.fetchImpl)).toEqual({ sent: 1, complete: true });
 		expect(service.calls).toHaveLength(2);
 		expect(service.calls[0].headers['content-encoding']).toBe('aes128gcm');
 		expect(service.calls[0].headers.authorization).toMatch(/^vapid t=.+, k=/);
@@ -208,7 +215,10 @@ describe('the daily check', () => {
 
 		// The next day: nothing new.
 		const quiet = fakeService(() => 201);
-		expect(await runDailyCheck('2027-06-02', quiet.fetchImpl)).toEqual({ sent: 0 });
+		expect(await runDailyCheck('2027-06-02', quiet.fetchImpl)).toEqual({
+			sent: 0,
+			complete: true
+		});
 		expect(quiet.calls).toHaveLength(0);
 	});
 
@@ -221,13 +231,36 @@ describe('the daily check', () => {
 			'https://wl.example.test'
 		);
 		const down = fakeService(() => 500);
-		expect(await runDailyCheck(TODAY, down.fetchImpl)).toEqual({ sent: 0 });
+		expect(await runDailyCheck(TODAY, down.fetchImpl)).toEqual({ sent: 0, complete: false });
 		expect((await getPush()).sent).toEqual({});
+		expect((await getPush()).lastCheck).toBeUndefined();
 		expect((await getPush()).subscriptions).toHaveLength(1);
 		const r = await notifyAll(
 			{ title: 't', body: 'b', url: '/' },
 			fakeService(() => 201).fetchImpl
 		);
-		expect(r).toEqual({ delivered: 1, failed: 0 });
+		expect(r).toEqual({ delivered: 1, failed: 0, failedEndpoints: [] });
+	});
+
+	it('tries a device again when it missed an alert another device got', async () => {
+		await createVehicle(bike('Test bike'));
+		await vapidPublicKey();
+		for (const name of ['a', 'b']) {
+			await addSubscription(
+				{ endpoint: `https://push.example.test/${name}`, keys: device().keys },
+				name,
+				'https://wl.example.test'
+			);
+		}
+		const half = fakeService((url) => (url.endsWith('/b') ? 503 : 201));
+		expect(await runDailyCheck(TODAY, half.fetchImpl)).toEqual({ sent: 1, complete: true });
+		expect((await getPush()).retries).toMatchObject([
+			{ endpoints: ['https://push.example.test/b'], day: TODAY }
+		]);
+
+		const back = fakeService(() => 201);
+		expect(await sendRetries(TODAY, back.fetchImpl)).toEqual({ delivered: 1 });
+		expect(back.calls.map((c) => c.url)).toEqual(['https://push.example.test/b']);
+		expect((await getPush()).retries).toEqual([]);
 	});
 });

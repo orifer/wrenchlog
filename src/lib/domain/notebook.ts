@@ -135,13 +135,18 @@ export function referencedIds(block: Block): string[] {
  * Before a value block is deleted: steps that refer to it get its current value
  * written in, so they still read correctly.
  */
+const MAX_STEP_LENGTH = 2000;
+
 export function inlineReferences(blocks: Block[], deleted: BlockOf<'value'>): void {
 	const value = valueSummary(deleted);
 	const token = valueReference(deleted.id);
 	for (const block of blocks) {
 		if (block.type !== 'steps') continue;
 		for (const step of block.steps) {
-			if (step.text.includes(token)) step.text = step.text.split(token).join(value);
+			if (!step.text.includes(token)) continue;
+			const text = step.text.split(token).join(value);
+			// A long value written in can't make the step longer than a step may be.
+			step.text = text.length > MAX_STEP_LENGTH ? `${text.slice(0, MAX_STEP_LENGTH - 1)}…` : text;
 		}
 	}
 }

@@ -26,7 +26,7 @@ export default defineConfig({
 			PORT: String(PORT),
 			ORIGIN: `http://localhost:${PORT}`,
 			DATA_DIR: 'test-data',
-			BODY_SIZE_LIMIT: '100M',
+			BODY_SIZE_LIMIT: 'Infinity',
 			SETUP_CODE
 		}
 	},

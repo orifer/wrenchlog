@@ -149,10 +149,11 @@
 					<span>Export vehicle</span><span class="value">Wrenchlog file</span>
 				</a>
 			</li>
-			{#if data.exportTooLarge}
+			{#if data.exportLarge}
 				<li class="warning small">
-					With its documents the file is about {Math.round(data.exportBytes / 1024 / 1024)} MB, too large
-					to import (95 MB at most). Export without documents, and keep the PDFs to upload again.
+					With its documents the file is about {Math.round(data.exportBytes / 1024 / 1024)} MB. Through
+					a Cloudflare tunnel on the free plan, uploads over 100 MB are refused: import it at the server's
+					local address, or export without documents and upload the PDFs again.
 				</li>
 			{/if}
 			{#if data.file.documents.length}

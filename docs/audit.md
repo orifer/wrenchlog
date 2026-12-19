@@ -3,7 +3,8 @@
 A review of the finished app after milestones M0 to M5: what is wrong, what is
 awkward, and what would make it better. The proposed order of work is in the
 [roadmap](roadmap.md#proposed-after-the-audit). The bugs (B1 to B21) are fixed
-in milestone M6; the rest is not built yet.
+in milestone M6, and security and robustness (S1 to S13, except S12) in M7;
+the rest is not built yet.
 
 ## How it was done
 
@@ -91,8 +92,8 @@ Most serious first.
 ### Security and robustness
 
 The app sits behind a login on a private server, so none of these is an open
-door. S1 and S2 can be used by someone who is not logged in; the details are
-left out of this page until they are fixed.
+door. S1 and S2 could be used by someone who is not logged in; they are fixed
+in M7, and the details stay out of this page.
 
 | ID | Finding | Evidence | Proposed fix | Size |
 |---|---|---|---|---|

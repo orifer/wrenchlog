@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { Button, FormMessage, TextField } from '#lib';
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
+	const expired = $derived(page.url.searchParams.has('expired'));
 	let busy = $state(false);
 </script>
 
@@ -13,6 +15,11 @@
 
 <main class="auth">
 	<h1>Wrenchlog</h1>
+	{#if expired && !form?.error}
+		<p class="form-refused" role="alert">
+			Your login ran out, so what you last sent wasn’t saved. Log in, then enter it again.
+		</p>
+	{/if}
 	<form
 		method="POST"
 		use:enhance={() => {

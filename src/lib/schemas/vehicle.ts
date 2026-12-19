@@ -163,6 +163,9 @@ export const tyreSchema = z.object({
 	notes: text(5000).default('')
 });
 
+/** As many readings as a battery's record keeps. */
+export const MAX_BATTERY_READINGS = 1000;
+
 export const batteryReadingSchema = z.object({
 	id,
 	date: isoDate,
@@ -177,7 +180,7 @@ export const batterySchema = z.object({
 	model: text(120).optional(),
 	fittedDate: isoDate.optional(),
 	removedDate: isoDate.optional(),
-	readings: z.array(batteryReadingSchema).max(1000).default([]),
+	readings: z.array(batteryReadingSchema).max(MAX_BATTERY_READINGS).default([]),
 	notes: text(5000).default('')
 });
 

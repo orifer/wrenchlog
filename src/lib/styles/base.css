@@ -156,3 +156,13 @@ form[data-sending] button[type='submit'] {
 		animation-duration: 0.01ms !important;
 	}
 }
+
+/* A save the server refused, shown above the form's Save button (see enhance.ts). Like FormMessage's error. */
+.form-refused {
+	padding: var(--space-3) var(--space-4);
+	border-radius: var(--radius-sm);
+	font-size: var(--text-sm);
+	background: var(--overdue-bg);
+	color: var(--overdue-ink);
+	border: 1px solid var(--overdue-line);
+}

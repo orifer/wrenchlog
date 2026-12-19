@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { conversions } from './conversions';
-import { StorageError, withLock } from './files';
+import { describeRefusal, RefusedSaveError, StorageError, withLock } from './files';
 import { isSlug, slugify, vehicleDir } from './paths';
 import { JsonStore } from './store';
 
@@ -39,7 +39,7 @@ describe('JsonStore', () => {
 	it('refuses to write invalid data', async () => {
 		const path = join(dir, 'counter.json');
 		await expect(counter.write(path, { schemaVersion: 1, count: 1.5 })).rejects.toThrow(
-			StorageError
+			RefusedSaveError
 		);
 		expect(await counter.read(path)).toBeUndefined();
 	});
@@ -164,5 +164,59 @@ describe('vehicles', () => {
 		await deleteVehicle(b);
 		expect(await getVehicle(b)).toBeUndefined();
 		await expect(updateVehicle('nope', () => {})).rejects.toThrow('Vehicle not found');
+	});
+});
+
+describe('refused saves', () => {
+	it('says in words what the format refused', () => {
+		const issue = (extra: object) => ({ path: ['blocks', 3, 'columns', 0], message: '', ...extra });
+		expect(
+			describeRefusal(issue({ code: 'too_big', origin: 'string', maximum: 80 }) as never)
+		).toBe(
+			'That couldn’t be saved: a value in “columns” is too long (at most 80 characters). Nothing was changed.'
+		);
+		expect(
+			describeRefusal({
+				code: 'too_big',
+				origin: 'number',
+				maximum: 100_000,
+				path: ['documents', 0, 'pageLabels', 0, 'start'],
+				message: ''
+			} as never)
+		).toMatch(/“start” is too large \(at most 100,000\)/);
+		expect(describeRefusal(undefined)).toMatch(/^That couldn’t be saved: a value isn’t allowed/);
+	});
+});
+
+describe('files the app can rebuild', () => {
+	it('moves a damaged one aside and goes on with an empty one', async () => {
+		const path = join(dir, 'sessions.json');
+		await writeFile(path, '{ not json');
+		const store = new JsonStore('sessions', z.object({ schemaVersion: z.literal(1) }), 1, {
+			rebuildIfDamaged: true
+		});
+		expect(await store.read(path)).toBeUndefined();
+		const names = await readdir(dir);
+		expect(names.some((n) => n.startsWith('sessions.json.damaged-'))).toBe(true);
+		await store.write(path, { schemaVersion: 1 });
+		expect(await store.read(path)).toEqual({ schemaVersion: 1 });
+	});
+
+	it('still refuses a damaged file the app needs', async () => {
+		const path = join(dir, 'counter.json');
+		await writeFile(path, '{ not json');
+		await expect(counter.read(path)).rejects.toThrow(StorageError);
+	});
+});
+
+describe('files the app can rebuild, continued', () => {
+	it('keeps a file from a newer version instead of throwing it away', async () => {
+		const path = join(dir, 'push.json');
+		await writeFile(path, JSON.stringify({ schemaVersion: 99 }));
+		const store = new JsonStore('push', z.object({ schemaVersion: z.literal(1) }), 1, {
+			rebuildIfDamaged: true
+		});
+		await expect(store.read(path)).rejects.toThrow(StorageError);
+		expect(await readdir(dir)).toEqual(['push.json']);
 	});
 });

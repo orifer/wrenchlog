@@ -9,7 +9,7 @@ import {
 	readPack,
 	type Choices
 } from '#lib/server/packs.js';
-import { MAX_IMPORT_BYTES } from '#lib/server/transfer.js';
+import { MAX_FORM_IMPORT_BYTES } from '#lib/server/transfer.js';
 import { changeVehicle } from '#lib/server/vehicle-page.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -56,7 +56,7 @@ export const actions: Actions = {
 		const upload = (await request.formData()).get('file');
 		if (!(upload instanceof File) || upload.size === 0)
 			return fail(400, { error: 'Choose a pack file' });
-		if (upload.size > MAX_IMPORT_BYTES)
+		if (upload.size > MAX_FORM_IMPORT_BYTES)
 			return fail(400, { error: 'That file is too large for a pack (95 MB at most)' });
 		const text = await upload.text();
 		try {

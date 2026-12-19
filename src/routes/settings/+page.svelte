@@ -260,6 +260,15 @@
 			<div><Button type="submit">Change password</Button></div>
 		</form>
 	</section>
+
+	<section aria-labelledby="clock">
+		<SectionLabel><span id="clock">Date and time</span></SectionLabel>
+		<p class="muted note">
+			The app works out “today” in the time zone <strong>{data.timeZone}</strong>, where it’s
+			{formatDate(data.today)}. Change it with the container’s <code>TZ</code> setting, e.g.
+			<code>Europe/Madrid</code>.
+		</p>
+	</section>
 </main>
 
 <AppFooter />

@@ -12,6 +12,11 @@ export async function distanceUnit(): Promise<DistanceUnit> {
 	return (await getSettings()).units.distance;
 }
 
+/** The time zone "today" is worked out in: the container's TZ variable, or UTC. */
+export function serverTimeZone(): string {
+	return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
 /** Today's date where the app runs. The container's TZ variable sets the time zone. */
 export function todayHere(): string {
 	return today();

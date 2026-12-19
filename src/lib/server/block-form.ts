@@ -91,6 +91,8 @@ export function readBlockFields(
 			if (values.length > 50) f.fail('values', 'Use at most 50 lines');
 			if (values.some((v) => v.value.length > 60 || v.conditions.some((c) => c.length > 60)))
 				f.fail('values', 'Keep each value and condition under 60 characters');
+			if (values.some((v) => v.conditions.length > 10))
+				f.fail('values', 'Use at most 10 conditions on a line');
 			Object.assign(content, { unit, values });
 			break;
 		}
@@ -102,7 +104,9 @@ export function readBlockFields(
 			if (raw && !columns.length) f.fail('table', 'Enter the column names on the first line');
 			if (columns.length > 20) f.fail('table', 'Use at most 20 columns');
 			if (rows.length > 300) f.fail('table', 'Use at most 300 rows');
-			if ([columns, ...rows].flat().some((c) => c.length > 200))
+			if (columns.some((c) => c.length > 80))
+				f.fail('table', 'Keep each column name under 80 characters');
+			else if ([columns, ...rows].flat().some((c) => c.length > 200))
 				f.fail('table', 'Keep each cell under 200 characters');
 			Object.assign(content, { columns, rows });
 			break;
@@ -152,6 +156,7 @@ export function readBlockFields(
 		case 'link': {
 			let url = f.text('url', { label: 'the web address', required: true, max: 2000 }) ?? '';
 			if (url && !/^[a-z]+:/i.test(url)) url = `https://${url}`;
+			if (url.length > 2000) f.fail('url', 'Use a web address of at most 2,000 characters');
 			if (url && !/^https?:\/\/[^\s]+$/i.test(url))
 				f.fail('url', 'Use a web address starting with https://');
 			Object.assign(content, { url, note: f.text('note', { label: 'the note', max: 500 }) ?? '' });

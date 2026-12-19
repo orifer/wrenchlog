@@ -11,19 +11,24 @@ import { writeFileAtomic } from './storage/files';
 import { documentPath } from './storage/paths';
 import { newId } from './vehicles';
 
-/** Cloudflare's free plan stops uploads at 100 MB; this leaves room for the form around it. */
-export const MAX_DOCUMENT_BYTES = 95 * 1024 * 1024;
+import { MAX_DOCUMENT_BYTES } from '../limits';
+
+export { MAX_DOCUMENT_BYTES };
 
 export class DocumentError extends Error {}
 
 /** Checks a PDF's bytes. Throws DocumentError with a message for the person uploading. */
 export function checkPdf(bytes: Uint8Array): void {
-	if (bytes.length === 0) throw new DocumentError('Choose a PDF file');
-	if (bytes.length > MAX_DOCUMENT_BYTES)
-		throw new DocumentError('That PDF is too large (95 MB at most)');
+	checkPdfHead(bytes.subarray(0, 1024), bytes.length);
+}
+
+/** The same check from a file's first 1024 bytes and its size. */
+export function checkPdfHead(head: Uint8Array, size: number): void {
+	if (size === 0) throw new DocumentError('Choose a PDF file');
+	if (size > MAX_DOCUMENT_BYTES) throw new DocumentError('That PDF is too large (95 MB at most)');
 	// "%PDF-" near the start; some files have a few bytes before it.
-	const head = Buffer.from(bytes.subarray(0, 1024)).toString('latin1');
-	if (!head.includes('%PDF-')) throw new DocumentError("That file isn't a PDF");
+	if (!Buffer.from(head.subarray(0, 1024)).toString('latin1').includes('%PDF-'))
+		throw new DocumentError("That file isn't a PDF");
 }
 
 export function fingerprint(bytes: Uint8Array): string {
