@@ -61,7 +61,9 @@
 						</p>
 					</div>
 					{#if v.currentKm !== undefined}
-						<div class="km num">{formatKm(v.currentKm)}<span class="muted">km</span></div>
+						<div class="km num">
+							{formatKm(v.currentKm, data.distance)}<span class="muted">{data.distance}</span>
+						</div>
 					{/if}
 				</div>
 				{#if v.counts.overdue || v.counts.soon}

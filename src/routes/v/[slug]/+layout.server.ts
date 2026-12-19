@@ -15,6 +15,7 @@ export const load: LayoutServerLoad = async ({ params, url }) => {
 		file,
 		today,
 		currency: settings.currency,
+		units: settings.units,
 		overview: overview(file, settings.schedule, today)
 	};
 };

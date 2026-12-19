@@ -20,7 +20,7 @@
 		</p>
 	{/if}
 	<form method="POST" action="?/create" class="stack" use:enhance>
-		<VehicleForm mode="new" values={form?.values} errors={form?.errors} />
+		<VehicleForm distance={data.distance} mode="new" values={form?.values} errors={form?.errors} />
 		<Button type="submit" variant="primary" block>Add vehicle</Button>
 	</form>
 

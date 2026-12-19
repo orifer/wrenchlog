@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { DistanceUnit } from '../units';
 	import type { TaskGroup } from '../schemas/vehicle';
 	import SelectField from './SelectField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
@@ -10,13 +11,15 @@
 		values = {},
 		errors = {},
 		today,
-		edit = false
+		edit = false,
+		distance = 'km'
 	}: {
 		groups: TaskGroup[];
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
 		today: string;
 		edit?: boolean;
+		distance?: DistanceUnit;
 	} = $props();
 
 	const NEW_GROUP = '__new';
@@ -67,7 +70,7 @@
 			label="Every"
 			name="intervalKm"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			value={values.intervalKm ?? ''}
 			error={errors.intervalKm}
 		/>
@@ -103,7 +106,7 @@
 			label="Odometer"
 			name="baselineKm"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			value={values.baselineKm ?? ''}
 			error={errors.baselineKm}
 		/>

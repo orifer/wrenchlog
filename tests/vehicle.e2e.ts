@@ -160,7 +160,7 @@ test('a service needs the odometer when a ticked task is due by km', async ({ pa
 	await page.goto(`${base}/log`);
 	await page.getByLabel('Odometer').fill('');
 	await page.getByRole('button', { name: /^Save/ }).click();
-	await expect(page.getByText('Enter the odometer: “Oil – renew” is due by km')).toBeVisible();
+	await expect(page.getByText('Enter the odometer: “Oil – renew” is due by distance')).toBeVisible();
 });
 
 test('moving between tabs shows changes made on another device', async ({

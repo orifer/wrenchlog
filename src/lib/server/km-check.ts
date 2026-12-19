@@ -1,7 +1,8 @@
 import { kmConflict } from '../domain/overview';
 import { kmReadings } from '../domain/schedule';
 import type { VehicleFile } from '../schemas/vehicle';
-import { formatDate, formatKm } from '../format';
+import { formatDate, formatDistance } from '../format';
+import type { DistanceUnit } from '../units';
 
 /**
  * A message when a km value doesn't fit the vehicle's other readings, or null.
@@ -11,7 +12,8 @@ export function kmProblem(
 	file: VehicleFile,
 	date: string,
 	km: number,
-	except?: string
+	except?: string,
+	unit: DistanceUnit = 'km'
 ): string | null {
 	const readings = kmReadings(
 		file.odometer.filter((r) => r.id !== except),
@@ -21,6 +23,6 @@ export function kmProblem(
 	if (!conflict) return null;
 	const { reading } = conflict;
 	return conflict.kind === 'below'
-		? `That's lower than ${formatKm(reading.km)} km on ${formatDate(reading.date)}. Odometers only go up.`
-		: `That's higher than ${formatKm(reading.km)} km on the later date ${formatDate(reading.date)}.`;
+		? `That's lower than ${formatDistance(reading.km, unit)} on ${formatDate(reading.date)}. Odometers only go up.`
+		: `That's higher than ${formatDistance(reading.km, unit)} on the later date ${formatDate(reading.date)}.`;
 }

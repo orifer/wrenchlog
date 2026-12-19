@@ -4,6 +4,7 @@
  */
 
 import { isIsoDate } from '../domain/dates';
+import { fromDistance, type DistanceUnit } from '../units';
 
 export type FieldErrors = Record<string, string>;
 
@@ -28,7 +29,9 @@ function parseDecimal(raw: string): number | undefined {
 	return /^\d+(\.\d+)?$/.test(cleaned) ? Number(cleaned) : undefined;
 }
 
-export function readForm(form: FormData) {
+/** `distance`: the unit km fields are entered in (Settings → Units); they're stored in km. */
+export function readForm(form: FormData, opts: { distance?: DistanceUnit } = {}) {
+	const unit = opts.distance ?? 'km';
 	const errors: FieldErrors = {};
 
 	function raw(name: string): string {
@@ -87,6 +90,11 @@ export function readForm(form: FormData) {
 		},
 		whole(name: string, opts: NumberOptions) {
 			return number(name, parseWhole, opts, 'a whole number');
+		},
+		/** A whole distance entered in the chosen unit, returned in km. */
+		km(name: string, opts: NumberOptions) {
+			const value = number(name, parseWhole, opts, 'a whole number');
+			return value === undefined ? undefined : fromDistance(value, unit);
 		},
 		decimal(name: string, opts: NumberOptions) {
 			return number(name, parseDecimal, opts, 'a number');

@@ -24,7 +24,13 @@
 	{/if}
 	{#key form}
 		<form method="POST" class="stack" use:enhance>
-			<TaskForm groups={data.file.groups} {values} {errors} today={data.today} />
+			<TaskForm
+				distance={data.units.distance}
+				groups={data.file.groups}
+				{values}
+				{errors}
+				today={data.today}
+			/>
 			<div class="actions">
 				<Button type="submit" variant="primary" name="next" value="list">Save</Button>
 				<Button type="submit" name="next" value="another">Save and add another</Button>

@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { readForm } from '#lib/server/form.js';
 import { applyGroup, applyTask, readTaskFields } from '#lib/server/task-form.js';
-import { changeVehicle, todayHere } from '#lib/server/vehicle-page.js';
+import { changeVehicle, distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
 import { newId } from '#lib/server/vehicles.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,7 +12,7 @@ export const load: PageServerLoad = ({ url }) => ({
 export const actions: Actions = {
 	default: async ({ request, params }) => {
 		const form = await request.formData();
-		const f = readForm(form);
+		const f = readForm(form, { distance: await distanceUnit() });
 		const fields = readTaskFields(f, todayHere(), false);
 		if (!f.ok()) return fail(400, { values: f.values(), errors: f.errors });
 

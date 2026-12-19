@@ -3,12 +3,18 @@
 	import { Button, PageHeader } from '#lib';
 	import type { CostLine } from '#lib/domain/costs.js';
 	import { formatDate, formatKm, formatMoney, formatMonth } from '#lib/format.js';
+	import { KM_PER_MILE } from '#lib/units.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	const c = $derived(data.costs);
 	const money = (n: number) => formatMoney(n, data.currency);
+	const u = $derived(data.units.distance);
+	/** Cost per km, or per mile. */
+	const perDistance = $derived(
+		c.perKm === undefined ? undefined : u === 'mi' ? c.perKm * KM_PER_MILE : c.perKm
+	);
 	const index = $derived(data.years.indexOf(c.year));
 	const previous = $derived(index > 0 ? data.years[index - 1] : undefined);
 	const next = $derived(index < data.years.length - 1 ? data.years[index + 1] : undefined);
@@ -65,8 +71,10 @@
 		<p class="label">{current ? 'Spent so far' : 'Spent'}</p>
 		<p class="big num">{money(c.spent)}</p>
 		<p class="facts muted small">
-			{#if c.perKm !== undefined}<span><b class="num">{money(c.perKm)}</b> per km</span>{/if}
-			{#if c.km !== undefined}<span><b class="num">{formatKm(c.km)}</b> km ridden</span>{/if}
+			{#if perDistance !== undefined}<span>
+					<b class="num">{money(perDistance)}</b> per {u}
+				</span>{/if}
+			{#if c.km !== undefined}<span><b class="num">{formatKm(c.km, u)}</b> {u} ridden</span>{/if}
 			{#if current && c.expected > c.spent}
 				<span><b class="num">{money(c.expected)}</b> expected for the year</span>
 			{/if}

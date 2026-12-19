@@ -24,7 +24,9 @@ export const load: PageServerLoad = async () => {
 			next: o.next
 				? {
 						name: o.next.task.name,
-						line: statusLine(o.next.schedule, today).replace(/^Due /, '').replace(/^In /, 'in ')
+						line: statusLine(o.next.schedule, today, settings.units.distance)
+							.replace(/^Due /, '')
+							.replace(/^In /, 'in ')
 					}
 				: null
 		};
@@ -32,7 +34,8 @@ export const load: PageServerLoad = async () => {
 	return {
 		active: cards.filter((c) => c.status === 'active'),
 		archived: cards.filter((c) => c.status === 'archived'),
-		broken
+		broken,
+		distance: settings.units.distance
 	};
 };
 

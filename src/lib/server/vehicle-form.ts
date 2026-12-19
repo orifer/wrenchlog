@@ -2,6 +2,7 @@
 
 import { VEHICLE_TYPES, type Vehicle } from '../schemas/vehicle';
 import type { readForm } from './form';
+import { distanceInput, type DistanceUnit } from '../units';
 
 type Form = ReturnType<typeof readForm>;
 
@@ -18,8 +19,11 @@ export function readVehicleFields(f: Form): VehicleFields {
 		ownedSince: f.date('ownedSince', { label: 'the date you got it' }),
 		licensePlate: f.text('licensePlate', { label: 'the plate', max: 32 }),
 		vin: f.text('vin', { label: 'the VIN', max: 32 }),
-		rangeKm: f.whole('rangeKm', { label: 'the range', max: 100_000 }),
-		expectedKmPerYear: f.whole('expectedKmPerYear', { label: 'km per year', max: 1_000_000 }),
+		rangeKm: f.km('rangeKm', { label: 'the range', max: 100_000 }),
+		expectedKmPerYear: f.km('expectedKmPerYear', {
+			label: 'the distance per year',
+			max: 1_000_000
+		}),
 		notes: f.text('notes', { label: 'notes', max: 10_000 }) ?? '',
 		maintenanceBudget: f.decimal('maintenanceBudget', { label: 'the budget', max: 10_000_000 }),
 		workshopPrice: f.decimal('workshopPrice', { label: 'the workshop price', max: 10_000_000 })
@@ -27,7 +31,7 @@ export function readVehicleFields(f: Form): VehicleFields {
 }
 
 /** The form's starting values for an existing vehicle. */
-export function vehicleValues(v: Vehicle): Record<string, string> {
+export function vehicleValues(v: Vehicle, unit: DistanceUnit = 'km'): Record<string, string> {
 	const s = (x: string | number | undefined) => (x === undefined ? '' : String(x));
 	return {
 		name: v.name,
@@ -39,8 +43,8 @@ export function vehicleValues(v: Vehicle): Record<string, string> {
 		ownedSince: s(v.ownedSince),
 		licensePlate: s(v.licensePlate),
 		vin: s(v.vin),
-		rangeKm: s(v.rangeKm),
-		expectedKmPerYear: s(v.expectedKmPerYear),
+		rangeKm: distanceInput(v.rangeKm, unit),
+		expectedKmPerYear: distanceInput(v.expectedKmPerYear, unit),
 		notes: v.notes,
 		maintenanceBudget: s(v.maintenanceBudget),
 		workshopPrice: s(v.workshopPrice)

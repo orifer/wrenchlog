@@ -290,3 +290,19 @@ vehicle export file ([migration](migration.md)).
 code changes. A one-off extraction tied to one manual would be hardcoding.
 
 Details: [notebook](notebook.md).
+
+### D19. Units: stored metric, shown your way
+
+**Decision:**
+- Settings → Units picks km or miles, bar or psi, Nm or lb-ft, and the
+  currency. The choice is app-wide, like the currency.
+- Everything is stored in km (and the notebook's values as written). Distances
+  are converted when shown and when entered, so switching units never changes
+  the data.
+- Notebook values are free text with a unit. A value written in bar, psi, Nm
+  or lb-ft in the other unit also shows the conversion, e.g. "110 Nm ≈ 81
+  lb-ft". Other units are left as written.
+
+**Why:** one stored unit keeps the schedule, the history and packs simple and
+exact. A mile is longer than a km, so whole miles survive the round trip
+through whole km.

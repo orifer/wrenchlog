@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { DistanceUnit } from '../units';
 	import { resolve } from '$app/paths';
 	import type { Overview } from '../domain/overview';
 	import type { GroupSummary } from '../domain/schedule';
@@ -7,7 +8,12 @@
 	import { statusLine } from '../status';
 
 	/** One tile per task group, coloured by its worst task, under the next check. */
-	let { slug, o, today }: { slug: string; o: Overview; today: string } = $props();
+	let {
+		slug,
+		o,
+		today,
+		distance = 'km'
+	}: { slug: string; o: Overview; today: string; distance?: DistanceUnit } = $props();
 
 	function tileText(g: GroupSummary): string {
 		const first = (status: string) => g.items.find((i) => i.schedule.status === status)!;
@@ -17,10 +23,10 @@
 				: `${g.counts.overdue} overdue`;
 		if (g.counts.soon) {
 			const item = first('soon');
-			return `${item.task.name} ${statusLine(item.schedule, today).replace(/^Due /, '')}`;
+			return `${item.task.name} ${statusLine(item.schedule, today, distance).replace(/^Due /, '')}`;
 		}
 		const unplaced = g.counts.unknown ? ` · ${g.counts.unknown} not placed` : '';
-		if (g.counts.ok) return `OK · ${statusLine(first('ok').schedule, today)}${unplaced}`;
+		if (g.counts.ok) return `OK · ${statusLine(first('ok').schedule, today, distance)}${unplaced}`;
 		if (g.counts.unknown) return `${g.counts.unknown} not placed yet`;
 		return g.items.length ? 'No intervals' : 'No tasks';
 	}
@@ -44,10 +50,11 @@
 		</span>
 		<span class="next-figure num">
 			{#if next.schedule.remainingKm !== undefined && next.schedule.comesFirst !== 'time'}
-				{formatKm(next.schedule.remainingKm)} km
+				{formatKm(next.schedule.remainingKm, distance)}
+				{distance}
 				{#if nextDays}<span class="next-sub">≈ {nextDays}</span>{/if}
 			{:else}
-				{statusLine(next.schedule, today).replace(/^Due /, '')}
+				{statusLine(next.schedule, today, distance).replace(/^Due /, '')}
 			{/if}
 		</span>
 	</a>

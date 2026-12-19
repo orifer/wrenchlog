@@ -52,6 +52,18 @@ export default defineConfig({
 				storageState: AUTH_STATE,
 				launchOptions: { executablePath }
 			}
+		},
+		{
+			// Tests that change app-wide settings (units, notifications), run after the
+			// others so they can't change what those see.
+			name: 'app-wide',
+			testMatch: /\.serial\.ts/,
+			dependencies: ['phone', 'desktop'],
+			use: {
+				...devices['Pixel 7'],
+				storageState: AUTH_STATE,
+				launchOptions: { executablePath }
+			}
 		}
 	]
 });

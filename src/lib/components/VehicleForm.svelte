@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { DistanceUnit } from '../units';
 	import ChoiceField from './ChoiceField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
@@ -10,9 +11,11 @@
 	let {
 		mode,
 		values = {},
-		errors = {}
+		errors = {},
+		distance = 'km'
 	}: {
 		mode: 'new' | 'edit';
+		distance?: DistanceUnit;
 		values?: Record<string, string>;
 		errors?: Record<string, string>;
 	} = $props();
@@ -65,7 +68,7 @@
 			label="Odometer now"
 			name="km"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			hint="Leave empty if you don't know it yet"
 			value={values.km ?? ''}
 			error={errors.km}
@@ -74,7 +77,7 @@
 			label="Roughly how far per year"
 			name="expectedKmPerYear"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			hint="A guess is fine. Used for dates until there are enough odometer readings"
 			value={values.expectedKmPerYear ?? ''}
 			error={errors.expectedKmPerYear}
@@ -116,7 +119,7 @@
 			label="Roughly how far per year"
 			name="expectedKmPerYear"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			hint="Used for dates until there are enough odometer readings"
 			value={values.expectedKmPerYear ?? ''}
 			error={errors.expectedKmPerYear}
@@ -125,7 +128,7 @@
 			label="Range on a full tank"
 			name="rangeKm"
 			inputmode="numeric"
-			unit="km"
+			unit={distance}
 			value={values.rangeKm ?? ''}
 			error={errors.rangeKm}
 		/>

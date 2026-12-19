@@ -26,6 +26,7 @@
 	{#key form}
 		<form method="POST" action="?/save" class="stack" use:enhance>
 			<TaskForm
+				distance={data.units.distance}
 				groups={data.file.groups}
 				values={form?.values ?? data.values}
 				errors={form?.errors}

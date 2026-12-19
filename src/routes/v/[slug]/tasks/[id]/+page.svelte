@@ -5,7 +5,14 @@
 	import { taskParts } from '#lib/domain/parts.js';
 	import { taskTools } from '#lib/domain/tools.js';
 	import { daysBetween } from '#lib/domain/dates.js';
-	import { formatDate, formatDays, formatKm, formatMoney, formatMonths } from '#lib/format.js';
+	import {
+		formatDate,
+		formatDays,
+		formatDistance,
+		formatKm,
+		formatMoney,
+		formatMonths
+	} from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
 	import type { PageProps } from './$types';
 
@@ -13,6 +20,7 @@
 
 	const task = $derived(data.item.task);
 	const s = $derived(data.item.schedule);
+	const u = $derived(data.units.distance);
 	const group = $derived(data.file.groups.find((g) => g.id === task.groupId));
 
 	/** Times it was done, newest first: logged services plus the starting point. */
@@ -89,30 +97,33 @@
 	<div>
 		<p class="group muted small">{group?.name ?? 'No group'}</p>
 		<h1 class="task-title">{task.name}</h1>
-		<p class="status-line {s.status}">{statusLine(s, data.today)}</p>
+		<p class="status-line {s.status}">{statusLine(s, data.today, data.units.distance)}</p>
 	</div>
 
 	<section class="limits" aria-label="Limits">
 		<div class="limit" class:first={s.comesFirst === 'km'} class:over={overdueKm}>
 			<p class="limit-label">
-				<span>By km</span>{#if s.comesFirst === 'km'}<span>Comes first</span>{/if}
+				<span>By {data.units.distance}</span>{#if s.comesFirst === 'km'}<span>
+						Comes first
+					</span>{/if}
 			</p>
 			{#if task.intervalKm}
 				{#if s.remainingKm !== undefined}
-					<p class="big num">{formatKm(Math.abs(s.remainingKm))}</p>
+					<p class="big num">{formatKm(Math.abs(s.remainingKm), u)}</p>
 					<p class="small">
-						km {overdueKm ? 'over' : 'left'} · due at <span class="num">{formatKm(s.nextKm!)}</span>
+						{u}
+						{overdueKm ? 'over' : 'left'} · due at <span class="num">{formatKm(s.nextKm!, u)}</span>
 					</p>
 				{:else if s.nextKm !== undefined}
 					<p class="big num">—</p>
-					<p class="small">due at <span class="num">{formatKm(s.nextKm)}</span> km</p>
+					<p class="small">due at <span class="num">{formatDistance(s.nextKm, u)}</span></p>
 				{:else}
 					<p class="big num">—</p>
 					<p class="small">last km not known</p>
 				{/if}
-				<p class="muted small every">Every {formatKm(task.intervalKm)} km</p>
+				<p class="muted small every">Every {formatDistance(task.intervalKm, u)}</p>
 			{:else}
-				<p class="muted small every">No km limit</p>
+				<p class="muted small every">No distance limit</p>
 			{/if}
 		</div>
 		<div class="limit" class:first={s.comesFirst === 'time'} class:over={overdueTime}>
@@ -215,6 +226,7 @@
 				{#each blocks as b (b.id)}
 					<li>
 						<NotebookBlock
+							units={data.units}
 							{imageHref}
 							{documentHref}
 							documents={data.file.documents}
@@ -247,12 +259,12 @@
 						{#if d.id}
 							<a href={resolve('/v/[slug]/log/[id]', { slug: data.slug, id: d.id })}>
 								<span class="num muted">{d.date ? formatDate(d.date) : '—'}</span>
-								<span class="num">{d.km !== undefined ? formatKm(d.km) : '—'}</span>
+								<span class="num">{d.km !== undefined ? formatKm(d.km, u) : '—'}</span>
 								<span class="muted note">{d.note}</span>
 							</a>
 						{:else}
 							<span class="num muted">{d.date ? formatDate(d.date) : '—'}</span>
-							<span class="num">{d.km !== undefined ? formatKm(d.km) : '—'}</span>
+							<span class="num">{d.km !== undefined ? formatKm(d.km, u) : '—'}</span>
 							<span class="muted note">{d.note}</span>
 						{/if}
 					</li>
@@ -261,7 +273,7 @@
 			{#if gap.km !== undefined || gap.days !== undefined}
 				<p class="muted small">
 					Average gap:
-					{#if gap.km !== undefined}<span class="num">{formatKm(gap.km)} km</span>{/if}
+					{#if gap.km !== undefined}<span class="num">{formatDistance(gap.km, u)}</span>{/if}
 					{#if gap.km !== undefined && gap.days !== undefined}·{/if}
 					{#if gap.days !== undefined}{formatDays(gap.days)}{/if}
 				</p>

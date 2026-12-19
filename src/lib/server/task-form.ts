@@ -3,6 +3,7 @@
 import type { Task, TaskGroup, VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
 import { newId } from './vehicles';
+import { distanceInput, type DistanceUnit } from '../units';
 
 type Form = ReturnType<typeof readForm>;
 
@@ -29,11 +30,11 @@ export function readTaskFields(f: Form, today: string, withActive: boolean): Tas
 			group === NEW_GROUP
 				? f.text('newGroup', { label: 'a name for the new group', required: true, max: 80 })
 				: undefined,
-		intervalKm: f.whole('intervalKm', { label: 'the km interval', min: 1, max: 1_000_000 }),
+		intervalKm: f.km('intervalKm', { label: 'the km interval', min: 1, max: 1_000_000 }),
 		intervalMonths: f.whole('intervalMonths', { label: 'the time interval', min: 1, max: 600 }),
 		baseline: {
 			date: f.date('baselineDate', { label: 'the date' }),
-			km: f.whole('baselineKm', { label: 'the odometer', max: 10_000_000 })
+			km: f.km('baselineKm', { label: 'the odometer', max: 10_000_000 })
 		},
 		notes: f.text('notes', { label: 'notes', max: 5000 }) ?? '',
 		active: withActive ? f.bool('active') : true
@@ -100,15 +101,15 @@ export function removeTask(file: VehicleFile, taskId: string): void {
 }
 
 /** The form's starting values for an existing task. */
-export function taskValues(task: Task): Record<string, string> {
+export function taskValues(task: Task, unit: DistanceUnit = 'km'): Record<string, string> {
 	const s = (x: string | number | undefined) => (x === undefined ? '' : String(x));
 	return {
 		name: task.name,
 		group: task.groupId ?? '',
-		intervalKm: s(task.intervalKm),
+		intervalKm: distanceInput(task.intervalKm, unit),
 		intervalMonths: s(task.intervalMonths),
 		baselineDate: s(task.baseline.date),
-		baselineKm: s(task.baseline.km),
+		baselineKm: distanceInput(task.baseline.km, unit),
 		notes: task.notes,
 		active: task.active ? 'on' : ''
 	};

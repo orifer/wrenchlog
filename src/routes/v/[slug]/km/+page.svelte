@@ -2,19 +2,20 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TextField } from '#lib';
-	import { formatKm } from '#lib/format.js';
+	import { formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	const current = $derived(data.overview.currentKm);
+	const title = $derived(data.units.distance === 'mi' ? 'Update miles' : 'Update km');
 </script>
 
 <svelte:head>
-	<title>Update km · {data.file.vehicle.name} · Wrenchlog</title>
+	<title>{title} · {data.file.vehicle.name} · Wrenchlog</title>
 </svelte:head>
 
-<PageHeader title="Update km" back={resolve('/v/[slug]/(tabs)', { slug: data.slug })} />
+<PageHeader {title} back={resolve('/v/[slug]/(tabs)', { slug: data.slug })} />
 
 <main class="page">
 	<form method="POST" class="stack" use:enhance>
@@ -22,11 +23,13 @@
 			label="Odometer"
 			name="km"
 			inputmode="numeric"
-			unit="km"
+			unit={data.units.distance}
 			required
 			autofocus
 			autocomplete="off"
-			hint={current !== undefined ? `Last known: ${formatKm(current)} km` : undefined}
+			hint={current !== undefined
+				? `Last known: ${formatDistance(current, data.units.distance)}`
+				: undefined}
 			value={form?.values?.km ?? ''}
 			error={form?.errors?.km}
 		/>

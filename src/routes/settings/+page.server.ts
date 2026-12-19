@@ -6,6 +6,13 @@ import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import { isHttps } from '#lib/server/request-origin.js';
 import { field } from '#lib/forms.js';
+import {
+	DISTANCE_UNITS,
+	fromDistance,
+	PRESSURE_UNITS,
+	toDistance,
+	TORQUE_UNITS
+} from '#lib/units.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -15,6 +22,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 		theme: locals.theme,
 		schedule: settings.schedule,
 		currency: settings.currency,
+		units: settings.units,
+		/** The due-soon distance cap in the chosen unit. */
+		capDistance: Math.round(toDistance(settings.schedule.dueSoon.capKm, settings.units.distance)),
 		devices: sessions
 			.map((s) => ({
 				id: s.id,
@@ -63,26 +73,35 @@ export const actions: Actions = {
 		}
 		const v = parsed.data;
 		await updateSettings((s) => {
-			s.schedule.dueSoon = { share: v.sharePercent / 100, capKm: v.capKm, capDays: v.capDays };
+			const capKm = fromDistance(v.capKm, s.units.distance);
+			s.schedule.dueSoon = { share: v.sharePercent / 100, capKm, capDays: v.capDays };
 			s.schedule.kmPerDayWindowDays = v.kmPerDayWindowDays;
 		});
 		return { section: 'schedule', success: 'Saved' };
 	},
 
-	currency: async ({ request }) => {
-		const currency = field(await request.formData(), 'currency')
-			.trim()
-			.toUpperCase();
+	units: async ({ request }) => {
+		const form = await request.formData();
+		const currency = field(form, 'currency').trim().toUpperCase();
 		if (!/^[A-Z]{3}$/.test(currency) || !isKnownCurrency(currency)) {
 			return fail(400, {
-				section: 'currency',
-				error: 'Use a three-letter code such as EUR or USD'
+				section: 'units',
+				error: 'Use a three-letter currency code such as EUR or USD'
 			});
+		}
+		const pick = <T extends string>(name: string, options: readonly T[]): T | undefined =>
+			options.find((o) => o === field(form, name));
+		const distance = pick('distance', DISTANCE_UNITS);
+		const pressure = pick('pressure', PRESSURE_UNITS);
+		const torque = pick('torque', TORQUE_UNITS);
+		if (!distance || !pressure || !torque) {
+			return fail(400, { section: 'units', error: 'Pick a unit for each' });
 		}
 		await updateSettings((s) => {
 			s.currency = currency;
+			s.units = { distance, pressure, torque };
 		});
-		return { section: 'currency', success: 'Saved' };
+		return { section: 'units', success: 'Saved' };
 	},
 
 	password: async ({ request, locals }) => {

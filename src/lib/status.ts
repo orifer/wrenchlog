@@ -1,7 +1,8 @@
 /** A task's status in words, for lists, chips and tiles. */
 
 import type { TaskSchedule } from './domain/schedule.js';
-import { formatDays, formatKm, formatWhen } from './format.js';
+import { formatDays, formatDistance, formatWhen } from './format.js';
+import type { DistanceUnit } from './units.js';
 
 /** Which limit to talk about: the one that comes first, else whichever is known. */
 function useKm(s: TaskSchedule): boolean {
@@ -12,7 +13,7 @@ function useKm(s: TaskSchedule): boolean {
 }
 
 /** e.g. "Overdue by 834 km", "Due in 181 km", "Due in 34 days", "Jun 2027". */
-export function statusLine(s: TaskSchedule, today: string): string {
+export function statusLine(s: TaskSchedule, today: string, unit: DistanceUnit = 'km'): string {
 	switch (s.status) {
 		case 'inactive':
 			return 'Paused';
@@ -22,18 +23,22 @@ export function statusLine(s: TaskSchedule, today: string): string {
 			return 'Last time not known';
 		case 'overdue':
 			return useKm(s)
-				? `Overdue by ${formatKm(-s.remainingKm!)} km`
+				? `Overdue by ${formatDistance(-s.remainingKm!, unit)}`
 				: `Overdue by ${formatDays(s.remainingDays!)}`;
 		default: {
-			const when = useKm(s) ? `in ${formatKm(s.remainingKm!)} km` : formatWhen(s.nextDate!, today);
+			const when = useKm(s)
+				? `in ${formatDistance(s.remainingKm!, unit)}`
+				: formatWhen(s.nextDate!, today);
 			return s.status === 'soon' ? `Due ${when}` : capitalise(when);
 		}
 	}
 }
 
 /** How far past due, for the "Behind you" chips: "+834 km", "+6 mo". */
-export function overdueBy(s: TaskSchedule): string {
-	return useKm(s) ? `+${formatKm(-s.remainingKm!)} km` : `+${formatDays(s.remainingDays!)}`;
+export function overdueBy(s: TaskSchedule, unit: DistanceUnit = 'km'): string {
+	return useKm(s)
+		? `+${formatDistance(-s.remainingKm!, unit)}`
+		: `+${formatDays(s.remainingDays!)}`;
 }
 
 function capitalise(text: string): string {

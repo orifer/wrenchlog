@@ -51,6 +51,7 @@
 
 <main class="page">
 	<NotebookBlock
+		units={data.units}
 		{imageHref}
 		{documentHref}
 		documents={data.file.documents}

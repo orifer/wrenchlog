@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button, FormMessage, PageHeader } from '#lib';
 	import { kindName } from '#lib/domain/notebook.js';
+	import { formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -39,7 +40,7 @@
 
 	function interval(t: { intervalKm?: number; intervalMonths?: number }): string {
 		const parts = [];
-		if (t.intervalKm) parts.push(`${t.intervalKm.toLocaleString('en-GB')} km`);
+		if (t.intervalKm) parts.push(formatDistance(t.intervalKm, data.units.distance));
 		if (t.intervalMonths)
 			parts.push(`${t.intervalMonths} month${t.intervalMonths === 1 ? '' : 's'}`);
 		return parts.join(' or ') || 'no interval';

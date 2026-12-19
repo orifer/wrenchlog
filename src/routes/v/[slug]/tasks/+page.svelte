@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader } from '#lib';
-	import { formatKm, formatMonths } from '#lib/format.js';
+	import { formatDistance, formatMonths } from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
 	import type { PageProps } from './$types';
 
@@ -21,7 +21,7 @@
 
 	function interval(km?: number, months?: number): string {
 		const parts = [];
-		if (km) parts.push(`${formatKm(km)} km`);
+		if (km) parts.push(formatDistance(km, data.units.distance));
 		if (months) parts.push(formatMonths(months));
 		return parts.length ? `Every ${parts.join(' or ')}` : 'No interval';
 	}
@@ -43,7 +43,8 @@
 
 	{#if data.file.tasks.length === 0}
 		<p class="muted">
-			No tasks yet. A task is a job that comes back: an interval in km, in months, or both.
+			No tasks yet. A task is a job that comes back: an interval in {data.units.distance}, in
+			months, or both.
 		</p>
 	{/if}
 
@@ -66,7 +67,7 @@
 									</span>
 								</span>
 								<span class="status small {item.schedule.status}">
-									{statusLine(item.schedule, data.today)}
+									{statusLine(item.schedule, data.today, data.units.distance)}
 								</span>
 							</a>
 						</li>

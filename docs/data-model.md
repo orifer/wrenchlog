@@ -10,7 +10,7 @@ All data lives in the container's appdata volume (on Unraid, by default
 
 ```
 data/
-├── settings.json               # password hash, "due soon" thresholds, later units
+├── settings.json               # password hash, "due soon" thresholds, units, currency
 ├── sessions.json               # logged-in devices (only a hash of each token)
 └── vehicles/
     └── my-motorcycle/          # one folder per vehicle (example name)
