@@ -23,12 +23,22 @@ import {
 	type Block,
 	type StoredImage
 } from '../schemas/notebook';
-import { taskGroupSchema, taskSchema, type Task, type VehicleFile } from '../schemas/vehicle';
+import {
+	partSchema,
+	taskGroupSchema,
+	taskSchema,
+	toolSchema,
+	type Part,
+	type Task,
+	type Tool,
+	type VehicleFile
+} from '../schemas/vehicle';
 import { checkImage, ImageError, MAX_IMAGE_BYTES } from './images';
 import { newId } from './vehicles';
 
 export const PACK_FORMAT = 'wrenchlog-pack';
-export const PACK_VERSION = 1;
+/** 2: parts and tools. */
+export const PACK_VERSION = 2;
 
 export class PackError extends Error {}
 
@@ -68,6 +78,8 @@ const packFileSchema = z.object({
 		.max(200)
 		.default([]),
 	blocks: z.array(z.record(z.string(), z.unknown())).max(2000).default([]),
+	parts: z.array(z.record(z.string(), z.unknown())).max(500).default([]),
+	tools: z.array(z.record(z.string(), z.unknown())).max(500).default([]),
 	images: z
 		.array(z.object({ id, data: z.string() }))
 		.max(500)
@@ -101,6 +113,9 @@ export interface Pack {
 	sections: { id: string; name: string }[];
 	/** In the pack's terms: ids refer to the pack's sections, tasks, documents and images. */
 	blocks: Block[];
+	/** taskIds refer to the pack's tasks. */
+	parts: Part[];
+	tools: Tool[];
 	images: PackImage[];
 }
 
@@ -182,6 +197,18 @@ export function readPack(text: string): Pack {
 		if (!r.success) throw new PackError(`Block “${name}”: ${where(r.error)}.`);
 		return r.data;
 	});
+	const parts = raw.parts.map((p, i) => {
+		const r = partSchema.safeParse(p);
+		const name = typeof p.id === 'string' ? p.id : `number ${i + 1}`;
+		if (!r.success) throw new PackError(`Part “${name}”: ${where(r.error)}.`);
+		return r.data;
+	});
+	const tools = raw.tools.map((t, i) => {
+		const r = toolSchema.safeParse(t);
+		const name = typeof t.id === 'string' ? t.id : `number ${i + 1}`;
+		if (!r.success) throw new PackError(`Tool “${name}”: ${where(r.error)}.`);
+		return r.data;
+	});
 	const images = raw.images.map((img): PackImage => {
 		const bytes = Buffer.from(img.data, 'base64');
 		if (bytes.length > MAX_IMAGE_BYTES)
@@ -201,6 +228,8 @@ export function readPack(text: string): Pack {
 	unique(sections, 'sections');
 	unique(blocks, 'blocks');
 	unique(images, 'pictures');
+	unique(parts, 'parts');
+	unique(tools, 'tools');
 
 	// Every reference must point inside the pack.
 	const has = (list: { id: string }[]) => new Set(list.map((x) => x.id));
@@ -215,6 +244,10 @@ export function readPack(text: string): Pack {
 	for (const t of tasks)
 		if (t.groupId && !groupIds.has(t.groupId))
 			throw missing('task group', t.groupId, `Task “${t.id}”`);
+	for (const p of parts)
+		for (const t of p.taskIds) if (!taskIds.has(t)) throw missing('task', t, `Part “${p.id}”`);
+	for (const p of tools)
+		for (const t of p.taskIds) if (!taskIds.has(t)) throw missing('task', t, `Tool “${p.id}”`);
 	for (const b of blocks) {
 		const owner = `Block “${b.id}”`;
 		if (b.sectionId && !sectionIds.has(b.sectionId)) throw missing('section', b.sectionId, owner);
@@ -236,7 +269,17 @@ export function readPack(text: string): Pack {
 		}
 	}
 
-	return { ...raw.pack, documents: raw.documents, groups, tasks, sections, blocks, images };
+	return {
+		...raw.pack,
+		documents: raw.documents,
+		groups,
+		tasks,
+		sections,
+		blocks,
+		parts,
+		tools,
+		images
+	};
 }
 
 // ---- Comparing items
@@ -383,8 +426,25 @@ export interface TaskPlan {
 	local?: Pick<Task, 'name' | 'intervalKm' | 'intervalMonths'>;
 }
 
+/**
+ * A part or tool from the pack: new, or already in the vehicle with the same
+ * name (then only the pack's task links are added to it).
+ */
+export interface ItemPlan {
+	itemId: string;
+	name: string;
+	status: 'new' | 'same';
+	localId?: string;
+	price?: number;
+	links: number;
+	/** A tool to buy. */
+	wishlist: boolean;
+}
+
 export interface Plan {
 	pack: Pick<Pack, 'id' | 'name' | 'version' | 'description'>;
+	parts: ItemPlan[];
+	tools: ItemPlan[];
 	documents: { itemId: string; title: string; localId?: string; addLabels: boolean }[];
 	blocks: BlockPlan[];
 	tasks: TaskPlan[];
@@ -475,8 +535,23 @@ export function planImport(file: VehicleFile, pack: Pack, imageShas: Map<string,
 		};
 	});
 
+	const itemPlan = (item: Part | Tool, list: { id: string; name: string }[]): ItemPlan => {
+		const local = list.find((l) => normal(l.name) === normal(item.name));
+		return {
+			itemId: item.id,
+			name: item.name,
+			status: local ? 'same' : 'new',
+			localId: local?.id,
+			price: item.price,
+			links: item.links.length,
+			wishlist: 'owned' in item && !item.owned
+		};
+	};
+
 	return {
 		pack: { id: pack.id, name: pack.name, version: pack.version, description: pack.description },
+		parts: pack.parts.map((p) => itemPlan(p, file.parts)),
+		tools: pack.tools.map((t) => itemPlan(t, file.tools)),
 		documents,
 		blocks,
 		tasks,
@@ -504,6 +579,8 @@ export function defaultChoices(plan: Plan): Choices {
 	const taskMap = new Map<string, string>();
 	for (const b of plan.blocks)
 		if (b.status === 'new' || b.status === 'update') take.add(`block:${b.itemId}`);
+	for (const p of plan.parts) if (p.status === 'new') take.add(`part:${p.itemId}`);
+	for (const t of plan.tools) if (t.status === 'new') take.add(`tool:${t.itemId}`);
 	for (const t of plan.tasks) {
 		if (t.status === 'update') take.add(`task:${t.itemId}`);
 		if (t.status === 'new') taskMap.set(t.itemId, t.localId ?? 'new');
@@ -517,6 +594,8 @@ export interface Summary {
 	tasksAdded: number;
 	tasksLinked: number;
 	tasksUpdated: number;
+	partsAdded: number;
+	toolsAdded: number;
 }
 
 /**
@@ -532,7 +611,15 @@ export async function applyImport(
 ): Promise<Summary> {
 	const plan = planImport(file, pack, imageShas);
 	const now = new Date().toISOString();
-	const summary: Summary = { added: 0, updated: 0, tasksAdded: 0, tasksLinked: 0, tasksUpdated: 0 };
+	const summary: Summary = {
+		added: 0,
+		updated: 0,
+		tasksAdded: 0,
+		tasksLinked: 0,
+		tasksUpdated: 0,
+		partsAdded: 0,
+		toolsAdded: 0
+	};
 	const ours = packTerms(pack);
 
 	const documentMap = new Map(
@@ -629,6 +716,30 @@ export async function applyImport(
 			summary.tasksUpdated++;
 		}
 	}
+
+	// Parts and tools: new ones as chosen; for ones already here, the pack's task links.
+	const mapTasks = (ids: string[]) => ids.flatMap((t) => taskMap.get(t) ?? []);
+	const addItems = <T extends Part | Tool>(
+		plans: ItemPlan[],
+		packItems: T[],
+		list: T[],
+		kind: 'part' | 'tool'
+	): number => {
+		let added = 0;
+		for (const p of plans) {
+			const packItem = packItems.find((x) => x.id === p.itemId)!;
+			const local = p.localId ? list.find((l) => l.id === p.localId) : undefined;
+			if (local) {
+				local.taskIds = [...new Set([...local.taskIds, ...mapTasks(packItem.taskIds)])];
+			} else if (choices.take.has(`${kind}:${p.itemId}`)) {
+				list.push({ ...packItem, id: newId(), taskIds: mapTasks(packItem.taskIds) });
+				added++;
+			}
+		}
+		return added;
+	};
+	summary.partsAdded = addItems(plan.parts, pack.parts, file.parts, 'part');
+	summary.toolsAdded = addItems(plan.tools, pack.tools, file.tools, 'tool');
 
 	// Which blocks are taken, and their ids in the vehicle.
 	const taken = plan.blocks.filter(

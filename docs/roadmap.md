@@ -62,7 +62,7 @@ See [notebook and manuals](notebook.md).
 - [x] Parts with part numbers, prices and links, linked to tasks
 - [x] Tools and wishlist
 
-- [ ] Migration, second pass: costs, parts, tools and links
+- [x] Migration, second pass: parts, tools and links through a private pack; costs entered by hand ([migration](migration.md#second-pass))
 
 After M3, everything the spreadsheet did is covered.
 
