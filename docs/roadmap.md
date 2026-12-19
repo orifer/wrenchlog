@@ -96,15 +96,15 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [x] Phone overflow, date formats, wording, the component page (B12, B18, B19, B21)
 
 ### M7 — A sturdier server
-- [ ] Login and visitors who aren't logged in (S1, S2, S3)
-- [ ] Errors that explain themselves: logging, refused saves as field messages (S4, S5)
-- [ ] Damaged login and notification files (S6)
-- [ ] Security headers (S7)
-- [ ] Time zone made visible (S8)
-- [ ] Export and import of large files, piece by piece (S9)
-- [ ] Notification check retries (S10)
-- [ ] Start the image in CI before release (S11)
-- [ ] Small things (S13)
+- [x] Login and visitors who aren't logged in (S1, S2, S3)
+- [x] Errors that explain themselves: logging, refused saves as field messages (S4, S5)
+- [x] Damaged login and notification files (S6)
+- [x] Security headers (S7)
+- [x] Time zone made visible (S8)
+- [x] Export and import of large files, piece by piece (S9)
+- [x] Notification check retries (S10)
+- [x] Start the image in CI before release (S11)
+- [x] Small things (S13)
 
 ### M8 — Easier every day
 - [ ] Starter schedules for a motorcycle and a car (E1)

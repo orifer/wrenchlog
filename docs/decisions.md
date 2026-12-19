@@ -339,3 +339,28 @@ through whole km.
 often the English way, and a misread odometer or price quietly corrupts the
 schedule and the costs. A question costs one tap; a wrong value costs a
 search through the history.
+
+### D21. A server that explains itself and holds its limits
+
+**Decision:**
+- Wrong passwords are limited per visitor and for the app as a whole, and
+  every limit and refusal is logged with the address. Behind a tunnel the
+  visitor's address comes from a header the app is told to trust
+  (`CLIENT_ADDRESS_HEADER`), never from one it finds by chance.
+- Visitors who aren't logged in can send only small requests. Once logged in
+  there is no upload limit in the app: imports and exports are streamed to and
+  from disk, so the limit is whatever the server in front sets (100 MB on
+  Cloudflare's free plan).
+- Every failed request except "not found" is logged, and errors in the browser
+  are reported to the server. A value storage refuses comes back as a message
+  on the form, which keeps what was typed; so does a form sent after the login
+  ran out.
+- The login and notification files can be rebuilt: a damaged one is moved
+  aside, logged, and replaced by an empty one. Vehicle files are never
+  replaced; a damaged one stops with an error.
+- Every page has a content security policy and the standard security headers.
+
+**Why:** the app runs unattended on a home server and is reached from the
+internet. When something goes wrong the container log is the only place to
+look, so it must say what happened; and a mistake or an outage should cost a
+retry, not a lost form or a broken app.

@@ -17,4 +17,5 @@
   <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Port the web interface listens on." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
   <Config Name="Data" Target="/data" Default="/mnt/user/appdata/wrenchlog" Mode="rw" Description="Vehicles, documents and settings. Back this folder up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/wrenchlog</Config>
   <Config Name="Public URL" Target="ORIGIN" Default="" Mode="" Description="The address you open the app at, e.g. https://wrenchlog.example.com (your Cloudflare tunnel hostname). The server&apos;s own address on your network works too." Type="Variable" Display="always" Required="true" Mask="false"></Config>
+  <Config Name="Visitor address header" Target="CLIENT_ADDRESS_HEADER" Default="cf-connecting-ip" Mode="" Description="The header that carries each visitor&apos;s real address, for the login limit. cf-connecting-ip behind a Cloudflare tunnel; empty if the app isn&apos;t behind Cloudflare." Type="Variable" Display="advanced" Required="false" Mask="false">cf-connecting-ip</Config>
 </Container>

@@ -59,5 +59,11 @@ jobs:
           context: .
           platforms: linux/amd64
           push: false
+          load: true
+          tags: wrenchlog:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # The release publishes this image as "latest": make sure it starts and answers first.
+      - name: Start the image and wait for its health check
+        run: scripts/check-image.sh wrenchlog:ci

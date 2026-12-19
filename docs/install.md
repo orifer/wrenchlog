@@ -37,6 +37,7 @@ make it reachable through a Cloudflare tunnel.
 | Web UI port | `3000`, or any free port on the server |
 | Data | `/mnt/user/appdata/wrenchlog` (the default) |
 | Public URL | The address you'll open the app at, e.g. `https://wrenchlog.example.com` |
+| Visitor address header | `cf-connecting-ip` (the default, under **Show more settings**). Leave it empty if the app isn't behind Cloudflare |
 
 The container runs as `nobody:users` (99:100), like other Unraid containers, so
 files in appdata keep the usual owner. That user must be able to write to the
@@ -51,9 +52,10 @@ chown -R 99:100 /mnt/user/appdata/wrenchlog
  Unraid's backup of appdata covers
 Wrenchlog's data; the app has no backup of its own.
 
-**Public URL matters.** It's used to check that forms (including the login) come from the app itself. Open the app at that
-address. Opening it at the server's local address (`http://<server-ip>:3000`)
-shows pages, but forms will be refused.
+**Public URL matters.** It's used to check that forms (including the login)
+come from the app itself. The app also works at the server's local address
+(`http://<server-ip>:3000`): forms sent from the page you're on are accepted
+there too. You log in separately at each address.
 
 ## 3. Expose it through the Cloudflare tunnel
 
@@ -66,6 +68,19 @@ hostname to your existing tunnel:
 | Service | `HTTP`, `<server-ip>:3000` |
 
 Wrenchlog has its own login. Cloudflare Access in front of it is optional.
+
+Through the tunnel every visitor arrives from the same address, the tunnel's.
+The **Visitor address header** setting (`CLIENT_ADDRESS_HEADER=cf-connecting-ip`)
+tells the app to read each visitor's real address from Cloudflare instead, so a
+stranger guessing passwords is slowed down without locking you out as well. The
+container log says so when requests arrive through Cloudflare and the setting
+is missing.
+
+**Uploads over 100 MB don't go through the tunnel.** Cloudflare's free plan
+refuses any upload larger than that. It only matters when importing a Wrenchlog
+file with large manuals (More → Export vehicle warns when a file is that big):
+import it at the server's local address instead, or export without documents.
+Downloads, including exports of any size, are not limited.
 
 ## 4. Set the password
 
@@ -143,6 +158,7 @@ Environment variables read by the container:
 | `ORIGIN` | none | Public URL of the app (the tunnel hostname). Required. The app also works at the server's own address on your network, e.g. `http://192.168.1.20:3002`; you log in separately at each address |
 | `PORT` | `3000` | Port inside the container |
 | `DATA_DIR` | `/data` | Where data is stored inside the container |
-| `BODY_SIZE_LIMIT` | `100M` | Largest upload, e.g. an imported Wrenchlog file with pictures. Cloudflare's free plan stops uploads at 100 MB |
-| `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set |
+| `CLIENT_ADDRESS_HEADER` | none | Header that carries the visitor's real address, for the login limit: `cf-connecting-ip` behind a Cloudflare tunnel. Only set it when every request comes through a proxy that sets the header, since anyone else could send it with a made-up address |
+| `BODY_SIZE_LIMIT` | `Infinity` | Largest upload the app accepts once logged in. Imports and uploads are written to disk piece by piece, so there's no need for a limit; visitors who aren't logged in can send at most 16 KB whatever this says. Cloudflare's free plan stops uploads at 100 MB on its own |
+| `TZ` | `UTC` | Time zone for "today", e.g. `Europe/Madrid`. Unraid passes its own time zone to every container, so there's usually nothing to set. **Settings → Date and time** shows the one in use |
 | `SETUP_CODE` | none | For automated tests only: a fixed first-start code instead of a random one. Leave unset |

@@ -1,3 +1,4 @@
+import { contentDisposition } from '#lib/server/download.js';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
@@ -27,7 +28,7 @@ export const GET: RequestHandler = async ({ params, request }) => {
 		'content-type': 'application/pdf',
 		'accept-ranges': 'bytes',
 		'cache-control': 'private, max-age=31536000, immutable',
-		'content-disposition': `inline; filename="${encodeURIComponent(document.fileName || 'document.pdf')}"`,
+		'content-disposition': contentDisposition('inline', document.fileName || 'document.pdf'),
 		'x-content-type-options': 'nosniff'
 	};
 

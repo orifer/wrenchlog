@@ -5,10 +5,15 @@
  */
 
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
-import { checkPdf, DocumentError, fingerprint } from './documents';
-import { checkImage, ImageError } from './images';
+import { createHash } from 'node:crypto';
+import { checkPdfHead, DocumentError } from './documents';
+import { checkImageHead, ImageError } from './images';
 import { convert } from './storage/conversions';
-import { newId } from './vehicles';
+import { mkdir, rename } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { writeFileAtomic } from './storage/files';
+import { documentPath, imagePath } from './storage/paths';
+import { createVehicle, deleteVehicle, newId } from './vehicles';
 
 export const EXPORT_FORMAT = 'wrenchlog-vehicle';
 /**
@@ -17,8 +22,15 @@ export const EXPORT_FORMAT = 'wrenchlog-vehicle';
  * 3: so do documents (PDF manuals), in `documents`; an export can leave them out.
  */
 export const EXPORT_VERSION = 3;
-/** Imports larger than this are refused before reading. Cloudflare's free plan stops uploads at 100 MB. */
-export const MAX_IMPORT_BYTES = 95 * 1024 * 1024;
+/**
+ * Imports sent as a form (without scripts) are read whole into memory, so
+ * larger ones are refused. With scripts the file is streamed instead and has
+ * no limit of its own (see transfer-stream.ts).
+ */
+export const MAX_FORM_IMPORT_BYTES = 95 * 1024 * 1024;
+
+/** Cloudflare's free plan refuses uploads over 100 MB, through the tunnel only. */
+export const TUNNEL_UPLOAD_BYTES = 100 * 1024 * 1024;
 
 export interface VehicleExport {
 	format: typeof EXPORT_FORMAT;
@@ -32,11 +44,26 @@ export interface VehicleExport {
 	documents: { id: string; data: string }[];
 }
 
+/**
+ * A picture or PDF from a Wrenchlog file: in memory (`bytes`) for a small file
+ * read whole, or already written to a temporary file (`path`) when streamed.
+ * Either way the first bytes, size and SHA-256 are known, to check it.
+ */
+export interface StagedFile {
+	id: string;
+	size: number;
+	/** The first 1024 bytes. */
+	head: Uint8Array;
+	sha256: string;
+	bytes?: Buffer;
+	path?: string;
+}
+
 /** A Wrenchlog file read for import: the vehicle and the image files to store with it. */
 export interface Import {
 	file: VehicleFile;
-	images: { id: string; bytes: Buffer }[];
-	documents: { id: string; bytes: Buffer }[];
+	images: StagedFile[];
+	documents: StagedFile[];
 }
 
 type Files = { id: string; bytes: Uint8Array }[];
@@ -76,8 +103,39 @@ export function readImport(text: string): Import {
 	try {
 		data = JSON.parse(text);
 	} catch {
-		throw new ImportError("This isn't a Wrenchlog file: it can't be read as JSON.");
+		throw new ImportError(NOT_JSON);
 	}
+	const file = readVehicle(data);
+	const record = data as Record<string, unknown>;
+	return attachFiles(file, inMemory(record.images), inMemory(record.documents));
+}
+
+export const NOT_JSON = "This isn't a Wrenchlog file: it can't be read as JSON.";
+
+/** The base64 files of a Wrenchlog file read whole. */
+function inMemory(raw: unknown): StagedFile[] {
+	if (!Array.isArray(raw)) return [];
+	const files: StagedFile[] = [];
+	for (const entry of raw) {
+		if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.data !== 'string')
+			continue;
+		const bytes = Buffer.from(entry.data, 'base64');
+		files.push({
+			id: entry.id,
+			size: bytes.length,
+			head: bytes.subarray(0, 1024),
+			sha256: createHash('sha256').update(bytes).digest('hex'),
+			bytes
+		});
+	}
+	return files;
+}
+
+/**
+ * The vehicle part of a Wrenchlog file (everything but the files): checked
+ * against the schema, references tidied, with a fresh id.
+ */
+export function readVehicle(data: unknown): VehicleFile {
 	if (isObject(data) && data.format === 'wrenchlog-pack') {
 		throw new ImportError(
 			'This is a pack, not a vehicle. Open the vehicle, then Notebook → Import a pack.'
@@ -86,7 +144,10 @@ export function readImport(text: string): Import {
 	if (!isObject(data) || data.format !== EXPORT_FORMAT) {
 		throw new ImportError("This isn't a Wrenchlog vehicle file.");
 	}
-	if (typeof data.formatVersion !== 'number' || data.formatVersion > EXPORT_VERSION) {
+	if (typeof data.formatVersion !== 'number') {
+		throw new ImportError("This Wrenchlog file doesn't say which version of the format it uses.");
+	}
+	if (data.formatVersion > EXPORT_VERSION) {
 		throw new ImportError(
 			'This file was made by a newer version of Wrenchlog. Update this installation, then import it again.'
 		);
@@ -147,13 +208,27 @@ export function readImport(text: string): Import {
 		item.taskIds = item.taskIds.filter((id) => taskIds.has(id));
 	}
 
-	// Images whose file is missing or isn't a picture are dropped, with the blocks
-	// that show them. Documents left out of the export are dropped too, but their
-	// manual page blocks stay: they say the document is missing.
-	const images = readImages(data.images, file);
+	const now = new Date().toISOString();
+	file.vehicle = { ...file.vehicle, id: newId(), status: 'active', updatedAt: now };
+	return file;
+}
+
+/**
+ * Keeps the files the vehicle lists and that are what they say. Images whose
+ * file is missing or isn't a picture are dropped, with the blocks that show
+ * them. Documents left out of the export are dropped too, but their manual
+ * page blocks stay: they say the document is missing.
+ */
+export function attachFiles(
+	file: VehicleFile,
+	staged: StagedFile[],
+	stagedDocs: StagedFile[]
+): Import {
+	const taskIds = new Set(file.tasks.map((t) => t.id));
+	const images = readImages(staged, file);
 	const imageIds = new Set(images.map((i) => i.id));
 	file.images = file.images.filter((i) => imageIds.has(i.id));
-	const documents = readDocuments(data.documents, file);
+	const documents = readDocuments(stagedDocs, file);
 	const documentIds = new Set(documents.map((d) => d.id));
 	file.documents = file.documents.filter((d) => documentIds.has(d.id));
 	file.blocks = file.blocks.filter((b) => b.type !== 'image' || imageIds.has(b.imageId));
@@ -167,53 +242,70 @@ export function readImport(text: string): Import {
 				step.imageIds = step.imageIds.filter((id) => imageIds.has(id));
 	}
 
-	const now = new Date().toISOString();
-	file.vehicle = { ...file.vehicle, id: newId(), status: 'active', updatedAt: now };
 	return { file, images, documents };
 }
 
 /** The PDF files of a Wrenchlog file that match the vehicle's list of documents. */
-function readDocuments(raw: unknown, file: VehicleFile): Import['documents'] {
-	if (!Array.isArray(raw)) return [];
+function readDocuments(staged: StagedFile[], file: VehicleFile): StagedFile[] {
 	const listed = new Map(file.documents.map((d) => [d.id, d]));
-	const documents: Import['documents'] = [];
-	for (const entry of raw) {
-		if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.data !== 'string')
-			continue;
+	const documents: StagedFile[] = [];
+	for (const entry of staged) {
 		const meta = listed.get(entry.id);
 		if (!meta || documents.some((d) => d.id === entry.id)) continue;
-		const bytes = Buffer.from(entry.data, 'base64');
 		try {
-			checkPdf(bytes);
+			checkPdfHead(entry.head, entry.size);
 		} catch (error) {
 			if (error instanceof DocumentError) continue;
 			throw error;
 		}
-		meta.fingerprint = fingerprint(bytes);
-		documents.push({ id: entry.id, bytes });
+		meta.fingerprint = entry.sha256;
+		documents.push(entry);
 	}
 	return documents;
 }
 
 /** The image files of a Wrenchlog file that match the vehicle's list of images. */
-function readImages(raw: unknown, file: VehicleFile): Import['images'] {
-	if (!Array.isArray(raw)) return [];
+function readImages(staged: StagedFile[], file: VehicleFile): StagedFile[] {
 	const listed = new Map(file.images.map((i) => [i.id, i]));
-	const images: Import['images'] = [];
-	for (const entry of raw) {
-		if (!isObject(entry) || typeof entry.id !== 'string' || typeof entry.data !== 'string')
-			continue;
+	const images: StagedFile[] = [];
+	for (const entry of staged) {
 		const meta = listed.get(entry.id);
 		if (!meta || images.some((i) => i.id === entry.id)) continue;
-		const bytes = Buffer.from(entry.data, 'base64');
 		try {
-			meta.mediaType = checkImage(bytes);
+			meta.mediaType = checkImageHead(entry.head, entry.size);
 		} catch (error) {
 			if (error instanceof ImageError) continue;
 			throw error;
 		}
-		meta.bytes = bytes.length;
-		images.push({ id: entry.id, bytes });
+		meta.bytes = entry.size;
+		images.push(entry);
 	}
 	return images;
+}
+
+/** Moves a file read for import to where the vehicle keeps it. */
+async function place(file: StagedFile, target: string): Promise<void> {
+	if (file.path) {
+		await mkdir(dirname(target), { recursive: true });
+		await rename(file.path, target);
+	} else if (file.bytes) {
+		await writeFileAtomic(target, file.bytes);
+	}
+}
+
+/**
+ * Stores an imported vehicle with its pictures and manuals, all or nothing: a
+ * vehicle without them would look complete but isn't. Returns its slug.
+ */
+export async function storeImport(imported: Import): Promise<string> {
+	const slug = await createVehicle(imported.file);
+	try {
+		for (const image of imported.images) await place(image, imagePath(slug, image.id));
+		for (const document of imported.documents)
+			await place(document, documentPath(slug, document.id));
+	} catch (error) {
+		await deleteVehicle(slug);
+		throw error;
+	}
+	return slug;
 }

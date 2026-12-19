@@ -199,7 +199,7 @@ describe('images in Wrenchlog files', () => {
 		expect(exported.formatVersion).toBe(3);
 		expect(exported.images).toEqual([{ id: 'i1', data: Buffer.from(png).toString('base64') }]);
 		const { file, images } = readImport(text(exported));
-		expect(images.map((i) => [i.id, [...i.bytes]])).toEqual([['i1', [...png]]]);
+		expect(images.map((i) => [i.id, [...(i.bytes ?? [])]])).toEqual([['i1', [...png]]]);
 		// i2 had no file in the export: it and its block are left out.
 		expect(file.images.map((i) => i.id)).toEqual(['i1']);
 		expect(file.blocks.map((b) => b.id)).toEqual(['b1']);
@@ -249,7 +249,7 @@ describe('documents in Wrenchlog files', () => {
 	it('carries PDFs; documents left out keep their manual page blocks', () => {
 		const exported = exportVehicle(withDocuments(), 'dev', [], [{ id: 'd1', bytes: pdf }]);
 		const { file, documents } = readImport(text(exported));
-		expect(documents.map((d) => [d.id, [...d.bytes]])).toEqual([['d1', [...pdf]]]);
+		expect(documents.map((d) => [d.id, [...(d.bytes ?? [])]])).toEqual([['d1', [...pdf]]]);
 		expect(file.documents.map((d) => d.id)).toEqual(['d1']);
 		// The fingerprint is worked out again from the file itself.
 		expect(file.documents[0].fingerprint).toMatch(/^[0-9a-f]{64}$/);

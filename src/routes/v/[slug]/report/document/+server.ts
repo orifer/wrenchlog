@@ -1,5 +1,6 @@
 import { overview } from '#lib/domain/overview.js';
 import { buildReport, reportFileName } from '#lib/report.js';
+import { contentDisposition } from '#lib/server/download.js';
 import { getSettings } from '#lib/server/settings.js';
 import { requireVehicle, todayHere } from '#lib/server/vehicle-page.js';
 import type { RequestHandler } from './$types';
@@ -18,7 +19,7 @@ export const GET: RequestHandler = async ({ params, url }) => {
 		options: { costs: on('costs'), notes: on('notes'), fullVin: on('vin') }
 	});
 	const disposition = url.searchParams.get('download')
-		? `attachment; filename="${reportFileName(params.slug, today)}"`
+		? contentDisposition('attachment', reportFileName(params.slug, today))
 		: 'inline';
 	return new Response(html, {
 		headers: {

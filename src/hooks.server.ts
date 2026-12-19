@@ -1,5 +1,6 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Handle, HandleServerError, ServerInit } from '@sveltejs/kit/hooks';
+import type { RequestEvent } from '@sveltejs/kit';
 import { building } from '$app/env';
 import { parseBytes } from '#lib/limits.js';
 import { parseTheme, THEME_COOKIE, themeColorMeta } from '#lib/theme.js';
@@ -39,6 +40,23 @@ export const init: ServerInit = async () => {
 /** The server's upload limit (adapter-node's BODY_SIZE_LIMIT, 512 KB by default), for the browser to check against. */
 const UPLOAD_LIMIT = parseBytes(process.env.BODY_SIZE_LIMIT, 512 * 1024);
 
+/**
+ * Where a visitor without a valid login is sent, with the page to come back to.
+ * A form sent after the login ran out is marked `expired`, so the page can say
+ * that it wasn't saved (and keep what was typed) instead of just showing the
+ * login. The way back is then the page itself, not the form's action.
+ */
+function loginAddress(event: RequestEvent): string {
+	const path = event.url.pathname;
+	const query = new URLSearchParams();
+	if (event.request.method === 'POST') {
+		query.set('expired', '1');
+		if (path !== '/') query.set('next', path);
+	} else if (path !== '/') query.set('next', path + event.url.search);
+	const text = query.toString();
+	return text ? `/login?${text}` : '/login';
+}
+
 /** Pages anyone may open. Everything else needs a login. */
 const PUBLIC = new Set(['/login', '/healthz']);
 
@@ -75,10 +93,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 			if (token)
 				event.cookies.delete(SESSION_COOKIE, { path: '/', secure: isHttps(event.request) });
 			if (path === '/setup') redirect(303, '/login');
-			if (!PUBLIC.has(path)) {
-				const next = path === '/' ? '' : `?next=${encodeURIComponent(path + event.url.search)}`;
-				redirect(303, `/login${next}`);
-			}
+			if (!PUBLIC.has(path)) redirect(303, loginAddress(event));
 		}
 	}
 

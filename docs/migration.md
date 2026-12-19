@@ -40,8 +40,10 @@ price", kept for reference.
 ## Odometer conflicts
 
 The km in a history row sometimes differs slightly from the Kilometers sheet for
-the same day. The **Kilometers sheet wins**: imported history rows don't create
-odometer readings. (Service records entered later in the app do.)
+the same day. Both are kept: the Kilometers sheet becomes odometer readings and
+the history rows become service records, and the app counts the km of every
+service record as an odometer value too. The current km is the highest known
+value, so a slightly higher history row wins over the sheet for that day.
 
 ## Handling quirks in the spreadsheet
 

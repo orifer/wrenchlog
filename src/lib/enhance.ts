@@ -33,6 +33,9 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 				if (result.result.type === 'error' && result.result.status === 422) {
 					// The server refused to store a value: keep what was typed and say why.
 					showRefusal(form, (result.result.error as { message?: string }).message);
+				} else if (loginRanOut(result.result)) {
+					// Going to the login now would lose what was typed.
+					showRefusal(form, LOGIN_RAN_OUT);
 				} else if (after) await after(result);
 				else await result.update();
 			} finally {
@@ -40,6 +43,16 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 			}
 		};
 	});
+}
+
+export const LOGIN_RAN_OUT =
+	'Your login ran out, so this wasn’t saved. Log in again in another tab, then save here again.';
+
+/** The server sent the form to the login page because the login ran out (see hooks.server.ts). */
+function loginRanOut(result: { type: string; location?: string }): boolean {
+	if (result.type !== 'redirect' || !result.location) return false;
+	const to = new URL(result.location, location.href);
+	return to.pathname === '/login' && to.searchParams.has('expired');
 }
 
 /** Shows, replaces or (with no message) removes the refusal note above the form's Save button. */

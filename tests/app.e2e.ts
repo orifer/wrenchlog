@@ -85,3 +85,22 @@ test.describe('logged out', () => {
 		await expect(page).toHaveURL(/\/login/);
 	});
 });
+
+test('a form sent after the login ran out keeps what was typed and says why', async ({
+	page,
+	context
+}) => {
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill('Made-up bike after logout');
+	// The login runs out while the form is open.
+	await context.clearCookies({ name: 'wl-session' });
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+
+	await expect(page.getByRole('alert')).toContainText('Your login ran out');
+	await expect(page).toHaveURL(/\/garage\/new$/);
+	await expect(page.getByLabel('Name')).toHaveValue('Made-up bike after logout');
+
+	// Without the page's script the login page itself says so.
+	await page.goto('/login?expired=1&next=%2Fgarage%2Fnew');
+	await expect(page.getByRole('alert')).toContainText('wasn’t saved');
+});

@@ -4,6 +4,7 @@ import { getSettings } from './settings';
 import { dataDir } from './storage/paths';
 import { listVehicles } from './vehicles';
 import { readSessions } from './auth/sessions';
+import { clearImportFolders } from './transfer-stream';
 
 /** Checks the data folder and converts every file to the current format. */
 export async function prepareStorage(): Promise<void> {
@@ -23,6 +24,7 @@ export async function prepareStorage(): Promise<void> {
 		);
 	}
 
+	await clearImportFolders();
 	await getSettings();
 	await readSessions();
 	const { broken } = await listVehicles();

@@ -28,10 +28,14 @@ export function imageType(bytes: Uint8Array): StoredImage['mediaType'] | undefin
 
 /** Checks an image's bytes. Throws ImageError with a message for the person uploading. */
 export function checkImage(bytes: Uint8Array): StoredImage['mediaType'] {
-	if (bytes.length === 0) throw new ImageError('Choose a photo or picture');
-	if (bytes.length > MAX_IMAGE_BYTES)
-		throw new ImageError('That picture is too large (15 MB at most)');
-	const type = imageType(bytes);
+	return checkImageHead(bytes.subarray(0, 1024), bytes.length);
+}
+
+/** The same check from a file's first bytes and its size. */
+export function checkImageHead(head: Uint8Array, size: number): StoredImage['mediaType'] {
+	if (size === 0) throw new ImageError('Choose a photo or picture');
+	if (size > MAX_IMAGE_BYTES) throw new ImageError('That picture is too large (15 MB at most)');
+	const type = imageType(head);
 	if (!type) throw new ImageError('Use a JPEG, PNG or WebP picture');
 	return type;
 }

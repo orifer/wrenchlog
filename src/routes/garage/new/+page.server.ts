@@ -1,17 +1,14 @@
 import { fail, redirect } from '@sveltejs/kit';
-import {
-	listVehicles,
-	createVehicle,
-	deleteVehicle,
-	emptyVehicleFile,
-	newId
-} from '#lib/server/vehicles.js';
-import { writeFileAtomic } from '#lib/server/storage/files.js';
-import { documentPath, imagePath } from '#lib/server/storage/paths.js';
+import { listVehicles, createVehicle, emptyVehicleFile, newId } from '#lib/server/vehicles.js';
 import { readForm } from '#lib/server/form.js';
 import { readVehicleFields } from '#lib/server/vehicle-form.js';
 import { distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
-import { ImportError, MAX_IMPORT_BYTES, readImport } from '#lib/server/transfer.js';
+import {
+	ImportError,
+	MAX_FORM_IMPORT_BYTES,
+	readImport,
+	storeImport
+} from '#lib/server/transfer.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async () => {
@@ -39,8 +36,10 @@ export const actions: Actions = {
 		if (!(upload instanceof File) || upload.size === 0) {
 			return fail(400, { importError: 'Choose a Wrenchlog file to import' });
 		}
-		if (upload.size > MAX_IMPORT_BYTES) {
-			return fail(400, { importError: 'That file is too large for a Wrenchlog vehicle file' });
+		if (upload.size > MAX_FORM_IMPORT_BYTES) {
+			return fail(400, {
+				importError: 'That file is too large to import this way. Turn on JavaScript and try again.'
+			});
 		}
 		let imported;
 		try {
@@ -49,19 +48,7 @@ export const actions: Actions = {
 			if (error instanceof ImportError) return fail(400, { importError: error.message });
 			throw error;
 		}
-		const slug = await createVehicle(imported.file);
-		try {
-			for (const image of imported.images) {
-				await writeFileAtomic(imagePath(slug, image.id), image.bytes);
-			}
-			for (const document of imported.documents) {
-				await writeFileAtomic(documentPath(slug, document.id), document.bytes);
-			}
-		} catch (error) {
-			// All or nothing: a vehicle without its pictures and manuals would look complete but isn't.
-			await deleteVehicle(slug);
-			throw error;
-		}
+		const slug = await storeImport(imported);
 		redirect(303, `/v/${slug}`);
 	}
 };
