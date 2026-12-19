@@ -120,6 +120,14 @@ describe('block form', () => {
 			rows: [['Summer', '2.3']]
 		});
 	});
+
+	it('keeps the empty first cell of a pasted table with row labels', () => {
+		const f = form({ title: 'Pressures', table: '\tFront\tRear\nSolo\t2.5\t2.9\n' });
+		expect(readBlockFields(f, 'table').content).toMatchObject({
+			columns: ['', 'Front', 'Rear'],
+			rows: [['Solo', '2.5', '2.9']]
+		});
+	});
 });
 
 describe('manual page blocks', () => {

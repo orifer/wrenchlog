@@ -51,6 +51,10 @@ describe('notebook values in other units', () => {
 		expect(convertValue('2.3–2.5', 'bar', imperial)).toBe('33–36 psi');
 		expect(convertValue('36', 'psi', DEFAULT_UNITS)).toBe('2.48 bar');
 		expect(convertValue('30', 'ft-lb', DEFAULT_UNITS)).toBe('41 Nm');
+		// Small torques keep a decimal.
+		expect(convertValue('1.5', 'Nm', imperial)).toBe('1.1 lb-ft');
+		expect(convertValue('0.5', 'Nm', imperial)).toBe('0.4 lb-ft');
+		expect(convertValue('5', 'lb-ft', DEFAULT_UNITS)).toBe('6.8 Nm');
 	});
 
 	it('leave values in the chosen unit, other units and text alone', () => {

@@ -21,6 +21,26 @@ function file(partial: Partial<VehicleFile> = {}): VehicleFile {
 
 const TODAY = '2027-06-01';
 
+describe('the age of the odometer reading', () => {
+	it('says when the current odometer was read and whether that is long ago', () => {
+		const odometer = (date: string) => [{ id: 'r1', date, km: 10_000, source: 'manual' as const }];
+		const fresh = overview(
+			file({ odometer: odometer('2027-05-20') }),
+			DEFAULT_SCHEDULE_SETTINGS,
+			TODAY
+		);
+		expect(fresh.currentKmDate).toBe('2027-05-20');
+		expect(fresh.currentKmStale).toBe(false);
+		const old = overview(
+			file({ odometer: odometer('2026-12-01') }),
+			DEFAULT_SCHEDULE_SETTINGS,
+			TODAY
+		);
+		expect(old.currentKmStale).toBe(true);
+		expect(overview(file(), DEFAULT_SCHEDULE_SETTINGS, TODAY).currentKmStale).toBe(false);
+	});
+});
+
 describe('overview', () => {
 	const data = file({
 		odometer: [{ id: 'r1', date: '2027-06-01', km: 10_000, source: 'manual' }],

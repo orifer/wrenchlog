@@ -55,7 +55,16 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `source` | manual entry, service record, import |
 
 The current km is the latest reading. The average km per day (over a
-configurable recent period) is used to predict due dates.
+configurable recent period) is used to predict due dates. The period starts at
+the odometer value worked out for its first day, between the readings either
+side, so an old reading doesn't stretch it. A reading more than 30 days old is
+marked on the vehicle's header.
+
+A new value is checked against the readings and services around its date: it
+can't be lower than an earlier one or higher than a later one, and the message
+links to the entry it clashes with. A jump far beyond the usual distance (more
+than 2,000 km and five times the average for the days since the last reading)
+is saved only once the owner confirms it.
 
 ### Task group
 A category such as "Brakes" or "Drive chain". Has a `name` and an `order`.
@@ -103,7 +112,10 @@ Service records with a cost count as **Maintenance** without being entered
 twice, and the yearly budget is compared with that maintenance spending. Cost
 per km divides a year's costs by the km ridden that year, read from the
 odometer readings (between readings, the km are worked out from the days; no
-guess before the first reading or after the last).
+guess before the first reading or after the last). It is shown only when the
+readings cover at least 75% of the year so far. Costs dated later in the year,
+and the coming months of recurring costs, are listed as coming up rather than
+spent.
 
 ### Part
 What a job needs (schema version 4).
@@ -256,8 +268,9 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 - Later: units (distance, pressure, torque, volume) and date format.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
 - Period used for the average km per day (default 365 days). The average needs
-  readings at least 30 days apart; until then the vehicle's expected km per year
-  is used.
+  readings at least 30 days apart and at least 1 km a month; until then the
+  vehicle's expected km per year is used, and with no estimate, no date is
+  predicted. Dates more than 50 years away aren't shown.
 
 ### Sessions
 `sessions.json` lists logged-in devices: a SHA-256 hash of the session token

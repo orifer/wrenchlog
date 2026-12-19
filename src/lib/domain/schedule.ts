@@ -22,12 +22,20 @@ export const STATUS_RANK: Record<Status, number> = {
 export interface KmReading {
 	date: string;
 	km: number;
+	/** Where the value comes from: an odometer reading or a service record. */
+	from?: { kind: 'reading' | 'service'; id: string };
 }
 
 /** Every known odometer value: manual readings plus the km of service records. */
 export function kmReadings(odometer: OdometerReading[], services: ServiceRecord[]): KmReading[] {
-	const readings: KmReading[] = odometer.map((r) => ({ date: r.date, km: r.km }));
-	for (const s of services) if (s.km !== undefined) readings.push({ date: s.date, km: s.km });
+	const readings: KmReading[] = odometer.map((r) => ({
+		date: r.date,
+		km: r.km,
+		from: { kind: 'reading', id: r.id }
+	}));
+	for (const s of services)
+		if (s.km !== undefined)
+			readings.push({ date: s.date, km: s.km, from: { kind: 'service', id: s.id } });
 	return readings.sort((a, b) => (a.date === b.date ? a.km - b.km : a.date < b.date ? -1 : 1));
 }
 
@@ -48,8 +56,35 @@ export interface KmPerDay {
 export const MIN_SPAN_DAYS = 30;
 
 /**
- * Average km per day over the recent window. Falls back to the vehicle's
- * expected km per year until the readings cover at least a month.
+ * Below this, the readings show a vehicle standing still (a winter in the
+ * garage, a project bike), which says nothing about how far it goes when used.
+ * About 1 km a month.
+ */
+export const MIN_KM_PER_DAY = 1 / 30;
+
+/**
+ * The odometer on a given day, worked out between the readings either side of
+ * it. Before the first reading it is the first reading itself.
+ */
+function odometerOn(readings: KmReading[], date: string): KmReading {
+	let before = readings[0];
+	for (const r of readings) {
+		if (r.date > date) {
+			if (before.date >= date) return before;
+			const share = daysBetween(before.date, date) / daysBetween(before.date, r.date);
+			return { date, km: before.km + (r.km - before.km) * share };
+		}
+		before = r;
+	}
+	return before;
+}
+
+/**
+ * Average km per day over the recent window. The odometer at the start of the
+ * window is worked out between the readings around it, so a reading years
+ * before the window doesn't stretch it. Falls back to the vehicle's expected km
+ * per year until the readings cover at least a month, and when they show the
+ * vehicle hardly moving.
  */
 export function averageKmPerDay(
 	readings: KmReading[],
@@ -58,17 +93,11 @@ export function averageKmPerDay(
 	expectedKmPerYear?: number
 ): KmPerDay | null {
 	if (readings.length >= 2) {
-		const windowStart = addDays(today, -windowDays);
-		// Start from the last reading before the window, so a quiet period at its start counts.
-		let startIndex = 0;
-		for (let i = 0; i < readings.length; i++) {
-			if (readings[i].date <= windowStart) startIndex = i;
-		}
-		const first = readings[startIndex];
+		const first = odometerOn(readings, addDays(today, -windowDays));
 		const last = readings[readings.length - 1];
 		const span = daysBetween(first.date, last.date);
 		const distance = last.km - first.km;
-		if (span >= MIN_SPAN_DAYS && distance >= 0) {
+		if (span >= MIN_SPAN_DAYS && distance / span >= MIN_KM_PER_DAY) {
 			return { value: distance / span, source: 'readings' };
 		}
 	}
@@ -105,6 +134,12 @@ export interface TaskSchedule {
 	/** Expected due date, counting both limits. */
 	predictedDate?: string;
 }
+
+/**
+ * Predictions further ahead than this are left out: at a crawl, a km limit can
+ * work out thousands of years away, which is no use and no valid date.
+ */
+export const MAX_PREDICTION_DAYS = 50 * 365;
 
 function soonWindowKm(intervalKm: number, s: DueSoonSettings): number {
 	return Math.min(intervalKm * s.share, s.capKm);
@@ -164,7 +199,9 @@ export function taskSchedule(
 	const days = [daysFromKm, hasTime ? result.remainingDays : undefined].filter(
 		(v): v is number => v !== undefined
 	);
-	if (days.length) result.predictedDate = addDays(ctx.today, Math.min(...days));
+	const soonest = days.length ? Math.min(...days) : undefined;
+	if (soonest !== undefined && soonest <= MAX_PREDICTION_DAYS)
+		result.predictedDate = addDays(ctx.today, soonest);
 
 	if (kmKnown && hasTime) {
 		if (daysFromKm !== undefined) {

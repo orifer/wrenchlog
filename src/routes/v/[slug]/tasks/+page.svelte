@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader } from '#lib';
-	import { formatDistance, formatMonths } from '#lib/format.js';
+	import { formatDistance, formatEveryMonths, formatMonths } from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
 	import type { PageProps } from './$types';
 
@@ -22,7 +22,7 @@
 	function interval(km?: number, months?: number): string {
 		const parts = [];
 		if (km) parts.push(formatDistance(km, data.units.distance));
-		if (months) parts.push(formatMonths(months));
+		if (months) parts.push(km ? formatMonths(months) : formatEveryMonths(months));
 		return parts.length ? `Every ${parts.join(' or ')}` : 'No interval';
 	}
 </script>

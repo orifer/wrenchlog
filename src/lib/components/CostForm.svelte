@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import Button from './Button.svelte';
 	import ChoiceField from './ChoiceField.svelte';
 	import TextAreaField from './TextAreaField.svelte';

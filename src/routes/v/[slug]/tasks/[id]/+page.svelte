@@ -11,7 +11,7 @@
 		formatDistance,
 		formatKm,
 		formatMoney,
-		formatMonths
+		formatEveryMonths
 	} from '#lib/format.js';
 	import { statusLine } from '#lib/status.js';
 	import type { PageProps } from './$types';
@@ -140,7 +140,7 @@
 					<p class="big num">—</p>
 					<p class="small">last date not known</p>
 				{/if}
-				<p class="muted small every">Every {formatMonths(task.intervalMonths)}</p>
+				<p class="muted small every">Every {formatEveryMonths(task.intervalMonths)}</p>
 			{:else}
 				<p class="muted small every">No time limit</p>
 			{/if}

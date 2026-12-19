@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, JobCard, PageHeader } from '#lib';
 	import type { PageProps } from './$types';
@@ -21,6 +21,8 @@
 			values={form?.values ?? data.values}
 			ticked={form?.ticked ?? data.ticked}
 			errors={form?.errors}
+			kmEntry={form?.kmEntry}
+			confirmKm={form?.confirmKm}
 			today={data.today}
 			currency={data.currency}
 			action="?/save"

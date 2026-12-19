@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { BatteryForm, Button, PageHeader } from '#lib';
 	import { charge, sortedReadings } from '#lib/domain/components.js';

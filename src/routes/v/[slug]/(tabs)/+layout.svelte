@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { TabBar } from '#lib';
-	import { formatDistance, formatMonthly } from '#lib/format.js';
+	import { formatDate, formatDistance, formatMonthly } from '#lib/format.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -35,7 +35,9 @@
 				{#if o.currentKm !== undefined}{formatDistance(
 						o.currentKm,
 						data.units.distance
-					)}{:else}Odometer not set{/if}
+					)}{#if o.currentKmStale && o.currentKmDate}<span class="stale">
+							on {formatDate(o.currentKmDate)}
+						</span>{/if}{:else}Odometer not set{/if}
 				{#if o.kmPerDay}· ≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
 					{data.units.distance}/month{/if}
 			</p>
@@ -73,6 +75,11 @@
 		display: flex;
 		flex-direction: column;
 		min-height: 100dvh;
+	}
+
+	.stale {
+		margin-left: 0.3em;
+		color: var(--soon-ink);
 	}
 
 	.vehicle-header {

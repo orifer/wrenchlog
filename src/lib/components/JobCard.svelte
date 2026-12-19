@@ -1,11 +1,12 @@
 <script lang="ts">
 	import type { DistanceUnit } from '../units';
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import type { ScheduledTask } from '../domain/schedule';
 	import { statusLine } from '../status';
 	import Button from './Button.svelte';
 	import ChoiceField from './ChoiceField.svelte';
 	import FormMessage from './FormMessage.svelte';
+	import KmCheck from './KmCheck.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 
@@ -22,7 +23,9 @@
 		currency,
 		action,
 		submitLabel = 'Save',
-		distance = 'km'
+		distance = 'km',
+		kmEntry,
+		confirmKm = false
 	}: {
 		items: ScheduledTask[];
 		values: Record<string, string>;
@@ -34,6 +37,9 @@
 		action?: string;
 		submitLabel?: string;
 		distance?: DistanceUnit;
+		/** From the server's odometer check: the clashing entry, or a value to confirm. */
+		kmEntry?: string;
+		confirmKm?: boolean;
 	} = $props();
 
 	// The form starts from the given values, then belongs to the person filling it in.
@@ -104,6 +110,7 @@
 			error={errors.km}
 		/>
 	</div>
+	<KmCheck entry={kmEntry} confirm={confirmKm} value={values.km ?? ''} unit={distance} />
 	<label class="check small">
 		<input type="checkbox" name="dateEstimated" checked={values.dateEstimated === 'on'} />
 		The date is approximate

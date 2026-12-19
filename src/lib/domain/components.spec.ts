@@ -82,6 +82,12 @@ describe('fitting a new one', () => {
 		expect(front.removedDate).toBeUndefined();
 	});
 
+	it('matches a typed position whatever its capitals', () => {
+		const old = tyre({ id: 'fl', position: 'Front left', fittedDate: '2024-01-01' });
+		takeOverTyre([old], { ...tyre({ position: 'front left ' }), fittedDate: '2026-06-01' });
+		expect(old.removedDate).toBe('2026-06-01');
+	});
+
 	it('takes over from the battery in use, but not when back-dated', () => {
 		const now = { id: 'b', fittedDate: '2025-01-01', readings: [], notes: '' };
 		takeOverBattery([now], { fittedDate: '2023-01-01', notes: '' });

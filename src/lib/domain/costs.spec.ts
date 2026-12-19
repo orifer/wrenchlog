@@ -184,6 +184,37 @@ describe('yearCosts', () => {
 		expect(costYears(file(), '2027-06-01')).toEqual([2027]);
 	});
 
+	it('lists costs still to come this year, and reaches a later year with a cost', () => {
+		const y = yearCosts(data, 2027, '2027-06-01');
+		// Insurance June to December, then the road tax in September.
+		expect(y.upcoming.map((l) => [l.title, l.times, l.firstInPeriod])).toEqual([
+			['Insurance', 7, '2027-06-05'],
+			['Road tax', 1, '2027-09-14']
+		]);
+		const later = file({
+			costs: [cost({ id: 'next', title: 'Insurance 2028', amount: 400, date: '2028-02-01' })]
+		});
+		expect(costYears(later, '2027-06-01')).toEqual([2027, 2028]);
+		const next = yearCosts(later, 2028, '2027-06-01');
+		expect(next.spent).toBe(0);
+		expect(next.upcoming.map((l) => l.title)).toEqual(['Insurance 2028']);
+		expect(next.expected).toBe(400);
+	});
+
+	it('leaves out cost per km when the readings cover only part of the year', () => {
+		const late = file({
+			odometer: [
+				{ id: 'r1', date: '2027-11-01', km: 41_000, source: 'manual' },
+				{ id: 'r2', date: '2027-12-01', km: 41_300, source: 'manual' }
+			],
+			costs: [cost({ amount: 400, date: '2027-02-01' })]
+		});
+		const y = yearCosts(late, 2027, '2027-12-01');
+		expect(y.km).toBe(300);
+		expect(y.kmSince).toBe('2027-11-01');
+		expect(y.perKm).toBeUndefined();
+	});
+
 	it('offers the categories already used next to the suggestions', () => {
 		expect(categoryChoices(data)).toContain('Insurance');
 		expect(categoryChoices(file({ costs: [cost({ category: 'Ferry' })] }))).toContain('Ferry');

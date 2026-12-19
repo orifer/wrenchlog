@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader } from '#lib';
 	import { shopName } from '#lib/domain/parts.js';

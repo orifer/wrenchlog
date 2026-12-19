@@ -84,16 +84,16 @@ Items move into a milestone above, or out, once decided.
 ### M6 — Fix what the audit found
 Goal: no wrong value is saved without a word, and no page crashes.
 
-- [ ] Numbers typed the Spanish way, decimals in whole-number fields, emptied settings (B3, B4, B9)
-- [ ] Vehicles that hardly move: the crash, tasks piled at "now", old readings, the averaging window (B1, B7, B13, B14)
-- [ ] Miles: the job card's odometer, small torque values (B2, B17)
-- [ ] One save per tap, on every form (B5)
-- [ ] Costs: future dates, cost per km on partial readings (B6, B15)
-- [ ] Odometer typos: confirm, and a way back (B10)
-- [ ] Notebook tables and search by task (B8, B20)
-- [ ] Imported services keep their workshop (B11)
-- [ ] Tyre checks (B16)
-- [ ] Phone overflow, date formats, wording, the component page (B12, B18, B19, B21)
+- [x] Numbers typed the Spanish way, decimals in whole-number fields, emptied settings (B3, B4, B9)
+- [x] Vehicles that hardly move: the crash, tasks piled at "now", old readings, the averaging window (B1, B7, B13, B14)
+- [x] Miles: the job card's odometer, small torque values (B2, B17)
+- [x] One save per tap, on every form (B5)
+- [x] Costs: future dates, cost per km on partial readings (B6, B15)
+- [x] Odometer typos: confirm, and a way back (B10)
+- [x] Notebook tables and search by task (B8, B20)
+- [x] Imported services keep their workshop (B11)
+- [x] Tyre checks (B16)
+- [x] Phone overflow, date formats, wording, the component page (B12, B18, B19, B21)
 
 ### M7 — A sturdier server
 - [ ] Login and visitors who aren't logged in (S1, S2, S3)

@@ -2,6 +2,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import '#lib/styles/base.css';
+	import { clearSending, guardSubmit } from '#lib/enhance.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -33,6 +34,7 @@
 	}
 </script>
 
-<svelte:document onvisibilitychange={onVisibilityChange} />
+<svelte:document onvisibilitychange={onVisibilityChange} onsubmitcapture={guardSubmit} />
+<svelte:window onpageshow={clearSending} />
 
 {@render children()}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '#lib/enhance.js';
 	import { Button, FormMessage, TextField } from '#lib';
 	import type { PageProps } from './$types';
 

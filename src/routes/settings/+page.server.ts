@@ -44,11 +44,15 @@ export const load: PageServerLoad = async ({ locals }) => {
 	};
 };
 
+/** A whole number that must be filled in: an emptied field is refused, not read as 0. */
+const whole = (min: number, max: number) =>
+	z.string().trim().min(1).pipe(z.coerce.number<string>().int().min(min).max(max));
+
 const scheduleForm = z.object({
-	sharePercent: z.coerce.number().int().min(0).max(50),
-	capKm: z.coerce.number().int().min(0).max(100_000),
-	capDays: z.coerce.number().int().min(0).max(365),
-	kmPerDayWindowDays: z.coerce.number().int().min(30).max(3650)
+	sharePercent: whole(0, 50),
+	capKm: whole(0, 100_000),
+	capDays: whole(0, 365),
+	kmPerDayWindowDays: whole(30, 3650)
 });
 
 function isKnownCurrency(code: string): boolean {
@@ -102,7 +106,7 @@ export const actions: Actions = {
 		if (!parsed.success) {
 			return fail(400, {
 				section: 'schedule',
-				error: 'Check the values: whole numbers within the allowed range.'
+				error: 'Fill in every field with a whole number within the allowed range.'
 			});
 		}
 		const v = parsed.data;

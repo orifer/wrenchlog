@@ -87,11 +87,27 @@ test('odometer readings only go up', async ({ page }, info) => {
 	await page.getByLabel('Odometer').fill('9000');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText(/lower than 10,000 km/)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Open that entry' })).toHaveAttribute(
+		'href',
+		`${base}/history?show=odometer`
+	);
 
+	// An extra digit is questioned, and saved once confirmed.
+	await page.getByLabel('Odometer').fill('102500');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText(/far more than usual/)).toBeVisible();
 	await page.getByLabel('Odometer').fill('10 250');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL(new RegExp(`${base}$`));
 	await expect(page.getByText('10,250 km')).toBeVisible();
+
+	await page.getByRole('link', { name: 'Update km' }).click();
+	await page.getByLabel('Odometer').fill('102500');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await page.getByLabel('Yes, 102,500 km is right').check();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(new RegExp(`${base}$`));
+	await expect(page.getByText('102,500 km')).toBeVisible();
 });
 
 test('a task shows both limits and which comes first', async ({ page }, info) => {

@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { Button, RoadAhead, SystemsBoard } from '#lib';
+	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -43,6 +44,14 @@
 			<p class="hint small">
 				The odometer isn't set yet, so tasks due by distance can't be placed.
 				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Enter it now</a>
+			</p>
+		{/if}
+
+		{#if o.currentKmStale && o.currentKmDate}
+			<p class="hint small">
+				The last odometer reading is from {formatDate(o.currentKmDate)}, so tasks due by distance
+				may be closer than they look.
+				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Update it</a>
 			</p>
 		{/if}
 
