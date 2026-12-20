@@ -430,4 +430,13 @@
 	.empty h2 {
 		font-size: var(--text-lg);
 	}
+
+	/* Desktop: the blocks as a grid of cards. */
+	@media (min-width: 64rem) {
+		.blocks {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+			align-items: start;
+		}
+	}
 </style>

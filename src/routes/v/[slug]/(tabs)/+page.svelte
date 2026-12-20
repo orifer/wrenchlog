@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import { Button, ComponentAlerts, RoadAhead, SystemsBoard } from '#lib';
 	import { componentAlerts } from '#lib/domain/components.js';
@@ -11,6 +12,9 @@
 	let { data }: PageProps = $props();
 
 	const view = $derived(page.url.searchParams.get('view') === 'systems' ? 'systems' : 'road');
+	// On a desktop the road and the systems sit side by side, with no switch between them.
+	// The server renders the phone's single view; this widens it once the page is running.
+	const wide = new MediaQuery('min-width: 64rem', false);
 	const o = $derived(data.overview);
 	const alerts = $derived(componentAlerts(data.file, data.today));
 
@@ -60,12 +64,14 @@
 			</div>
 		</div>
 	{:else}
-		<nav class="views" aria-label="Status view">
-			<a href={here} aria-current={view === 'road' ? 'page' : undefined}>Road ahead</a>
-			<a href="{here}?view=systems" aria-current={view === 'systems' ? 'page' : undefined}>
-				Systems
-			</a>
-		</nav>
+		{#if !wide.current}
+			<nav class="views" aria-label="Status view">
+				<a href={here} aria-current={view === 'road' ? 'page' : undefined}>Road ahead</a>
+				<a href="{here}?view=systems" aria-current={view === 'systems' ? 'page' : undefined}>
+					Systems
+				</a>
+			</nav>
+		{/if}
 
 		{#if o.currentKm === undefined}
 			<p class="hint small">
@@ -90,9 +96,7 @@
 			</p>
 		{/if}
 
-		{#if view === 'systems'}
-			<SystemsBoard slug={data.slug} {o} today={data.today} distance={data.units.distance} />
-		{:else}
+		{#snippet road()}
 			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
 				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
 			{/if}
@@ -104,6 +108,25 @@
 				shopping={(ids: string[]) => shoppingList(data.file, ids)}
 				currency={data.currency}
 			/>
+		{/snippet}
+		{#snippet systems()}
+			<SystemsBoard slug={data.slug} {o} today={data.today} distance={data.units.distance} />
+		{/snippet}
+
+		{#if wide.current}
+			<div class="side-by-side">
+				<div class="column">
+					{@render road()}
+				</div>
+				<section class="column" aria-labelledby="systems-heading">
+					<h2 id="systems-heading">Systems</h2>
+					{@render systems()}
+				</section>
+			</div>
+		{:else if view === 'systems'}
+			{@render systems()}
+		{:else}
+			{@render road()}
 		{/if}
 	{/if}
 
@@ -140,6 +163,20 @@
 	.views a[aria-current='page'] {
 		background: var(--line);
 		color: var(--text);
+	}
+
+	.side-by-side {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		gap: var(--space-6);
+		align-items: start;
+	}
+
+	.column {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		min-width: 0;
 	}
 
 	.empty {

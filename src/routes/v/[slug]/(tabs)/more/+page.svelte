@@ -272,4 +272,18 @@
 		font-weight: 600;
 		cursor: pointer;
 	}
+
+	/* Desktop: the sections in two columns. */
+	@media (min-width: 64rem) {
+		.page {
+			display: block;
+			columns: 2;
+			column-gap: var(--space-6);
+		}
+
+		.page > * {
+			break-inside: avoid;
+			margin-bottom: var(--space-5);
+		}
+	}
 </style>

@@ -9,8 +9,16 @@
 
 	const o = $derived(data.overview);
 	const notebook = $derived(resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }));
+	// Tabs are matched by route, not by path: while the server renders, resolve() gives
+	// relative paths, so comparing those with the address marked no tab until the page ran.
+	const routes = [
+		'/v/[slug]/(tabs)',
+		'/v/[slug]/(tabs)/history',
+		'/v/[slug]/(tabs)/notebook',
+		'/v/[slug]/(tabs)/more'
+	];
 	// The Notebook has the search field itself.
-	const onNotebook = $derived(page.url.pathname === notebook);
+	const onNotebook = $derived(page.route.id === routes[2]);
 	const tabs = $derived([
 		{
 			href: resolve('/v/[slug]/(tabs)', { slug: data.slug }),
@@ -85,10 +93,15 @@
 		>
 			<path d="M12 5v14M5 12h14" />
 		</svg>
+		<span class="fab-label" aria-hidden="true">Log service</span>
 	</a>
 
 	<div class="tabs">
-		<TabBar {tabs} current={page.url.pathname} label="{data.file.vehicle.name} sections" />
+		<TabBar
+			{tabs}
+			current={tabs[routes.indexOf(page.route.id ?? '')]?.href}
+			label="{data.file.vehicle.name} sections"
+		/>
 	</div>
 </div>
 
@@ -187,9 +200,84 @@
 		z-index: 2;
 	}
 
+	.fab-label {
+		display: none;
+	}
+
 	.tabs {
 		position: sticky;
 		bottom: 0;
 		z-index: 1;
+	}
+
+	/* Desktop: the tabs become a side navigation with the log button on top, and the
+	   header and content share one wider column beside it. */
+	@media (min-width: 64rem) {
+		.shell {
+			display: grid;
+			grid-template-columns: var(--side-width) minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			/* The side's colour runs the full height, however long the page. */
+			background: linear-gradient(
+				to right,
+				var(--nav) calc(var(--side-width) - 1px),
+				var(--line) 0 var(--side-width),
+				transparent 0
+			);
+		}
+
+		.vehicle-header,
+		.content {
+			grid-column: 2;
+			width: 100%;
+			max-width: var(--wide-max);
+			margin: 0 auto;
+		}
+
+		.vehicle-header {
+			padding: var(--space-5) var(--space-4) var(--space-3);
+		}
+
+		.content {
+			padding-bottom: 0;
+		}
+
+		.content :global(.page) {
+			max-width: none;
+		}
+
+		.tabs {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+			align-self: start;
+			top: 0;
+			height: 100dvh;
+			padding-top: calc(var(--space-5) + 52px + var(--space-4));
+		}
+
+		.fab {
+			top: var(--space-5);
+			left: var(--space-3);
+			right: auto;
+			bottom: auto;
+			width: calc(var(--side-width) - 2 * var(--space-3));
+			height: 52px;
+			gap: var(--space-2);
+			grid-auto-flow: column;
+			justify-content: center;
+			border-radius: var(--radius-md);
+			box-shadow: none;
+			font-weight: 700;
+			text-decoration: none;
+		}
+
+		.fab svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		.fab-label {
+			display: inline;
+		}
 	}
 </style>

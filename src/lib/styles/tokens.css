@@ -118,4 +118,7 @@
 
 	--touch: 44px; /* minimum touch target */
 	--content-max: 40rem;
+	/* Desktop (min-width: 64rem): the side navigation and the wider column beside it. */
+	--side-width: 15rem;
+	--wide-max: 72rem;
 }
