@@ -346,7 +346,7 @@
 				<p class="message">A .wrenchlog-pack.json file</p>
 			</div>
 			<FormMessage error={form && 'error' in form ? form.error : undefined} />
-			<Button type="submit" variant="primary" block>Preview</Button>
+			<Button type="submit" variant="primary" block busyLabel="Reading">Preview</Button>
 		</form>
 	{/if}
 </main>

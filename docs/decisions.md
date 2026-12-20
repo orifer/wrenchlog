@@ -521,7 +521,10 @@ agreed before it was built.
   tab and the Log service button. Notebook values, part numbers, PDF badges,
   the "Next check" banner and the limit that comes first no longer use it:
   values are bold in the text colour, the banner is a card with an accent
-  edge, and the limit that comes first has a text-colour edge.
+  edge, and the limit that comes first has a text-colour edge. It still
+  draws a few things that aren't actions: chart bars and trend lines, the
+  Now and Today markers on the road ahead, progress in garage mode, ticked
+  boxes and the crop outline.
 - **Fields have their own edge colour** (`field-line`), dark enough to find
   a field at a glance: 3.5:1 against the card in Paper and 3.3:1 in
   Workshop. Cards keep the faint line.
@@ -537,6 +540,8 @@ agreed before it was built.
   the tabs for four seconds: the action's own words when it has them
   ("Section deleted; its blocks are kept"), else the form's ("Service
   logged" after a service). The line is announced to a screen reader.
+  The one exception is adding a task: it stays on its page, with a note
+  to add the next one.
 - **More starts with the vehicle**: a card with its facts and one Edit, then
   the places to go in labelled groups, then Archive and Delete apart from
   them. Groups are reached from the task list, where they're used.

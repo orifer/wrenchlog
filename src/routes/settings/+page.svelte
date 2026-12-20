@@ -130,6 +130,7 @@
 				Notebook values in the other unit show both, e.g. 110 Nm ≈ 81 lb-ft.
 			</p>
 			<FormMessage error={message('units')?.error} />
+			<noscript><Button type="submit" block>Save</Button></noscript>
 		</form>
 	</section>
 

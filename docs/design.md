@@ -151,7 +151,8 @@ The rules that keep one screen looking like the next. The shared styles are in
 - **Selected** chips, segments and filters have one look: a `line`
   background, a darker border and semibold text, never the accent.
 - **The accent means "act here"**: buttons, links, the current tab and Log
-  service. Values are bold in the text colour and the number font; a value
+  service. Besides those it draws only chart bars and trend lines, the Now
+  and Today markers, garage-mode progress, ticked boxes and the crop outline. Values are bold in the text colour and the number font; a value
   that links elsewhere is underlined with dots. Something to notice, such as
   the next check or the limit that comes first, gets an edge, not a fill.
 - **Fields** (text, drop-downs, switches, tick boxes) have the darker
@@ -160,6 +161,7 @@ The rules that keep one screen looking like the next. The shared styles are in
   desktop under the pointer. The button that sent a form shows a spinner and
   "Saving". Every save ends with one short line above the tabs for four
   seconds, such as "Service logged" (forms ask for it with `data-saved`).
+  Adding a task is the exception: its page says "Added", to add the next one.
 - **Settings save on tap** where the setting is a single choice (theme,
   units, currency, formats); everywhere else a form has its Save.
 - **Icons** are drawn lines on a 24 px grid, 2 px strokes with round ends

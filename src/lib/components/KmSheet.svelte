@@ -88,6 +88,7 @@
 				method="POST"
 				{action}
 				class="stack"
+				data-saved="Km updated"
 				use:enhance={() =>
 					async ({ result }) => {
 						if (result.type === 'redirect' && saved(result.location)) {
