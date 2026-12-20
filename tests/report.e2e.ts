@@ -20,7 +20,7 @@ test('report: open and download the service history', async ({ page }, info) => 
 	await page.getByRole('link', { name: /Service history report/ }).click();
 	await expect(page.getByRole('heading', { name: 'Service history report' })).toBeVisible();
 	// The options are as easy to tap as the buttons.
-	for (const option of ['Costs', 'Notes on each service', /The full VIN/]) {
+	for (const option of ['Costs', 'Notes on services', 'Odometer readings', /The full VIN/]) {
 		const box = await page.locator('label', { hasText: option }).boundingBox();
 		expect(box!.height).toBeGreaterThanOrEqual(44);
 	}
@@ -31,7 +31,9 @@ test('report: open and download the service history', async ({ page }, info) => 
 		page.getByRole('button', { name: 'Open the report' }).click()
 	]);
 	await expect(report.getByRole('heading', { name })).toBeVisible();
-	await expect(report.getByText('12,000 km')).toBeVisible();
+	await expect(report.getByRole('definition').filter({ hasText: '12,000 km' })).toBeVisible();
+	// The odometer readings are in by default.
+	await expect(report.getByRole('heading', { name: 'Odometer readings' })).toBeVisible();
 	await expect(report.getByText('•••••••••••••9876')).toBeVisible();
 	await expect(report.getByText('No services recorded yet.')).toBeVisible();
 	await report.close();

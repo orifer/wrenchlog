@@ -4,16 +4,20 @@
  * to PDF from any browser. Everything the owner typed is escaped.
  */
 
+import { batteryLists, sortedReadings, tyreAge, tyreLists } from './domain/components.js';
 import { serviceTitle, type Overview } from './domain/overview.js';
-import { formatDate, formatDistance, formatMoney } from './format.js';
+import { formatDate, formatDistance, formatMoney, formatMonths } from './format.js';
 import type { ServiceRecord, VehicleFile } from './schemas/vehicle.js';
 import { statusLine } from './status.js';
 import type { Units } from './units.js';
 
 export interface ReportOptions {
 	costs: boolean;
+	/** Notes on services, tyres and batteries. */
 	notes: boolean;
 	fullVin: boolean;
+	/** The odometer readings, as a table. */
+	odometer: boolean;
 }
 
 export interface ReportInput {
@@ -86,6 +90,84 @@ export function buildReport({ file, overview, today, units, currency, options }:
 					.join('')}</ul>`
 			: '';
 
+	const tasksById = new Map(file.tasks.map((t) => [t.id, t]));
+
+	// Every active task with its interval and when it was last done, from the
+	// log or from what was entered before the log began.
+	const scheduled = overview.items
+		.filter((i) => i.task.active)
+		.sort((a, b) => a.task.order - b.task.order);
+	const every = (t: { intervalKm?: number; intervalMonths?: number }) =>
+		[
+			t.intervalKm && formatDistance(t.intervalKm, unit),
+			t.intervalMonths && formatMonths(t.intervalMonths)
+		]
+			.filter(Boolean)
+			.join(' or ') || '—';
+	const lastDone = (d: { date?: string; km?: number }) =>
+		[d.date && formatDate(d.date), d.km !== undefined && formatDistance(d.km, unit)]
+			.filter(Boolean)
+			.join(' · ') || 'Not recorded';
+	const scheduleTable = scheduled.length
+		? `<h2>Maintenance schedule</h2>
+<table class="plain">
+<thead><tr><th>Task</th><th>Every</th><th>Last done</th></tr></thead>
+<tbody>
+${scheduled.map((i) => `<tr><td>${e(i.task.name)}</td><td class="nowrap">${e(every(i.task))}</td><td class="nowrap">${e(lastDone(i.schedule.lastDone))}</td></tr>`).join('\n')}
+</tbody>
+</table>`
+		: '';
+
+	const { fitted: tyres } = tyreLists(file);
+	const tyreTable = tyres.length
+		? `<h2>Tyres</h2>
+<table class="plain">
+<thead><tr><th>Position</th><th>Tyre</th><th>Made</th><th>Fitted</th></tr></thead>
+<tbody>
+${tyres
+	.map((t) => {
+		const age = tyreAge(t, today);
+		const name = [[t.brand, t.model].filter(Boolean).join(' '), t.size].filter(Boolean).join(' · ');
+		const made = t.dot
+			? `DOT ${t.dot}${age ? ` · ${age.years} ${age.years === 1 ? 'year' : 'years'} old` : ''}`
+			: '';
+		const notes = options.notes && t.notes ? `<div class="notes">${e(t.notes)}</div>` : '';
+		return `<tr><td>${e(t.position)}</td><td>${e(name)}${notes}</td><td class="nowrap">${e(made)}</td><td class="nowrap">${e(lastDone({ date: t.fittedDate, km: t.fittedKm }))}</td></tr>`;
+	})
+	.join('\n')}
+</tbody>
+</table>`
+		: '';
+
+	const batteries = batteryLists(file).fitted;
+	const batteryList = batteries.length
+		? `<h2>Battery</h2>
+<ul>${batteries
+				.map((b) => {
+					const last = sortedReadings(b).at(-1);
+					const parts = [
+						b.model || 'Battery',
+						b.fittedDate && `fitted ${formatDate(b.fittedDate)}`,
+						last && `${last.volts.toFixed(2)} V resting on ${formatDate(last.date)}`
+					].filter(Boolean);
+					const notes = options.notes && b.notes ? `<div class="notes">${e(b.notes)}</div>` : '';
+					return `<li>${e(parts.join(' · '))}${notes}</li>`;
+				})
+				.join('')}</ul>`
+		: '';
+
+	const readings = [...file.odometer].sort((a, b) => b.date.localeCompare(a.date) || b.km - a.km);
+	const odometerTable =
+		options.odometer && readings.length
+			? `<h2>Odometer readings</h2>
+<table class="plain">
+<thead><tr><th>Date</th><th class="num">${unit === 'mi' ? 'Miles' : 'Km'}</th></tr></thead>
+<tbody>
+${readings.map((r) => `<tr><td class="nowrap">${e(formatDate(r.date))}</td><td class="num">${e(formatDistance(r.km, unit))}</td></tr>`).join('\n')}
+</tbody>
+</table>`
+			: '';
+
 	const services = [...file.services].sort(
 		(a, b) => b.date.localeCompare(a.date) || (b.km ?? 0) - (a.km ?? 0)
 	);
@@ -97,17 +179,22 @@ export function buildReport({ file, overview, today, units, currency, options }:
 			const date = `${s.dateEstimated ? '≈ ' : ''}${formatDate(s.date)}`;
 			const km = s.km !== undefined ? formatDistance(s.km, unit) : '';
 			const notes = options.notes && s.notes ? `<div class="notes">${e(s.notes)}</div>` : '';
+			// A titled service ("Winter service") lists the tasks it covered underneath.
+			const covered = s.title ? s.taskIds.flatMap((id) => tasksById.get(id)?.name ?? []) : [];
+			const tasks = covered.length ? `<div class="tasks">${e(covered.join(', '))}</div>` : '';
 			const cost = options.costs
 				? `<td class="num">${s.cost !== undefined ? e(formatMoney(s.cost, currency)) : ''}</td>`
 				: '';
-			return `<tr><td class="nowrap">${e(date)}</td><td class="num nowrap">${e(km)}</td><td>${e(serviceTitle(s, file.tasks))}${notes}</td><td>${e(doneBy(s))}</td>${cost}</tr>`;
+			return `<tr><td class="nowrap">${e(date)}</td><td class="num nowrap">${e(km)}</td><td>${e(serviceTitle(s, file.tasks))}${tasks}${notes}</td><td>${e(doneBy(s))}</td>${cost}</tr>`;
 		})
 		.join('\n');
 
 	const summary = services.length
 		? `${services.length} ${services.length === 1 ? 'service' : 'services'} since ${formatDate(first!)}` +
 			(options.costs && total > 0 ? ` · ${formatMoney(total, currency)} in total` : '')
-		: 'No services recorded yet.';
+		: scheduled.some((i) => i.schedule.lastDone.date || i.schedule.lastDone.km !== undefined)
+			? 'No services in the log yet: the schedule above says when each job was last done.'
+			: 'No services recorded yet.';
 
 	return `<!DOCTYPE html>
 <html lang="en">
@@ -132,12 +219,13 @@ export function buildReport({ file, overview, today, units, currency, options }:
 	.num { text-align: right; font-variant-numeric: tabular-nums; }
 	.nowrap { white-space: nowrap; }
 	.notes { color: #6b655c; font-size: 13px; white-space: pre-line; margin-top: 2px; }
+	.tasks { font-size: 13px; margin-top: 2px; }
 	.overdue { color: #a33a1f; }
 	.summary { color: #6b655c; margin: 8px 0 0; }
 	footer { margin-top: 36px; color: #8a8378; font-size: 12px; }
 	.hint { background: #f6f3ee; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #6b655c; margin: 0 0 20px; }
 	@media print { .hint { display: none; } main { padding: 0; } tr { break-inside: avoid; } }
-	@media (max-width: 560px) { th:nth-child(4), td:nth-child(4) { display: none; } }
+	@media (max-width: 560px) { .services th:nth-child(4), .services td:nth-child(4) { display: none; } }
 </style>
 </head>
 <body>
@@ -148,10 +236,11 @@ export function buildReport({ file, overview, today, units, currency, options }:
 ${details.length ? `<h2>Vehicle</h2>\n<dl>${details.map(([k, val]) => `<dt>${e(k)}</dt><dd>${e(val)}</dd>`).join('')}</dl>` : ''}
 ${taskList('Overdue', overdue)}
 ${taskList('Coming up', ahead)}
+${scheduleTable}
 <h2>Services</h2>
 ${
 	services.length
-		? `<table>
+		? `<table class="services">
 <thead><tr><th>Date</th><th class="num">${unit === 'mi' ? 'Miles' : 'Km'}</th><th>Work done</th><th>By</th>${options.costs ? '<th class="num">Cost</th>' : ''}</tr></thead>
 <tbody>
 ${rows}
@@ -160,6 +249,9 @@ ${rows}
 		: ''
 }
 <p class="summary">${e(summary)}</p>
+${tyreTable}
+${batteryList}
+${odometerTable}
 <footer>Made with Wrenchlog on ${e(formatDate(today))} from the owner's own records.</footer>
 </main>
 </body>
