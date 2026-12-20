@@ -21,8 +21,9 @@ test('export a vehicle and import it again as a new one', async ({ page }, info)
 	await expect(page).toHaveURL(/\/tasks$/);
 
 	await page.goto(`${original}/more`);
-	const downloading = page.waitForEvent('download');
 	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
 	const download = await downloading;
 	expect(download.suggestedFilename()).toMatch(/\.wrenchlog\.json$/);
 	const path = await download.path();
@@ -132,4 +133,42 @@ test('a large Wrenchlog file imports (over the 512 KB default upload limit)', as
 	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
 	await page.goto(`${new URL(page.url()).pathname}/more`);
 	await expect(page.getByText('150 tasks')).toBeVisible();
+});
+
+test('export without private things: unticked parts stay out', async ({ page }, info) => {
+	const name = `Private ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Odometer now').fill('3,000');
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const v = new URL(page.url()).pathname;
+
+	await page.goto(`${v}/log`);
+	await page.getByLabel('Title').fill('Made-up wash');
+	await page.getByLabel('Cost').fill('987.65');
+	await page.getByLabel('Notes').fill('SECRET-service-note');
+	await page.getByRole('button', { name: /^Save/ }).click();
+	await expect(page).toHaveURL(new RegExp(`${v}$`));
+
+	await page.goto(`${v}/more`);
+	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	await expect(page.getByRole('heading', { name: 'Export vehicle' })).toBeVisible();
+	for (const option of ['Costs and prices', 'Your notes', 'Manuals and documents']) {
+		const box = await page.locator('label', { hasText: option }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+	}
+	await page.getByLabel(/Costs and prices/).uncheck();
+	await page.getByLabel(/Your notes/).uncheck();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
+	const text = await readFile(await (await downloading).path(), 'utf8');
+	expect(text).toContain('Made-up wash');
+	expect(text).not.toContain('SECRET-service-note');
+	expect(text).not.toContain('987.65');
+
+	// The stored vehicle keeps them, and a plain export has them.
+	const full = await (await page.request.get(`${v}/export`)).text();
+	expect(full).toContain('SECRET-service-note');
+	expect(full).toContain('987.65');
 });

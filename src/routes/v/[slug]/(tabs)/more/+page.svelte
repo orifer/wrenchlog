@@ -145,28 +145,10 @@
 		<h2 class="label">Data</h2>
 		<ul class="rows">
 			<li>
-				<a href={resolve('/v/[slug]/export', { slug: data.slug })} download data-sveltekit-reload>
+				<a href={resolve('/v/[slug]/hand-over', { slug: data.slug })}>
 					<span>Export vehicle</span><span class="value">Wrenchlog file</span>
 				</a>
 			</li>
-			{#if data.exportLarge}
-				<li class="warning small">
-					With its documents the file is about {Math.round(data.exportBytes / 1024 / 1024)} MB. Through
-					a Cloudflare tunnel on the free plan, uploads over 100 MB are refused: import it at the server's
-					local address, or export without documents and upload the PDFs again.
-				</li>
-			{/if}
-			{#if data.file.documents.length}
-				<li>
-					<a
-						href="{resolve('/v/[slug]/export', { slug: data.slug })}?documents=0"
-						download
-						data-sveltekit-reload
-					>
-						<span>Export without documents</span><span class="value">Smaller file</span>
-					</a>
-				</li>
-			{/if}
 			<li>
 				<a href={resolve('/v/[slug]/report', { slug: data.slug })}>
 					<span>Service history report</span><span class="value">For a buyer</span>
@@ -224,12 +206,6 @@
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		color: var(--muted);
-	}
-
-	.warning {
-		padding: var(--space-3) var(--space-4);
-		background: var(--overdue-bg);
-		color: var(--overdue-ink);
 	}
 
 	.rows a,

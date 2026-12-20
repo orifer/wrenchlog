@@ -22,7 +22,7 @@
 	<p class="muted small">
 		One page for a buyer: the vehicle's details, what's coming up, every task with when it was last
 		done, every service, and the tyres and battery. It opens in any browser and prints to PDF. The
-		notebook and photos stay out.
+		notebook stays out, and receipts and photos are named, not shown.
 	</p>
 	<form method="GET" {action} class="stack" target="_blank" data-sveltekit-reload>
 		<fieldset class="stack options">

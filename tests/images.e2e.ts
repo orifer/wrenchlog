@@ -88,8 +88,9 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 
 	// The export carries the picture; importing it brings it back.
 	await page.goto(`${v}/more`);
-	const downloading = page.waitForEvent('download');
 	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
 	const path = await (await downloading).path();
 	const exported = JSON.parse(await readFile(path, 'utf8')) as {
 		formatVersion: number;

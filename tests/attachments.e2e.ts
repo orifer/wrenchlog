@@ -88,8 +88,9 @@ test('receipts and photos on a service: add, open, remove, export, report, delet
 
 	// The Wrenchlog file carries them; importing it brings them back.
 	await page.goto(`${v}/more`);
-	const downloading = page.waitForEvent('download');
 	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
 	const path = await (await downloading).path();
 	const exported = JSON.parse(await readFile(path, 'utf8')) as {
 		formatVersion: number;
