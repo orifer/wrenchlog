@@ -154,14 +154,21 @@ them, so for those use Unraid's appdata backup.
 
 1. Stop the container (Docker tab → the Wrenchlog icon → Stop), so nothing
    writes while you copy.
-2. Pick the day to go back to, e.g. `2027-03-14`. To put one vehicle back as it
+2. Pick the day to go back to, e.g. `2027-03-14`. Each day's copy is made at
+   the first check that day: shortly after midnight, or a minute after the
+   container starts. So it holds what was saved up to then, not the evening's
+   changes. To put one vehicle back as it
    was that day, from the Unraid terminal:
 
    ```bash
    cd /mnt/user/appdata/wrenchlog
    mkdir -p vehicles/my-motorcycle
    cp backups/2027-03-14/vehicles/my-motorcycle/vehicle.json vehicles/my-motorcycle/
+   chown -R 99:100 vehicles/my-motorcycle
    ```
+
+   The terminal works as root, so the last line gives the files back to the
+   user the app runs as; without it the app can't save that vehicle.
 
    The folder name is the vehicle's, as in its address (`/v/my-motorcycle`).
    For the settings, copy `backups/2027-03-14/settings.json` the same way; it

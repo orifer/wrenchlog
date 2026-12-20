@@ -217,3 +217,15 @@ describe('streamed import', () => {
 		expect(await readdir(staging)).toEqual(['1.part']);
 	});
 });
+
+describe('a file that is not a Wrenchlog file', () => {
+	it('is named a zip only when it is one', async () => {
+		await expect(readImportStream(pieces('Plain text, not JSON', 3), staging)).rejects.toThrow(
+			NOT_JSON
+		);
+		await expect(readImportStream(pieces('PK\u0003\u0004rest', 1), staging)).rejects.toThrow(
+			/zip file/
+		);
+		await expect(readImportStream(pieces('', 1), staging)).rejects.toThrow(NOT_JSON);
+	});
+});

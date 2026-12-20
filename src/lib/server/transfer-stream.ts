@@ -10,12 +10,12 @@ import { mkdir, mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { VehicleFile } from '../schemas/vehicle';
 import { MAX_ATTACHMENT_BYTES, MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES } from '../limits';
+import { notAWrenchlogFile } from '../transfer-messages';
 import { attachmentPath, dataDir, documentPath, imagePath } from './storage/paths';
 import {
 	attachFiles,
 	EXPORT_FORMAT,
 	EXPORT_VERSION,
-	A_ZIP,
 	ImportError,
 	NOT_JSON,
 	readVehicle,
@@ -321,7 +321,6 @@ class ImportParser {
 		let role: Role = 'other';
 		let list: FileList | undefined;
 		if (!parent) {
-			if (c === 'P') throw new ImportError(A_ZIP);
 			if (c !== '{') this.fail();
 			role = 'root';
 		} else if (parent.role === 'root' && !this.keeping) {
@@ -538,12 +537,30 @@ export async function readImportStream(
 	const parser = new ImportParser(dir);
 	const decoder = new TextDecoder('utf-8');
 	const reader = stream.getReader();
+	// The first bytes are looked at before anything is parsed: a zip, say, gets its own message.
+	let head: Uint8Array | null = new Uint8Array(0);
+	const checkHead = (bytes: Uint8Array) => {
+		const wrong = notAWrenchlogFile(bytes.subarray(0, 64));
+		if (wrong) throw new ImportError(wrong);
+	};
 	try {
 		for (;;) {
 			const { value, done } = await reader.read();
 			if (done) break;
-			parser.write(decoder.decode(value, { stream: true }));
+			let chunk = value;
+			if (head) {
+				head = Buffer.concat([head, value]);
+				if (head.length < 8) continue;
+				checkHead(head);
+				chunk = head;
+				head = null;
+			}
+			parser.write(decoder.decode(chunk, { stream: true }));
 			await flush(parser, dir);
+		}
+		if (head) {
+			checkHead(head);
+			parser.write(decoder.decode(head, { stream: true }));
 		}
 		parser.write(decoder.decode());
 		parser.end();

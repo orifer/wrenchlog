@@ -9,7 +9,12 @@ import {
 import { readForm } from '#lib/server/form.js';
 import { checkServiceAgainst, readServiceFields } from '#lib/server/service-form.js';
 import { kmEntryPath, NO_KM_PROBLEM } from '#lib/server/km-check.js';
-import { changeVehicle, distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
+import {
+	changeVehicle,
+	distanceUnit,
+	requireVehicle,
+	todayHere
+} from '#lib/server/vehicle-page.js';
 import { distanceInput } from '#lib/units.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -54,6 +59,8 @@ export const actions: Actions = {
 
 		// The new files are written first and removed again if the record isn't
 		// saved; the removed ones are deleted only once it is.
+		// Only into a vehicle that exists, so no stray folder is made.
+		if (uploads.length) await requireVehicle(params.slug);
 		const stored = await storeUploads(params.slug, uploads);
 		let removed: string[] = [];
 		let saved = false;

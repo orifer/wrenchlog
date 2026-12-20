@@ -2,7 +2,8 @@
  * A zip file written as it's sent, without holding any entry in memory.
  * Entries are stored as they are (no compression: the large ones are PDFs
  * and pictures, already compressed), each followed by its checksum and size
- * once they're known. Every unzip tool reads it, from Windows and macOS up.
+ * once they're known. Tools that read the zip's directory open it (Windows,
+ * macOS, 7-Zip, unzip); a reader that goes strictly front to back may not.
  * Zip64 isn't written: an archive over 4 GB stops with an error.
  */
 

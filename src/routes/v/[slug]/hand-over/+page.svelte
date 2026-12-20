@@ -45,7 +45,8 @@
 				<span>
 					Costs and prices
 					<span class="muted small hint">
-						Insurance, tax and other costs, what each service cost, part and tool prices, the budget
+						Insurance, tax and other costs, what each service cost, part and tool prices, the
+						budget. Receipts have their own box below.
 					</span>
 				</span>
 			</label>
