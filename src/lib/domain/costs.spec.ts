@@ -118,9 +118,18 @@ describe('yearCosts', () => {
 				taskIds: ['t1'],
 				title: '',
 				notes: '',
-				cost: 60
+				cost: 60,
+				attachments: []
 			},
-			{ id: 's2', date: '2027-04-01', dateEstimated: false, taskIds: [], title: 'Wash', notes: '' }
+			{
+				id: 's2',
+				date: '2027-04-01',
+				dateEstimated: false,
+				taskIds: [],
+				title: 'Wash',
+				notes: '',
+				attachments: []
+			}
 		],
 		costs: [
 			cost({

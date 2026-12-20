@@ -39,7 +39,7 @@
 	];
 	const year = (date: string) => date.slice(0, 4);
 
-	/** The small print under a service: tasks, who, cost. */
+	/** The small print under a service: tasks, who, cost, receipts and photos. */
 	function details(s: ServiceRecord): string[] {
 		const parts: string[] = [];
 		if (s.title && s.taskIds.length)
@@ -47,6 +47,8 @@
 		if (s.diy === true) parts.push('DIY');
 		else if (s.diy === false) parts.push(s.vendor || 'Workshop');
 		if (s.cost !== undefined) parts.push(formatMoney(s.cost, data.currency));
+		const n = s.attachments.length;
+		if (n) parts.push(`${n} file${n === 1 ? '' : 's'}`);
 		return parts;
 	}
 </script>

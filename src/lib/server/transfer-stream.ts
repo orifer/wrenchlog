@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { VehicleFile } from '../schemas/vehicle';
-import { MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES } from '../limits';
+import { MAX_ATTACHMENT_BYTES, MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES } from '../limits';
 import { dataDir } from './storage/paths';
 import {
 	attachFiles,
@@ -40,7 +40,8 @@ async function* exportPieces(
 	file: VehicleFile,
 	appVersion: string,
 	images: ExportSource[],
-	documents: ExportSource[]
+	documents: ExportSource[],
+	attachments: ExportSource[]
 ): AsyncGenerator<string | Uint8Array, void> {
 	const head = {
 		format: EXPORT_FORMAT,
@@ -53,7 +54,8 @@ async function* exportPieces(
 	yield `${opening},\n\t"vehicle": ${vehicle}`;
 	for (const [name, list] of [
 		['images', images],
-		['documents', documents]
+		['documents', documents],
+		['attachments', attachments]
 	] as const) {
 		yield `,\n\t${JSON.stringify(name)}: [`;
 		let first = true;
@@ -95,9 +97,10 @@ export function exportStream(
 	file: VehicleFile,
 	appVersion: string,
 	images: ExportSource[],
-	documents: ExportSource[]
+	documents: ExportSource[],
+	attachments: ExportSource[] = []
 ): ReadableStream<Uint8Array> {
-	const pieces = exportPieces(file, appVersion, images, documents);
+	const pieces = exportPieces(file, appVersion, images, documents, attachments);
 	return new ReadableStream<Uint8Array>({
 		async pull(controller) {
 			try {
@@ -121,7 +124,11 @@ export function exportStream(
 const KEPT = new Set(['format', 'formatVersion', 'exportedAt', 'appVersion', 'vehicle']);
 /** More than this in the vehicle part isn't a real vehicle. */
 const MAX_KEPT_CHARS = 64 * 1024 * 1024;
-const LIMITS = { images: MAX_IMAGE_BYTES, documents: MAX_DOCUMENT_BYTES } as const;
+const LIMITS = {
+	images: MAX_IMAGE_BYTES,
+	documents: MAX_DOCUMENT_BYTES,
+	attachments: MAX_ATTACHMENT_BYTES
+} as const;
 type FileList = keyof typeof LIMITS;
 
 /** A picture or PDF being written to a temporary file as its base64 arrives. */
@@ -241,7 +248,7 @@ class ImportParser {
 	} | null = null;
 	private fileCount = 0;
 	readonly kept: Record<string, string> = {};
-	readonly files: Record<FileList, Incoming[]> = { images: [], documents: [] };
+	readonly files: Record<FileList, Incoming[]> = { images: [], documents: [], attachments: [] };
 	/** The files being written, for the writer to flush between pieces. */
 	readonly active: Incoming[] = [];
 
@@ -298,9 +305,9 @@ class ImportParser {
 			role = 'root';
 		} else if (parent.role === 'root' && !this.keeping) {
 			const key = parent.key ?? '';
-			if ((key === 'images' || key === 'documents') && c === '[') {
+			if (Object.hasOwn(LIMITS, key) && c === '[') {
 				role = 'files';
-				list = key;
+				list = key as FileList;
 			} else if (KEPT.has(key)) {
 				this.keep(i, (raw) => (this.kept[key] = raw));
 			}
@@ -535,5 +542,10 @@ export async function readImportStream(
 	const file = readVehicle(data);
 	const staged = (list: Incoming[]) =>
 		list.map((entry) => entry.staged()).filter((s): s is StagedFile => !!s);
-	return attachFiles(file, staged(parser.files.images), staged(parser.files.documents));
+	return attachFiles(
+		file,
+		staged(parser.files.images),
+		staged(parser.files.documents),
+		staged(parser.files.attachments)
+	);
 }

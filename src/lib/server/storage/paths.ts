@@ -33,6 +33,12 @@ export function imagePath(slug: string, id: string): string {
 	return join(vehicleDir(slug), 'assets', id);
 }
 
+/** A receipt or photo on a service record: attachments/<id>. */
+export function attachmentPath(slug: string, id: string): string {
+	if (!FILE_ID.test(id)) throw new Error(`Invalid attachment id: ${id}`);
+	return join(vehicleDir(slug), 'attachments', id);
+}
+
 /** A folder name from a vehicle's name: "My Motorcycle!" → "my-motorcycle". */
 export function slugify(name: string): string {
 	const slug = name

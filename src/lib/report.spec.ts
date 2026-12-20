@@ -72,7 +72,23 @@ const file = vehicleFileSchema.parse({
 			taskIds: ['chain'],
 			cost: 20,
 			vendor: 'Shop "Fast"',
-			notes: '<script>alert(1)</script>'
+			notes: '<script>alert(1)</script>',
+			attachments: [
+				{
+					id: 'a1',
+					name: '<b>invoice</b>.pdf',
+					mediaType: 'application/pdf',
+					bytes: 900,
+					createdAt: '2027-05-20T10:00:00.000Z'
+				},
+				{
+					id: 'a2',
+					name: 'chain.jpg',
+					mediaType: 'image/jpeg',
+					bytes: 900,
+					createdAt: '2027-05-20T10:00:00.000Z'
+				}
+			]
 		}
 	]
 });
@@ -139,6 +155,12 @@ describe('service history report', () => {
 
 	it('lists the tasks a titled service covered', () => {
 		expect(report()).toContain('Spring service<div class="tasks">Oil &amp; filter, Chain</div>');
+	});
+
+	it('names the receipts and photos kept with a service', () => {
+		expect(report()).toContain(
+			'<div class="files">Receipts and photos: &lt;b&gt;invoice&lt;/b&gt;.pdf, chain.jpg</div>'
+		);
 	});
 
 	it('has the schedule with when each active task was last done', () => {

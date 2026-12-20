@@ -16,6 +16,9 @@
 <main class="page">
 	{#key form}
 		<JobCard
+			slug={data.slug}
+			attachments={data.attachments}
+			removing={form?.removing}
 			distance={data.units.distance}
 			items={data.overview.items}
 			values={form?.values ?? data.values}
@@ -34,7 +37,10 @@
 		action="?/delete"
 		use:enhance={({ cancel }) => {
 			if (
-				!confirm('Delete this service record? The tasks it covered go back to their earlier dates.')
+				!confirm(
+					'Delete this service record? The tasks it covered go back to their earlier dates.' +
+						(data.attachments.length ? ' Its receipts and photos are deleted too.' : '')
+				)
 			)
 				cancel();
 		}}

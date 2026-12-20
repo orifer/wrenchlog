@@ -182,10 +182,14 @@ ${readings.map((r) => `<tr><td class="nowrap">${e(formatDate(r.date))}</td><td c
 			// A titled service ("Winter service") lists the tasks it covered underneath.
 			const covered = s.title ? s.taskIds.flatMap((id) => tasksById.get(id)?.name ?? []) : [];
 			const tasks = covered.length ? `<div class="tasks">${e(covered.join(', '))}</div>` : '';
+			// Receipts and photos are named, not shown: they travel in the Wrenchlog file.
+			const files = s.attachments.length
+				? `<div class="files">Receipts and photos: ${e(s.attachments.map((x) => x.name).join(', '))}</div>`
+				: '';
 			const cost = options.costs
 				? `<td class="num">${s.cost !== undefined ? e(formatMoney(s.cost, currency)) : ''}</td>`
 				: '';
-			return `<tr><td class="nowrap">${e(date)}</td><td class="num nowrap">${e(km)}</td><td>${e(serviceTitle(s, file.tasks))}${tasks}${notes}</td><td>${e(doneBy(s))}</td>${cost}</tr>`;
+			return `<tr><td class="nowrap">${e(date)}</td><td class="num nowrap">${e(km)}</td><td>${e(serviceTitle(s, file.tasks))}${tasks}${notes}${files}</td><td>${e(doneBy(s))}</td>${cost}</tr>`;
 		})
 		.join('\n');
 
@@ -220,6 +224,7 @@ ${readings.map((r) => `<tr><td class="nowrap">${e(formatDate(r.date))}</td><td c
 	.nowrap { white-space: nowrap; }
 	.notes { color: #6b655c; font-size: 13px; white-space: pre-line; margin-top: 2px; }
 	.tasks { font-size: 13px; margin-top: 2px; }
+	.files { color: #6b655c; font-size: 13px; margin-top: 2px; overflow-wrap: anywhere; }
 	.overdue { color: #a33a1f; }
 	.summary { color: #6b655c; margin: 8px 0 0; }
 	footer { margin-top: 36px; color: #8a8378; font-size: 12px; }

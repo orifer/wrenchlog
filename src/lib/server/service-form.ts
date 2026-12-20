@@ -8,7 +8,8 @@ import { kmProblem, type KmProblem } from './km-check';
 
 type Form = ReturnType<typeof readForm>;
 
-export type ServiceFields = Omit<ServiceRecord, 'id'>;
+/** Everything but the id and the files, which the routes add. */
+export type ServiceFields = Omit<ServiceRecord, 'id' | 'attachments'>;
 
 /** Checks the fields that don't need the stored vehicle. */
 export function readServiceFields(f: Form, today: string): ServiceFields {

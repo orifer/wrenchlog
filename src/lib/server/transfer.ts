@@ -8,11 +8,12 @@ import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../
 import { createHash } from 'node:crypto';
 import { checkPdfHead, DocumentError } from './documents';
 import { checkImageHead, ImageError } from './images';
+import { AttachmentError, checkAttachmentHead } from './attachments';
 import { convert } from './storage/conversions';
 import { mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { writeFileAtomic } from './storage/files';
-import { documentPath, imagePath } from './storage/paths';
+import { attachmentPath, documentPath, imagePath } from './storage/paths';
 import { createVehicle, deleteVehicle, newId } from './vehicles';
 
 export const EXPORT_FORMAT = 'wrenchlog-vehicle';
@@ -20,8 +21,9 @@ export const EXPORT_FORMAT = 'wrenchlog-vehicle';
  * The wrapper's own version; the vehicle inside carries its schema version.
  * 2: the notebook's images travel in the file, as base64 in `images`.
  * 3: so do documents (PDF manuals), in `documents`; an export can leave them out.
+ * 4: and the receipts and photos on service records, in `attachments`.
  */
-export const EXPORT_VERSION = 3;
+export const EXPORT_VERSION = 4;
 /**
  * Imports sent as a form (without scripts) are read whole into memory, so
  * larger ones are refused. With scripts the file is streamed instead and has
@@ -42,6 +44,8 @@ export interface VehicleExport {
 	images: { id: string; data: string }[];
 	/** The PDF files described in vehicle.documents, by id; documents without one aren't imported. */
 	documents: { id: string; data: string }[];
+	/** The receipts and photos on the vehicle's service records, by id. */
+	attachments: { id: string; data: string }[];
 }
 
 /**
@@ -64,6 +68,7 @@ export interface Import {
 	file: VehicleFile;
 	images: StagedFile[];
 	documents: StagedFile[];
+	attachments: StagedFile[];
 }
 
 type Files = { id: string; bytes: Uint8Array }[];
@@ -76,7 +81,8 @@ export function exportVehicle(
 	file: VehicleFile,
 	appVersion: string,
 	images: Files = [],
-	documents: Files = []
+	documents: Files = [],
+	attachments: Files = []
 ): VehicleExport {
 	return {
 		format: EXPORT_FORMAT,
@@ -85,7 +91,8 @@ export function exportVehicle(
 		appVersion,
 		vehicle: file,
 		images: base64(images),
-		documents: base64(documents)
+		documents: base64(documents),
+		attachments: base64(attachments)
 	};
 }
 
@@ -107,7 +114,12 @@ export function readImport(text: string): Import {
 	}
 	const file = readVehicle(data);
 	const record = data as Record<string, unknown>;
-	return attachFiles(file, inMemory(record.images), inMemory(record.documents));
+	return attachFiles(
+		file,
+		inMemory(record.images),
+		inMemory(record.documents),
+		inMemory(record.attachments)
+	);
 }
 
 export const NOT_JSON = "This isn't a Wrenchlog file: it can't be read as JSON.";
@@ -180,6 +192,7 @@ export function readVehicle(data: unknown): VehicleFile {
 		['groups', file.groups],
 		['tasks', file.tasks],
 		['service records', file.services],
+		['receipts and photos', file.services.flatMap((s) => s.attachments)],
 		['parts', file.parts],
 		['tools', file.tools],
 		['tyres', file.tyres],
@@ -217,12 +230,14 @@ export function readVehicle(data: unknown): VehicleFile {
  * Keeps the files the vehicle lists and that are what they say. Images whose
  * file is missing or isn't a picture are dropped, with the blocks that show
  * them. Documents left out of the export are dropped too, but their manual
- * page blocks stay: they say the document is missing.
+ * page blocks stay: they say the document is missing. Receipts and photos
+ * whose file is missing are taken off their service record.
  */
 export function attachFiles(
 	file: VehicleFile,
 	staged: StagedFile[],
-	stagedDocs: StagedFile[]
+	stagedDocs: StagedFile[],
+	stagedAttachments: StagedFile[] = []
 ): Import {
 	const taskIds = new Set(file.tasks.map((t) => t.id));
 	const images = readImages(staged, file);
@@ -242,7 +257,33 @@ export function attachFiles(
 				step.imageIds = step.imageIds.filter((id) => imageIds.has(id));
 	}
 
-	return { file, images, documents };
+	const attachments = readAttachments(stagedAttachments, file);
+	const attachmentIds = new Set(attachments.map((a) => a.id));
+	for (const record of file.services)
+		record.attachments = record.attachments.filter((a) => attachmentIds.has(a.id));
+
+	return { file, images, documents, attachments };
+}
+
+/** The receipt and photo files of a Wrenchlog file that match the service records' lists. */
+function readAttachments(staged: StagedFile[], file: VehicleFile): StagedFile[] {
+	const listed = new Map(
+		file.services.flatMap((s) => s.attachments).map((a) => [a.id, a] as const)
+	);
+	const attachments: StagedFile[] = [];
+	for (const entry of staged) {
+		const meta = listed.get(entry.id);
+		if (!meta || attachments.some((a) => a.id === entry.id)) continue;
+		try {
+			meta.mediaType = checkAttachmentHead(entry.head, entry.size);
+		} catch (error) {
+			if (error instanceof AttachmentError) continue;
+			throw error;
+		}
+		meta.bytes = entry.size;
+		attachments.push(entry);
+	}
+	return attachments;
 }
 
 /** The PDF files of a Wrenchlog file that match the vehicle's list of documents. */
@@ -294,7 +335,7 @@ async function place(file: StagedFile, target: string): Promise<void> {
 }
 
 /**
- * Stores an imported vehicle with its pictures and manuals, all or nothing: a
+ * Stores an imported vehicle with its pictures, manuals and receipts, all or nothing: a
  * vehicle without them would look complete but isn't. Returns its slug.
  */
 export async function storeImport(imported: Import): Promise<string> {
@@ -303,6 +344,8 @@ export async function storeImport(imported: Import): Promise<string> {
 		for (const image of imported.images) await place(image, imagePath(slug, image.id));
 		for (const document of imported.documents)
 			await place(document, documentPath(slug, document.id));
+		for (const attachment of imported.attachments)
+			await place(attachment, attachmentPath(slug, attachment.id));
 	} catch (error) {
 		await deleteVehicle(slug);
 		throw error;

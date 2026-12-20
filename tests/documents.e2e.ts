@@ -182,7 +182,7 @@ test('manuals travel in the export unless left out', async ({ page }, info) => {
 	await expect(page).toHaveURL(/\/edit\?new=1$/);
 
 	const full = (await (await page.request.get(`${v}/export`)).json()) as Exported;
-	expect(full.formatVersion).toBe(3);
+	expect(full.formatVersion).toBe(4);
 	expect(full.documents).toHaveLength(1);
 	expect(Buffer.from(full.documents[0].data, 'base64').equals(pdf)).toBe(true);
 	const small = (await (await page.request.get(`${v}/export?documents=0`)).json()) as Exported;

@@ -19,6 +19,7 @@
 <main class="page">
 	{#key form}
 		<JobCard
+			slug={data.slug}
 			distance={data.units.distance}
 			items={data.overview.items}
 			values={form?.values ?? data.values}

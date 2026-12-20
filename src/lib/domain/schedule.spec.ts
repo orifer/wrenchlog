@@ -35,6 +35,7 @@ function service(partial: Partial<ServiceRecord>): ServiceRecord {
 		taskIds: [],
 		title: '',
 		notes: '',
+		attachments: [],
 		...partial
 	};
 }

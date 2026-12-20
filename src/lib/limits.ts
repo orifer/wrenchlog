@@ -5,6 +5,11 @@ export const MAX_DOCUMENT_BYTES = 95 * 1024 * 1024;
 
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
+/** A receipt, invoice or photo on a service record. Photos are made smaller on the phone first. */
+export const MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+/** Receipts and photos on one service record. */
+export const MAX_ATTACHMENTS = 20;
+
 /**
  * The most a form may send. Forms are read whole into memory, so this keeps
  * them to the largest file plus the form around it. Only the vehicle import
