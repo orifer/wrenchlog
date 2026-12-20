@@ -45,6 +45,6 @@
 	}
 
 	.active {
-		color: var(--accent-text);
+		color: var(--text);
 	}
 </style>

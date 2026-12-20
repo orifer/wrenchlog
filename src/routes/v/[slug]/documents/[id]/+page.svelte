@@ -319,7 +319,7 @@
 		min-height: 36px;
 		padding: 0 var(--space-2);
 		border-radius: var(--radius-sm);
-		border: 1.5px solid var(--line);
+		border: 1.5px solid var(--field-line);
 		background: var(--surface);
 		color: var(--text);
 		font: inherit;

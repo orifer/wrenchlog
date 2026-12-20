@@ -283,7 +283,7 @@
 	}
 
 	.pin {
-		color: var(--accent-text);
+		color: var(--text);
 		font-weight: 600;
 	}
 
@@ -343,7 +343,6 @@
 	.big {
 		font-size: var(--text-lg);
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	.values div {
@@ -359,7 +358,6 @@
 
 	.values dd {
 		font-weight: 700;
-		color: var(--accent-text);
 		text-align: right;
 	}
 
@@ -396,7 +394,6 @@
 
 	tbody td {
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	tbody tr + tr > * {
@@ -411,14 +408,18 @@
 		line-height: 1.45;
 	}
 
+	/* A value from another block: in the text colour like every value (U11); a linked
+	   one is underlined with dots so it still reads as a link. */
 	.ref {
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	a.ref {
 		position: relative;
 		z-index: 1;
+		color: inherit;
+		text-decoration: underline dotted;
+		text-underline-offset: 3px;
 	}
 
 	.missing {

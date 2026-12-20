@@ -298,7 +298,7 @@
 	.pdf {
 		font-size: var(--text-xs);
 		font-weight: 700;
-		color: var(--accent-text);
+		color: var(--muted);
 	}
 
 	.doc-title {
@@ -326,13 +326,13 @@
 		gap: var(--space-2);
 		padding: 0 var(--space-3);
 		border-radius: var(--radius-md);
-		border: 1.5px solid var(--line);
+		border: 1.5px solid var(--field-line);
 		background: var(--surface);
 		color: var(--muted);
 	}
 
 	.search:focus-within {
-		border-color: var(--accent);
+		border-color: var(--focus);
 	}
 
 	.search input {

@@ -262,7 +262,7 @@
 	}
 
 	.ref {
-		color: var(--accent-text);
+		color: var(--text);
 	}
 
 	.ref.missing {

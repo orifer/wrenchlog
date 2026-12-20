@@ -309,19 +309,11 @@
 		gap: var(--space-2);
 	}
 
-	.needs.card {
-		border: 2px solid var(--accent);
-	}
-
 	.needs .label {
 		display: flex;
 		justify-content: space-between;
 		gap: var(--space-2);
 		margin: 0;
-	}
-
-	.needs.card .label {
-		color: var(--accent-text);
 	}
 
 	.total {
@@ -388,7 +380,6 @@
 	.buy {
 		flex: none;
 		font-weight: 600;
-		color: var(--accent-text);
 	}
 
 	.adds {
@@ -406,7 +397,7 @@
 
 	.numbers {
 		font-size: var(--text-sm);
-		color: var(--accent-text);
+		color: var(--muted);
 	}
 
 	.price {
@@ -452,8 +443,10 @@
 		border: 1px solid var(--line);
 	}
 
+	/* The limit that comes first: a text-colour edge, as the accent is kept for
+	   actions (U11). */
 	.limit.first {
-		border: 2px solid var(--accent);
+		border: 2px solid var(--text);
 	}
 
 	.limit.over {
@@ -478,7 +471,7 @@
 	}
 
 	.limit.first .limit-label span:last-child {
-		color: var(--accent-text);
+		color: var(--text);
 	}
 
 	.big {

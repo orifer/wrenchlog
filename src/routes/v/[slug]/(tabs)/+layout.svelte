@@ -163,7 +163,7 @@
 		width: var(--touch);
 		height: var(--touch);
 		border-radius: var(--radius-sm);
-		border: 1px solid var(--line);
+		border: 1px solid var(--field-line);
 		background: var(--surface);
 		color: var(--text);
 	}

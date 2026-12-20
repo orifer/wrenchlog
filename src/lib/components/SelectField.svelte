@@ -55,7 +55,7 @@
 		padding: 0 var(--space-3);
 		border-radius: var(--radius-sm);
 		background: var(--surface);
-		border: 1.5px solid var(--line);
+		border: 1.5px solid var(--field-line);
 		font-size: var(--text-md);
 	}
 

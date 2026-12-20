@@ -305,7 +305,7 @@
 		width: 24px;
 		height: 24px;
 		border-radius: var(--radius-xs);
-		border: 2px solid var(--line);
+		border: 2px solid var(--field-line);
 		font-weight: 700;
 		color: var(--on-accent);
 	}

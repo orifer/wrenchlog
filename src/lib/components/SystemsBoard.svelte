@@ -85,13 +85,16 @@
 		gap: var(--space-3);
 		padding: var(--space-3) var(--space-4);
 		border-radius: var(--radius-md);
-		background: var(--accent);
-		color: var(--on-accent);
+		/* A card with an accent edge: it opens the task, but is not a button (U11). */
+		background: var(--surface);
+		border: 1.5px solid var(--accent);
+		color: var(--text);
 		text-decoration: none;
 	}
 
 	.next-label {
 		display: block;
+		color: var(--accent-text);
 		font-size: var(--text-xs);
 		font-weight: 700;
 		text-transform: uppercase;
@@ -119,6 +122,7 @@
 		display: block;
 		font-size: var(--text-xs);
 		font-weight: 500;
+		color: var(--muted);
 	}
 
 	.tiles {

@@ -54,7 +54,7 @@
 		min-height: var(--touch);
 		border-radius: var(--radius-sm);
 		background: var(--surface);
-		border: 1.5px solid var(--line);
+		border: 1.5px solid var(--field-line);
 	}
 
 	.control:focus-within {
