@@ -2,6 +2,7 @@
 
 import { COST_RECURRENCES, REMIND_DAYS, type Cost } from '../schemas/vehicle';
 import type { readForm } from './form';
+import { formatInput } from '../format.js';
 
 type Form = ReturnType<typeof readForm>;
 export type CostFields = Omit<Cost, 'id'>;
@@ -31,7 +32,7 @@ export function costValues(cost: Cost): Record<string, string> {
 	return {
 		title: cost.title,
 		category: cost.category,
-		amount: cost.amount.toFixed(2),
+		amount: formatInput(cost.amount, 2),
 		date: cost.date,
 		recurrence: cost.recurrence,
 		endDate: cost.endDate ?? '',

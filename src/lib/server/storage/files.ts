@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import { access, copyFile, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { z } from 'zod';
+import { formatNumber } from '../../format.js';
 
 /** Thrown when a stored file can't be read or doesn't match its schema. */
 export class StorageError extends Error {
@@ -46,7 +47,7 @@ export function describeRefusal(issue: z.core.$ZodIssue | undefined): string {
 	const what = name ? `a value in “${name}”` : 'a value';
 	let problem = 'isn’t allowed';
 	if (issue?.code === 'too_big') {
-		const most = Number(issue.maximum).toLocaleString('en-GB');
+		const most = formatNumber(Number(issue.maximum), 0, 3);
 		problem =
 			issue.origin === 'string'
 				? `is too long (at most ${most} characters)`
@@ -54,7 +55,7 @@ export function describeRefusal(issue: z.core.$ZodIssue | undefined): string {
 					? `has too many entries (at most ${most})`
 					: `is too large (at most ${most})`;
 	} else if (issue?.code === 'too_small') {
-		const least = Number(issue.minimum).toLocaleString('en-GB');
+		const least = formatNumber(Number(issue.minimum), 0, 3);
 		problem =
 			issue.origin === 'string'
 				? Number(issue.minimum) <= 1

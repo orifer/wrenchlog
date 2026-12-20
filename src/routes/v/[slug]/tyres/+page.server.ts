@@ -5,6 +5,7 @@ import { changeVehicle, todayHere } from '#lib/server/vehicle-page.js';
 import { newId } from '#lib/server/vehicles.js';
 import { MAX_BATTERY_READINGS } from '#lib/schemas/vehicle.js';
 import type { Actions } from './$types';
+import { formatNumber } from '#lib/format.js';
 
 export const actions: Actions = {
 	/** A voltage reading for a battery. */
@@ -26,7 +27,7 @@ export const actions: Actions = {
 				values: f.values(),
 				errors: fieldError(
 					'volts',
-					`This battery already has ${MAX_BATTERY_READINGS.toLocaleString('en-GB')} readings, the most it can keep.`
+					`This battery already has ${formatNumber(MAX_BATTERY_READINGS)} readings, the most it can keep.`
 				)
 			});
 		}

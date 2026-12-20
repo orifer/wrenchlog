@@ -5,6 +5,7 @@ import { changeVehicle, distanceUnit, todayHere } from '#lib/server/vehicle-page
 import { newId } from '#lib/server/vehicles.js';
 import { MAX_TREAD_READINGS } from '#lib/schemas/vehicle.js';
 import type { Actions, PageServerLoad } from './$types';
+import { formatNumber } from '#lib/format.js';
 
 export const load: PageServerLoad = async ({ parent, params }) => {
 	const { file, units } = await parent();
@@ -44,7 +45,7 @@ export const actions: Actions = {
 				values: f.values(),
 				errors: fieldError(
 					'mm',
-					`This tyre already has ${MAX_TREAD_READINGS.toLocaleString('en-GB')} readings, the most it can keep.`
+					`This tyre already has ${formatNumber(MAX_TREAD_READINGS)} readings, the most it can keep.`
 				)
 			});
 		}

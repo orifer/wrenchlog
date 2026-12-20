@@ -15,7 +15,7 @@
 		TYRE_AGE_WARN_YEARS
 	} from '#lib/domain/components.js';
 	import { BATTERY_KIND_LABELS, type Tyre } from '#lib/schemas/vehicle.js';
-	import { formatDate, formatDistance } from '#lib/format.js';
+	import { formatDate, formatDistance, formatNumber } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -79,7 +79,7 @@
 				{#if t.dot}<span class="muted small">DOT {t.dot}</span>{/if}
 				{#if tread}
 					<span class="muted small">
-						Tread {tread.mm.toFixed(1)} mm on {formatDate(tread.date)}
+						Tread {formatNumber(tread.mm, 1)} mm on {formatDate(tread.date)}
 					</span>
 				{/if}
 				{#if t.notes}<span class="small note">{t.notes.split('\n')[0]}</span>{/if}
@@ -112,7 +112,9 @@
 				<a class="top" href={batteryHref(b.id)}>
 					<span class="name">{b.model || 'Battery'}</span>
 					{#if last}
-						<span class="num volts {charge(last.volts, b.kind)}">{last.volts.toFixed(2)} V</span>
+						<span class="num volts {charge(last.volts, b.kind)}">
+							{formatNumber(last.volts, 2)} V
+						</span>
 					{/if}
 				</a>
 				<span class="muted small">

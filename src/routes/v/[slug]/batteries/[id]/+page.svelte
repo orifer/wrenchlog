@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { BatteryForm, Button, PageHeader, TrendLine } from '#lib';
 	import { BATTERY_LIMITS, charge, sortedReadings } from '#lib/domain/components.js';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, formatNumber } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -43,7 +43,7 @@
 					<li>
 						<span>
 							<span class="num volts {charge(r.volts, data.battery.kind)}">
-								{r.volts.toFixed(2)} V
+								{formatNumber(r.volts, 2)} V
 							</span>
 							<span class="muted small">{formatDate(r.date)}{r.note ? ` · ${r.note}` : ''}</span>
 						</span>

@@ -10,7 +10,7 @@ All data lives in the container's appdata volume (on Unraid, by default
 
 ```
 data/
-├── settings.json               # password hash, "due soon" thresholds, units, currency
+├── settings.json               # password hash, "due soon" thresholds, units, currency, number and date format
 ├── sessions.json               # logged-in devices (only a hash of each token)
 ├── push.json                   # push keys, devices with notifications on, what was sent
 ├── backups/
@@ -328,7 +328,13 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
 - Push notifications, once they exist: the server's Web push keys and one subscription per device.
 - Currency used to show costs (default EUR).
-- Later: units (distance, pressure, torque, volume) and date format.
+- Units: distance (km or miles), pressure (bar or psi), torque (Nm or lb-ft).
+  Stored values stay in km, bar and Nm.
+- Number and date format (`format`): numbers as 41,250.50 (default), 41.250,50
+  or 41 250,50; dates as 19 Dec 2026 (default), Dec 19, 2026, 19/12/2026,
+  12/19/2026 or 2026-12-19. Only how things are shown and prefilled changes: the
+  words stay English, and number fields read either way of writing a number
+  whatever the setting.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
 - Period used for the average km per day (default 365 days). The average needs
   readings at least 30 days apart and at least 1 km a month; until then the

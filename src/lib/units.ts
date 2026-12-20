@@ -1,3 +1,4 @@
+import { formatNumber } from './format.js';
 /**
  * Units. Everything is stored in km, bar and Nm; these turn stored values into
  * the units chosen in Settings and back.
@@ -77,10 +78,10 @@ export function convertValue(value: string, unit: string, units: Units): string 
 	if (!numbers.length || numbers.some((n) => !/^\d+(?:[.,]\d+)?$/.test(n))) return undefined;
 	const converted = numbers.map((n) => {
 		const x = Number(n.replace(',', '.')) * factor;
-		if (to === 'bar') return x.toFixed(2);
+		if (to === 'bar') return formatNumber(x, 2);
 		// Whole numbers, except small torques, where rounding would lose too much: 1.5 Nm ≈ 1.1 lb-ft.
-		if (to !== 'psi' && x < 10) return String(Math.round(x * 10) / 10);
-		return String(Math.round(x));
+		if (to !== 'psi' && x < 10) return formatNumber(Math.round(x * 10) / 10, 0, 1);
+		return formatNumber(Math.round(x));
 	});
 	return `${converted.join('–')} ${to}`;
 }

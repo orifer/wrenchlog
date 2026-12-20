@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DATE_STYLES, NUMBER_STYLES } from '../format';
 import { DISTANCE_UNITS, PRESSURE_UNITS, TORQUE_UNITS } from '../units';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
@@ -35,6 +36,13 @@ export const settingsFileSchema = z.object({
 			torque: z.enum(TORQUE_UNITS).default('Nm')
 		})
 		.default({ distance: 'km', pressure: 'bar', torque: 'Nm' }),
+	/** How numbers and dates are written; the words stay English. */
+	format: z
+		.object({
+			numbers: z.enum(NUMBER_STYLES).default('comma-dot'),
+			dates: z.enum(DATE_STYLES).default('day-month')
+		})
+		.default({ numbers: 'comma-dot', dates: 'day-month' }),
 	schedule: scheduleSettingsSchema.default({
 		dueSoon: { share: 0.1, capKm: 500, capDays: 30 },
 		kmPerDayWindowDays: 365

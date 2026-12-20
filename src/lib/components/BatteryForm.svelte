@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatNumber } from '../format';
 	import { enhance } from '#lib/enhance.js';
 	import { BATTERY_KIND_LABELS, BATTERY_KINDS } from '../schemas/vehicle.js';
 	import { BATTERY_LIMITS } from '../domain/components.js';
@@ -34,7 +35,7 @@
 		bind:value={kind}
 		options={BATTERY_KINDS.map((k) => ({ value: k, label: BATTERY_KIND_LABELS[k] }))}
 		hint={limits &&
-			`Low below ${limits.low.toFixed(1)} V resting, flat below ${limits.flat.toFixed(1)} V.`}
+			`Low below ${formatNumber(limits.low, 1)} V resting, flat below ${formatNumber(limits.flat, 1)} V.`}
 	/>
 	<TextField
 		label="Model (optional)"

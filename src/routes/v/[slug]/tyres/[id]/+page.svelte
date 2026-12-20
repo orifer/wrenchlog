@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TextField, TrendLine, TyreForm } from '#lib';
 	import { sortedTread, tyrePositions } from '#lib/domain/components.js';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, formatNumber } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -67,7 +67,7 @@
 				{#each [...tread].reverse() as r (r.id)}
 					<li>
 						<span>
-							<span class="num depth">{r.mm.toFixed(1)} mm</span>
+							<span class="num depth">{formatNumber(r.mm, 1)} mm</span>
 							<span class="muted small">{formatDate(r.date)}{r.note ? ` · ${r.note}` : ''}</span>
 						</span>
 						<form method="POST" action="?/deleteTread" use:enhance>

@@ -12,7 +12,7 @@ import {
 	tyreLists
 } from './domain/components.js';
 import { serviceTitle, type Overview } from './domain/overview.js';
-import { formatDate, formatDistance, formatMoney, formatMonths } from './format.js';
+import { formatDate, formatDistance, formatMoney, formatMonths, formatNumber } from './format.js';
 import { BATTERY_KIND_LABELS, type ServiceRecord, type VehicleFile } from './schemas/vehicle.js';
 import { statusLine } from './status.js';
 import type { Units } from './units.js';
@@ -137,7 +137,7 @@ ${tyres
 		const name = [
 			[t.brand, t.model].filter(Boolean).join(' '),
 			t.size,
-			tread && `tread ${tread.mm.toFixed(1)} mm on ${formatDate(tread.date)}`
+			tread && `tread ${formatNumber(tread.mm, 1)} mm on ${formatDate(tread.date)}`
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -162,7 +162,7 @@ ${tyres
 						b.model || 'Battery',
 						BATTERY_KIND_LABELS[b.kind],
 						b.fittedDate && `fitted ${formatDate(b.fittedDate)}`,
-						last && `${last.volts.toFixed(2)} V resting on ${formatDate(last.date)}`
+						last && `${formatNumber(last.volts, 2)} V resting on ${formatDate(last.date)}`
 					].filter(Boolean);
 					const notes = options.notes && b.notes ? `<div class="notes">${e(b.notes)}</div>` : '';
 					return `<li>${e(parts.join(' · '))}${notes}</li>`;

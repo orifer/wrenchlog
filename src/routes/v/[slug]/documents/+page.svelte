@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatNumber } from '#lib/format.js';
 	import { MAX_DOCUMENT_BYTES } from '#lib/limits.js';
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
@@ -23,7 +24,7 @@
 
 	const size = (bytes: number) =>
 		bytes >= 1024 * 1024
-			? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+			? `${formatNumber(bytes / 1024 / 1024, 1)} MB`
 			: `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 	/** Reads the page count (and any page labels) in the browser before upload. */

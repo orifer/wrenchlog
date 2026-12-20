@@ -9,10 +9,11 @@
 		PageHeader,
 		PushSettings,
 		SectionLabel,
+		SelectField,
 		TextField
 	} from '#lib';
 	import { field } from '#lib/forms.js';
-	import { formatDate } from '#lib/format.js';
+	import { DATE_STYLES, formatDate, formatDateAs } from '#lib/format.js';
 	import type { Theme } from '#lib/theme.js';
 	import type { PageProps } from './$types';
 
@@ -174,6 +175,39 @@
 				unit show both, e.g. 110 Nm ≈ 81 lb-ft.
 			</p>
 			<FormMessage error={message('units')?.error} success={message('units')?.success} />
+			<div><Button type="submit">Save</Button></div>
+		</form>
+	</section>
+
+	<section aria-labelledby="format">
+		<SectionLabel><span id="format">Numbers and dates</span></SectionLabel>
+		<!-- No enhance: the whole page loads again, written the new way. -->
+		<form method="POST" action="?/format" class="stack">
+			<div class="grid">
+				<SelectField
+					label="Numbers"
+					name="numbers"
+					value={data.format.numbers}
+					options={[
+						{ value: 'comma-dot', label: '41,250.50' },
+						{ value: 'dot-comma', label: '41.250,50' },
+						{ value: 'space-comma', label: '41 250,50' }
+					]}
+				/>
+				<SelectField
+					label="Dates"
+					name="dates"
+					value={data.format.dates}
+					options={DATE_STYLES.map((style) => ({
+						value: style,
+						label: formatDateAs(data.today, style)
+					}))}
+				/>
+			</div>
+			<p class="muted note">
+				Numbers can be typed either way in any field. The words stay English.
+			</p>
+			<FormMessage error={message('format')?.error} success={message('format')?.success} />
 			<div><Button type="submit">Save</Button></div>
 		</form>
 	</section>

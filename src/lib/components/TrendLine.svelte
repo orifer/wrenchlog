@@ -5,7 +5,7 @@
 	 * The caption says the same in words; a tap or hover reads out one point.
 	 */
 	import { nearestPoint, trendGeometry, type TrendLimit, type TrendPoint } from '../domain/trend';
-	import { formatDate } from '../format';
+	import { formatDate, formatNumber } from '../format';
 
 	let {
 		points,
@@ -30,7 +30,7 @@
 	let width = $state(320);
 	let active = $state<number | undefined>();
 
-	const value = (v: number) => `${v.toFixed(digits)} ${unit}`;
+	const value = (v: number) => `${formatNumber(v, digits)} ${unit}`;
 	const box = $derived({
 		width,
 		height: HEIGHT,
@@ -90,7 +90,7 @@
 					<line class="limit" x1={box.left} x2={width - box.right} y1={l.y} y2={l.y} />
 					<text class="limit-label" x={width - box.right + 6} y={l.labelY}>
 						{l.name}
-						{l.value.toFixed(1)}
+						{formatNumber(l.value, 1)}
 					</text>
 				{/each}
 				{#if shown}

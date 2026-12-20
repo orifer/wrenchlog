@@ -13,6 +13,7 @@ import type {
 	VehicleType
 } from '../schemas/vehicle.js';
 import { addDays, daysBetween } from './dates.js';
+import { formatNumber } from '../format.js';
 
 /** Tyres older than this get a warning: rubber hardens with age, whatever the tread. */
 export const TYRE_AGE_WARN_YEARS = 5;
@@ -142,7 +143,7 @@ export function charge(volts: number, kind: BatteryKind = 'lead-12'): Charge {
 export function chargeAdvice(state: Charge, kind: BatteryKind): string {
 	return state === 'flat'
 		? 'Flat: charge it now, it may not recover.'
-		: `Below ${BATTERY_LIMITS[kind].low.toFixed(1)} V resting: give it a charge.`;
+		: `Below ${formatNumber(BATTERY_LIMITS[kind].low, 1)} V resting: give it a charge.`;
 }
 
 /** Batteries in the vehicle and earlier ones, latest first. */
@@ -201,7 +202,7 @@ export function componentAlerts(file: VehicleFile, today: string): ComponentAler
 			kind: 'battery',
 			id: b.id,
 			level: flat ? 'overdue' : 'soon',
-			title: `Battery · ${last.volts.toFixed(2)} V`,
+			title: `Battery · ${formatNumber(last.volts, 2)} V`,
 			advice: chargeAdvice(state, b.kind),
 			short: flat ? 'Battery flat' : 'Battery low'
 		});
