@@ -140,7 +140,9 @@
 						{#each tasksToShow as t (t.itemId)}
 							<li>
 								<p>
-									<strong>{t.name}</strong> <span class="muted small">· {interval(t.pack)}</span>
+									<strong>{t.name}</strong>&nbsp;<span class="muted small">
+										· {interval(t.pack)}
+									</span>
 								</p>
 								{#if t.status === 'new'}
 									<label class="small">
@@ -206,7 +208,9 @@
 								<label class="check">
 									<input type="checkbox" name="take" value="block:{b.itemId}" checked />
 									<span>
-										<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+										<strong>{b.title}</strong>&nbsp;<span class="muted small">
+											· {kindName(b.type)}
+										</span>
 									</span>
 								</label>
 							</li>
@@ -224,7 +228,9 @@
 								<label class="check">
 									<input type="checkbox" name="take" value="block:{b.itemId}" checked />
 									<span>
-										<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+										<strong>{b.title}</strong>&nbsp;<span class="muted small">
+											· {kindName(b.type)}
+										</span>
 									</span>
 								</label>
 								<p class="compare small"><span class="muted">Now:</span> {b.yours}</p>
@@ -243,7 +249,9 @@
 						{#each groups.conflict as b (b.itemId)}
 							<li>
 								<p>
-									<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+									<strong>{b.title}</strong>&nbsp;<span class="muted small">
+										· {kindName(b.type)}
+									</span>
 								</p>
 								<p class="compare small"><span class="muted">Yours:</span> {b.yours}</p>
 								<p class="compare small"><span class="muted">Pack:</span> {b.theirs}</p>
@@ -264,7 +272,9 @@
 						{#each groups.unavailable as b (b.itemId)}
 							<li>
 								<p>
-									<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+									<strong>{b.title}</strong>&nbsp;<span class="muted small">
+										· {kindName(b.type)}
+									</span>
 								</p>
 								<p class="small muted">{b.reason}</p>
 							</li>
@@ -284,14 +294,14 @@
 										<label class="check">
 											<input type="checkbox" name="take" value="{kind}:{i.itemId}" checked />
 											<span>
-												<strong>{i.name}</strong>
-												{#if itemDetail(i)}<span class="muted small">· {itemDetail(i)}</span>{/if}
+												<strong>{i.name}</strong>{#if itemDetail(i)}&nbsp;<span class="muted small">
+														· {itemDetail(i)}
+													</span>{/if}
 											</span>
 										</label>
 									{:else}
 										<p>
-											<strong>{i.name}</strong>
-											<span class="muted small">
+											<strong>{i.name}</strong>&nbsp;<span class="muted small">
 												· already here; the pack's task links are added
 											</span>
 										</p>

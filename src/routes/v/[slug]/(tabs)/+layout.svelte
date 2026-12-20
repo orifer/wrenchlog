@@ -57,11 +57,12 @@
 						data.units.distance
 					)}{#if o.currentKmStale && o.currentKmDate}<span class="stale">
 							on {formatDate(o.currentKmDate)}
-						</span>{/if}{:else}Odometer not set{/if}
-				{#if o.laidUpUntil}<span class="rate">
-						· laid up until {formatDate(o.laidUpUntil)}
-					</span>{:else if o.kmPerDay}<span class="rate">
-						· ≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
+						</span>{/if}{:else}Odometer not set{/if}{#if o.laidUpUntil}&nbsp;·
+					<span class="rate">
+						laid up until {formatDate(o.laidUpUntil)}
+					</span>{:else if o.kmPerDay}&nbsp;·
+					<span class="rate">
+						≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
 						{data.units.distance}/month
 					</span>{/if}
 			</p>

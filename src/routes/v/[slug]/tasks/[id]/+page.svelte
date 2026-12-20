@@ -112,7 +112,8 @@
 					<p class="big num">{formatKm(Math.abs(s.remainingKm), u)}</p>
 					<p class="small">
 						{u}
-						{overdueKm ? 'over' : 'left'} · due at <span class="num">{formatKm(s.nextKm!, u)}</span>
+						{overdueKm ? 'over' : 'left'} ·
+						<span class="together">due at <span class="num">{formatKm(s.nextKm!, u)}</span></span>
 					</p>
 				{:else if s.nextKm !== undefined}
 					<p class="big num">—</p>
@@ -134,7 +135,8 @@
 				{#if s.remainingDays !== undefined && s.nextDate}
 					<p class="big num">{formatDays(s.remainingDays)}</p>
 					<p class="small">
-						{overdueTime ? 'over' : 'left'} · due {formatDate(s.nextDate)}
+						{overdueTime ? 'over' : 'left'} ·
+						<span class="together">due {formatDate(s.nextDate)}</span>
 					</p>
 				{:else}
 					<p class="big num">—</p>
@@ -242,7 +244,7 @@
 			<a href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?task={task.id}">
 				+ Add a block for this task
 			</a>
-			{#if !blocks.length}<span class="muted">· values, steps or notes you need for it</span>{/if}
+			{#if !blocks.length}<span class="muted">for values, steps or notes</span>{/if}
 		</p>
 	</section>
 
@@ -460,13 +462,19 @@
 
 	.limit-label {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: var(--space-1);
+		gap: 2px var(--space-2);
 		font-size: var(--text-xs);
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--muted);
+	}
+
+	.limit-label span,
+	.together {
+		white-space: nowrap;
 	}
 
 	.limit.first .limit-label span:last-child {

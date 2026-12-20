@@ -66,7 +66,9 @@
 									</span>
 								</span>
 								<span class="status small {item.schedule.status}">
-									{statusLine(item.schedule, data.today, data.units.distance)}
+									{item.schedule.status === 'unknown'
+										? 'Not placed'
+										: statusLine(item.schedule, data.today, data.units.distance)}
 								</span>
 							</a>
 						</li>

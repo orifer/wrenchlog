@@ -259,7 +259,7 @@
 			{#each data.devices as d (d.id)}
 				<li>
 					<span>
-						{d.device}{#if d.current}<span class="muted"> · this device</span>{/if}
+						{d.device}{#if d.current}&nbsp;<span class="muted">· this device</span>{/if}
 					</span>
 					<span class="muted small">Last used {lastSeen(d.lastSeenAt)}</span>
 				</li>

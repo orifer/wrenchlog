@@ -62,7 +62,9 @@
 		</ul>
 		<p class="total small">
 			<span>
-				Total{#if list.unpriced}<span class="muted"> · {list.unpriced} without a price</span>{/if}
+				Total{#if list.unpriced}&nbsp;<span class="muted">
+						· {list.unpriced} without a price
+					</span>{/if}
 			</span>
 			<b class="num">{money(list.total)}</b>
 		</p>
