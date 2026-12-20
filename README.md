@@ -81,8 +81,9 @@ family car.
   numbers, bookmark the pages you use, or crop part of a page into a picture.
 - **One search box** looks through the notebook, tasks, the service log, parts
   and tools. Pinned blocks come first, and a task opens the blocks linked to it.
-- **Packs** bring in ready-made content and tasks in one go. Anyone can write
-  one: see [packs](docs/packs.md).
+- **Packs** bring in ready-made content and tasks in one go. Make one from a
+  vehicle to share with other owners of the model, or write one by hand: see
+  [packs](docs/packs.md).
 
 ### Costs, tyres and battery
 
@@ -95,8 +96,9 @@ family car.
   wheels and spare, fitted one at a time or as a set. The **battery** with its
   resting-voltage readings. An old tyre or a low battery shows on Status and in
   the garage.
-- Kilometres or miles, bar or psi, Nm or lb-ft, and your currency. Values are
-  stored metric and shown your way.
+- Kilometres or miles, bar or psi, Nm or lb-ft, your currency, and numbers and
+  dates written your way (41.250,50 or 2026-12-19). Values are stored metric
+  and shown your way.
 
 ### Hand it over when you sell
 

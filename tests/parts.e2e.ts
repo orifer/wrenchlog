@@ -110,12 +110,12 @@ test('a shopping list on the road ahead and the job card', async ({ page }, info
 
 	// Two tasks due close together.
 	for (const [name, last] of [
-		['Sump oil – renew', '4200'],
-		['Sump filter – renew', '4300']
+		['Sump oil – renew', '4700'],
+		['Sump filter – renew', '4800']
 	]) {
 		await page.goto(`${v}/tasks/new`);
 		await page.getByLabel('Name').fill(name);
-		await page.getByLabel('Every', { exact: true }).fill('6000');
+		await page.getByLabel('Every', { exact: true }).fill('5500');
 		await page.locator('input[name=baselineKm]').fill(last);
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(page).not.toHaveURL(/tasks\/new/);
