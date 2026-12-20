@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Button, RoadAhead, SystemsBoard } from '#lib';
+	import { Button, ComponentAlerts, RoadAhead, SystemsBoard } from '#lib';
+	import { componentAlerts } from '#lib/domain/components.js';
 	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -9,6 +10,7 @@
 
 	const view = $derived(page.url.searchParams.get('view') === 'systems' ? 'systems' : 'road');
 	const o = $derived(data.overview);
+	const alerts = $derived(componentAlerts(data.file, data.today));
 	const here = $derived(resolve('/v/[slug]/(tabs)', { slug: data.slug }));
 	const title = $derived(
 		`${o.counts.overdue ? `(${o.counts.overdue}) ` : ''}${data.file.vehicle.name} · Wrenchlog`
@@ -64,6 +66,8 @@
 			<RoadAhead slug={data.slug} {o} today={data.today} distance={data.units.distance} />
 		{/if}
 	{/if}
+
+	<ComponentAlerts slug={data.slug} {alerts} />
 </main>
 
 <style>

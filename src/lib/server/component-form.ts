@@ -1,8 +1,8 @@
 /** Reading the tyre and battery forms, shared by adding and editing. */
 
 import { inTheFuture } from '../domain/dates';
-import { dotDate } from '../domain/components';
-import type { Battery, Tyre } from '../schemas/vehicle';
+import { ALL_TYRE_POSITIONS, dotDate, tyrePositions } from '../domain/components';
+import type { Battery, Tyre, VehicleType } from '../schemas/vehicle';
 import { distanceInput, type DistanceUnit } from '../units';
 import type { readForm } from './form';
 
@@ -10,11 +10,24 @@ type Form = ReturnType<typeof readForm>;
 export type TyreFields = Omit<Tyre, 'id'>;
 export type BatteryFields = Omit<Battery, 'id' | 'readings'>;
 
-export const TYRE_POSITIONS = ['Front', 'Rear'] as const;
+/** The four digits after DOT, from the whole code or just them; problems recorded on the form. */
+function readDot(f: Form, name: string, today: string): string | undefined {
+	const raw = f.text(name, { label: 'the DOT code', max: 20 })?.replace(/\s/g, '');
+	if (!raw) return undefined;
+	// The last four digits, in case the whole code was typed.
+	const digits = /(\d{4})$/.exec(raw)?.[1];
+	const week = digits ? Number(digits.slice(0, 2)) : 0;
+	if (!digits || week < 1 || week > 53)
+		f.fail(name, 'Use the four digits after DOT: week then year, e.g. 2423');
+	else if (inTheFuture(dotDate(digits) ?? '', today))
+		f.fail(name, 'That week is still to come. Check the last two digits, the year');
+	else return digits;
+	return undefined;
+}
 
 /** The tyre's fields, or undefined when something needs fixing (recorded on the form). */
 export function readTyreFields(f: Form, today: string): TyreFields | undefined {
-	const choice = f.choice('position', [...TYRE_POSITIONS, 'other'] as const, 'Front');
+	const choice = f.choice('position', [...ALL_TYRE_POSITIONS, 'other'], 'other');
 	const position =
 		choice === 'other'
 			? f.text('positionOther', { label: 'where the tyre goes', required: true, max: 40 })
@@ -22,18 +35,7 @@ export function readTyreFields(f: Form, today: string): TyreFields | undefined {
 	const brand = f.text('brand', { label: 'the brand', max: 60 });
 	const model = f.text('model', { label: 'the model', max: 80 });
 	const size = f.text('size', { label: 'the size', max: 40 });
-	const dotRaw = f.text('dot', { label: 'the DOT code', max: 20 })?.replace(/\s/g, '');
-	let dot: string | undefined;
-	if (dotRaw) {
-		// The last four digits, in case the whole code was typed.
-		const digits = /(\d{4})$/.exec(dotRaw)?.[1];
-		const week = digits ? Number(digits.slice(0, 2)) : 0;
-		if (!digits || week < 1 || week > 53)
-			f.fail('dot', 'Use the four digits after DOT: week then year, e.g. 2423');
-		else if (inTheFuture(dotDate(digits) ?? '', today))
-			f.fail('dot', 'That week is still to come. Check the last two digits, the year');
-		else dot = digits;
-	}
+	const dot = readDot(f, 'dot', today);
 	const fittedDate = f.date('fittedDate', { label: 'the fitted date' });
 	const fittedKm = f.km('fittedKm', { label: 'the odometer', max: 10_000_000 });
 	const removedDate = f.date('removedDate', { label: 'the date it came off' });
@@ -63,8 +65,12 @@ export function readTyreFields(f: Form, today: string): TyreFields | undefined {
 }
 
 /** A tyre as form values, to fill the edit form. */
-export function tyreValues(tyre: Tyre, unit: DistanceUnit): Record<string, string> {
-	const known = (TYRE_POSITIONS as readonly string[]).includes(tyre.position);
+export function tyreValues(
+	tyre: Tyre,
+	unit: DistanceUnit,
+	type: VehicleType
+): Record<string, string> {
+	const known = tyrePositions(type).includes(tyre.position);
 	return {
 		position: known ? tyre.position : 'other',
 		positionOther: known ? '' : tyre.position,
@@ -78,6 +84,40 @@ export function tyreValues(tyre: Tyre, unit: DistanceUnit): Record<string, strin
 		removedKm: distanceInput(tyre.removedKm, unit),
 		notes: tyre.notes
 	};
+}
+
+/**
+ * A set of tyres fitted on the same day: the ticked positions, each with its
+ * own size and DOT code, and the brand, model, date and odometer they share.
+ */
+export function readTyreSet(
+	f: Form,
+	positions: readonly string[],
+	today: string
+): TyreFields[] | undefined {
+	const ticked = new Set(f.all('positions'));
+	const chosen = positions
+		.map((position, i) => ({ position, i }))
+		.filter((p) => ticked.has(p.position));
+	if (!chosen.length) f.fail('positions', 'Tick the positions the new tyres go on');
+	const brand = f.text('brand', { label: 'the brand', max: 60 });
+	const model = f.text('model', { label: 'the model', max: 80 });
+	const fittedDate = f.date('fittedDate', { label: 'the fitted date' });
+	const fittedKm = f.km('fittedKm', { label: 'the odometer', max: 10_000_000 });
+	if (fittedDate && inTheFuture(fittedDate, today))
+		f.fail('fittedDate', "The date can't be in the future");
+	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
+	const set = chosen.map(({ position, i }) => ({
+		position,
+		brand,
+		model,
+		size: f.text(`size${i}`, { label: 'the size', max: 40 }),
+		dot: readDot(f, `dot${i}`, today),
+		fittedDate,
+		fittedKm,
+		notes
+	}));
+	return f.ok() ? set : undefined;
 }
 
 export function readBatteryFields(f: Form): BatteryFields | undefined {

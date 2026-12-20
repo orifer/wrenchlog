@@ -6,13 +6,21 @@
 		label,
 		name,
 		options,
+		columns,
 		value = $bindable()
-	}: { label: string; name: string; options: Option[]; value?: string } = $props();
+	}: {
+		label: string;
+		name: string;
+		options: Option[];
+		/** Lay the options out in this many columns instead of one row. */
+		columns?: number;
+		value?: string;
+	} = $props();
 </script>
 
 <fieldset class="choice">
 	<legend>{label}</legend>
-	<div class="options">
+	<div class="options" class:grid={columns} style:--columns={columns}>
 		{#each options as option (option.value)}
 			<label class="option">
 				<input type="radio" {name} value={option.value} bind:group={value} />
@@ -44,6 +52,11 @@
 		border-radius: var(--radius-sm);
 		background: var(--surface);
 		border: 1px solid var(--line);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
 	}
 
 	.option {

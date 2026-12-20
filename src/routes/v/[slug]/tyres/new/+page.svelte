@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { PageHeader, TyreForm } from '#lib';
+	import { tyrePositions } from '#lib/domain/components.js';
 	import { distanceInput } from '#lib/units.js';
 	import type { PageProps } from './$types';
 
@@ -22,7 +23,13 @@
 
 <main class="page">
 	{#key form}
-		<TyreForm {values} errors={form?.errors} distance={data.units.distance} today={data.today} />
+		<TyreForm
+			{values}
+			errors={form?.errors}
+			distance={data.units.distance}
+			today={data.today}
+			positions={tyrePositions(data.file.vehicle.type)}
+		/>
 	{/key}
 	<p class="muted small">
 		A tyre already in that position, with no date it came off, is marked as taken off on the day the

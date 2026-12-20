@@ -1,15 +1,17 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { readTyreFields } from '#lib/server/component-form.js';
-import { takeOverTyre } from '#lib/domain/components.js';
+import { takeOverTyre, tyrePositions } from '#lib/domain/components.js';
 import { readForm } from '#lib/server/form.js';
 import { changeVehicle, distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
 import { newId } from '#lib/server/vehicles.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
-	const { today } = await parent();
-	const position = url.searchParams.get('position');
-	return { values: { position: position === 'Rear' ? 'Rear' : 'Front', fittedDate: today } };
+	const { today, file } = await parent();
+	const positions = tyrePositions(file.vehicle.type);
+	const asked = url.searchParams.get('position');
+	const position = positions.find((p) => p === asked) ?? positions[0];
+	return { values: { position, fittedDate: today } };
 };
 
 export const actions: Actions = {
