@@ -13,10 +13,13 @@ data/
 ├── settings.json               # password hash, "due soon" thresholds, units, currency
 ├── sessions.json               # logged-in devices (only a hash of each token)
 ├── push.json                   # push keys, devices with notifications on, what was sent
+├── backups/
+│   └── 2027-03-14/             # a daily copy of settings.json and each vehicle.json (14 days)
 └── vehicles/
     └── my-motorcycle/          # one folder per vehicle (example name)
         ├── vehicle.json        # everything below except binary files
         ├── assets/             # notebook images, one file per id
+        ├── attachments/        # receipts and photos on service records, one file per id
         └── documents/          # uploaded manuals (PDF)
 ```
 
@@ -27,6 +30,14 @@ file, then a rename), so a crash or power cut leaves either the old or the new
 version, never half a file. When the app reads a file with an older version, it
 keeps a copy as `<name>.v<version>.bak` and converts it. A file from a newer
 version of the app is refused rather than overwritten.
+
+Once a day (a minute after start, then checked every hour) the app copies
+`settings.json` and every `vehicle.json` to `backups/<date>/`, laid out as in
+the data folder, and removes copies older than 14 days. Only folders named like
+a date are removed. Pictures, manuals and receipts aren't copied (they don't
+change once stored), nor are logins and push keys. A copy is written as
+`<date>.partial` and renamed when complete. Restoring is by hand: see
+[install](install.md#undoing-a-mistake).
 
 ## Entities
 
@@ -93,8 +104,7 @@ Calculated, not stored:
 | `taskIds` | Tasks done. They count towards each task's "last done" |
 | `title`, `notes` | |
 | `cost`, `vendor`, `diy` | |
-| `parts` | `[{ partId?, name, quantity, price }]` |
-| `levels` | Optional `[{ fluid, before, after }]` on a 0–100 % scale, replacing the Max/Min drawings |
+| `attachments` | Receipts, invoices and photos (schema version 7): `[{ id, name, mediaType, bytes, createdAt }]`, JPEG, PNG, WebP or PDF up to 15 MB each, at most 20. Stored as `attachments/<id>`; the type is checked from the file's content |
 
 ### Cost
 Money spent outside the service log (schema version 3).
@@ -223,12 +233,13 @@ One vehicle, to move it to another installation or give it to a new owner:
 ```json
 {
   "format": "wrenchlog-vehicle",
-  "formatVersion": 3,
+  "formatVersion": 4,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 6, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 7, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
-  "documents": [{ "id": "…", "data": "<base64>" }]
+  "documents": [{ "id": "…", "data": "<base64>" }],
+  "attachments": [{ "id": "…", "data": "<base64>" }]
 }
 ```
 
@@ -236,16 +247,33 @@ One vehicle, to move it to another installation or give it to a new owner:
 exports up to date. Since schema version 2 it includes the notebook's sections
 and blocks, and since version 3 the costs. `images` holds the picture files that `vehicle.images` describes
 (format version 2), and `documents` the PDF files that `vehicle.documents`
-describes (format version 3). Older files have neither and still import. An
-export can leave the PDFs out (`?documents=0`, "Export without documents" in
-More) to keep the file small. Files travel as base64 (a third larger). Both ways
+describes (format version 3), and `attachments` the receipts and photos the
+service records list (format version 4). Older files have none of them and still
+import.
+
+More → Export vehicle opens a page of ticked boxes, to leave out what belongs to
+the seller alone. The export gets a filtered copy; the stored vehicle is
+unchanged. An unticked box leaves out:
+
+- **Costs and prices:** the costs list, each service's cost, part and tool
+  prices, the maintenance budget and workshop price.
+- **Tools and the wishlist:** the tools list.
+- **Your notes:** notes on the vehicle, services, costs, parts, tools, tyres,
+  batteries and battery or odometer readings. The notebook always goes in.
+- **Receipts and photos on services.**
+- **Manuals and documents:** the PDFs, as `?documents=0` always did. Their
+  description stays in the vehicle; the import drops it, and manual page blocks
+  say the document is missing.
+
+The page sends `picked=1` with an `include` for each ticked box; a plain
+`/v/<slug>/export` (no `picked`) sends everything. Files travel as base64 (a third larger). Both ways
 are streamed: the export is written piece by piece as it downloads, and the
 import decodes each picture and PDF straight to disk (under
 `.incoming/` in the data folder, cleared at start), checks it, and only then
 creates the vehicle, so a file of any size fits in a little memory. Cloudflare's
-free plan refuses uploads over 100 MB, so More warns when a full export is
-larger than that and suggests importing at the local address or leaving the
-documents out.
+free plan refuses uploads over 100 MB, so the export page warns when the file
+with the ticked boxes is larger than that and suggests importing at the local
+address or leaving the manuals out.
 
 Importing refuses files from newer versions and files that don't match the
 schema (the message says where). It also tidies references to groups, tasks or
@@ -255,17 +283,40 @@ content (JPEG, PNG or WebP); a missing or unreadable picture is left out with
 the blocks that show it. Importing the same file twice gives two vehicles.
 PDFs are checked by their content too and their fingerprint is worked out again;
 a document whose PDF is missing is left out, but its manual page blocks stay and
-say the document is missing, so another one can be picked.
+say the document is missing, so another one can be picked. Receipts and photos
+are checked by their content (JPEG, PNG, WebP or PDF); one whose file is
+missing is taken off its service record.
+
+### Download everything
+
+Settings → Download everything sends one zip, written as it downloads (stored,
+not compressed, so no entry is held in memory; no Zip64, so up to 4 GB):
+
+```
+README.txt                         what's inside, how to import it, unreadable vehicles
+settings.json                      the settings without the password hash
+vehicles/<slug>.wrenchlog.json     one full Wrenchlog file per vehicle, archived ones too
+```
+
+Logins and push keys stay out. Both importers recognise a zip (it starts with
+`PK`) and say to unzip it first; the garage page checks a file's first bytes
+before sending it, so a file that isn't JSON gets a message instead of a failed
+upload.
 
 ## Service history report
 
 More → Service history report makes one HTML page for a buyer: the vehicle's
 details, what's coming up and every service (date, distance, work done, who
-did it, and optionally notes and costs), in the units chosen in Settings. The
+did it, and optionally notes and costs), in the units chosen in Settings. A
+titled service lists the tasks it covered, and the receipts and photos kept with
+it are named. A schedule table gives every active task with its interval and
+when it was last done; the tyres (size, DOT date and age, when fitted) and the
+battery (fitted, last resting voltage) follow, and the odometer readings when
+asked. The
 VIN shows only its last four characters unless the full one is asked for. The
 page has inline styles and nothing else (no scripts, fonts, pictures or
 outside requests), so it opens in any browser and prints to PDF. The notebook,
-photos and documents stay out. It is made from the vehicle file each time and
+pictures, receipts themselves and documents stay out. It is made from the vehicle file each time and
 not stored.
 
 ## Settings

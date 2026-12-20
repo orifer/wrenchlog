@@ -30,7 +30,8 @@ can read.
 | One row per job, copied for each task | **One job card** ticks off every task done that day |
 | Torque values in another file, the manual in a drawer | A **notebook** of values, procedures and the manual's own pages, all searchable |
 | Pinching and scrolling on a phone | Built for a **phone in the garage**: large numbers, big buttons, nothing behind a tiny icon |
-| Mailing the file to the buyer | A **Wrenchlog file** they import, and a **service history report** that opens in any browser |
+| Mailing the file to the buyer | A **Wrenchlog file** they import, without the costs and notes you keep to yourself, and a **service history report** that opens in any browser |
+| Receipts in a shoebox | **Photos and PDFs of receipts** kept on the service they belong to |
 
 ## A tour
 
@@ -154,7 +155,7 @@ renewed every time you use it.
 
 - **One container** using around 100 MB of memory, with no database.
 - **Plain JSON files** in the data folder, written atomically. Your server's
-  usual backup covers them.
+  usual backup covers them, and the app keeps a daily copy of them for 14 days.
 - **Releases come out automatically** on every merge, numbered by month
   (`2026.12.16`). Unraid shows them as container updates.
 
@@ -162,7 +163,8 @@ renewed every time you use it.
 
 Everything lives in the data folder as readable JSON, plus the PDFs and
 pictures you upload. Nothing is sent anywhere, apart from notifications you
-turn on. Export a vehicle at any time as a single file.
+turn on. Export a vehicle at any time as a single file, leaving out what is
+yours alone, or download everything at once from Settings.
 
 This repository is public and holds no real vehicle data, manuals or
 personal details. Every example, test and screenshot uses made-up data.

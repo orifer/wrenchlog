@@ -19,12 +19,14 @@ import { prepareStorage } from '#lib/server/startup.js';
 import { describeRefusal, RefusedSaveError } from '#lib/server/storage/files.js';
 import { ZodError } from 'zod';
 import { startPushTimer } from '#lib/server/push/push.js';
+import { startDailyCopies } from '#lib/server/backups.js';
 import { serverTimeZone, todayHere } from '#lib/server/vehicle-page.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
 	await prepareStorage();
 	startPushTimer();
+	startDailyCopies();
 	console.log(
 		`Wrenchlog: time zone ${serverTimeZone()}, today is ${todayHere()}. Set TZ to change it.`
 	);
