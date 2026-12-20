@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { file, units } = await parent();
 	const tyre = file.tyres.find((t) => t.id === params.id);
 	if (!tyre) error(404, 'Tyre not found');
-	return { values: tyreValues(tyre, units.distance) };
+	return { values: tyreValues(tyre, units.distance, file.vehicle.type) };
 };
 
 export const actions: Actions = {

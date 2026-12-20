@@ -61,7 +61,10 @@
 
 <main class="page">
 	<section aria-label="Tyres" class="stack">
-		<h2 class="label">Tyres</h2>
+		<h2 class="label">
+			<span>Tyres</span>
+			<a href={resolve('/v/[slug]/tyres/set', { slug: data.slug })}>Fit a set</a>
+		</h2>
 		{#each tyres.fitted as t (t.id)}
 			{@const age = tyreAge(t, data.today)}
 			<a class="card" href={tyreHref(t.id)}>
@@ -79,7 +82,7 @@
 				{#if t.dot}<span class="muted small">DOT {t.dot}</span>{/if}
 				{#if t.notes}<span class="small note">{t.notes.split('\n')[0]}</span>{/if}
 				{#if age && age.level !== 'ok'}
-					<span class="warning small" role="note">
+					<span class="warning small {age.level}" role="note">
 						{age.level === 'replace'
 							? 'Ten years or more: replace it, whatever the tread.'
 							: `Over ${TYRE_AGE_WARN_YEARS} years: check the sidewalls and tread for cracks.`}
@@ -122,7 +125,7 @@
 					</div>
 				{/if}
 				{#if last && charge(last.volts) !== 'good'}
-					<span class="warning small" role="note">
+					<span class="warning small {charge(last.volts)}" role="note">
 						{charge(last.volts) === 'flat'
 							? 'Flat: charge it now, it may not recover.'
 							: `Below ${BATTERY_LOW_VOLTS} V resting: give it a charge.`}
@@ -207,6 +210,7 @@
 
 	.label {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-2);
 		margin: 0;
@@ -218,6 +222,13 @@
 	}
 
 	.label a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		margin: calc((var(--touch) - 1.4em) / -2) 0;
+		padding: 0 var(--space-2);
+		margin-right: calc(var(--space-2) * -1);
+		font-family: var(--font-body);
 		letter-spacing: 0;
 		text-transform: none;
 		font-size: var(--text-sm);
@@ -245,6 +256,13 @@
 		text-decoration: none;
 	}
 
+	/* The battery's name opens it: as tall as a button. */
+	a.top {
+		align-items: center;
+		min-height: var(--touch);
+		margin-block: calc(var(--space-2) * -1);
+	}
+
 	.position {
 		font-size: var(--text-xs);
 		font-weight: 600;
@@ -270,9 +288,13 @@
 		white-space: nowrap;
 	}
 
+	/* As tasks: the due-soon colour to check, red to act now. */
 	.age.old,
+	.volts.low {
+		color: var(--soon-ink);
+	}
+
 	.age.replace,
-	.volts.low,
 	.volts.flat {
 		color: var(--overdue-ink);
 	}
@@ -281,6 +303,16 @@
 		margin-top: var(--space-1);
 		padding: var(--space-2) var(--space-3);
 		border-radius: var(--radius-sm);
+	}
+
+	.warning.old,
+	.warning.low {
+		background: var(--soon-bg);
+		color: var(--soon-ink);
+	}
+
+	.warning.replace,
+	.warning.flat {
 		background: var(--overdue-bg);
 		color: var(--overdue-ink);
 	}
@@ -301,7 +333,10 @@
 		opacity: 0.75;
 	}
 
-	.bar.low,
+	.bar.low {
+		background: var(--soon-marker);
+	}
+
 	.bar.flat {
 		background: var(--overdue-marker);
 	}

@@ -364,3 +364,20 @@ search through the history.
 internet. When something goes wrong the container log is the only place to
 look, so it must say what happened; and a mistake or an outage should cost a
 retry, not a lost form or a broken app.
+
+### D22. Starter schedules are packs, and matching guesses are marked
+
+**Decision:**
+- The app comes with two generic packs, a motorcycle and a car: tasks with
+  round intervals, no notebook content and no values from any manual. A
+  vehicle with no tasks offers them through the usual pack preview.
+- A pack task with no same-named task of yours is linked to one whose name
+  says the same thing ("… – renew"), but only when exactly one fits, never
+  front against rear, and the preview says it was a guess. Your interval is
+  kept, as with an exact match.
+
+**Why:** an empty vehicle was the slowest part of starting (D17 rules out
+importers for particular sources). Packs already let every task be taken,
+linked or left out, so a starter needs no new screen. A wrong guess costs a
+duplicate or a lost interval, so it's offered only when it's clear and is
+always visible.

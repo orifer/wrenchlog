@@ -238,7 +238,7 @@
 				{/each}
 			</ul>
 		{/if}
-		<p class="small">
+		<p class="small adds">
 			<a href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?task={task.id}">
 				+ Add a block for this task
 			</a>
@@ -393,7 +393,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--space-1) var(--space-4);
+		gap: 0 var(--space-4);
+	}
+
+	.adds a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
 	}
 
 	.numbers {

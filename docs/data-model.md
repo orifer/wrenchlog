@@ -150,7 +150,7 @@ Shown in More → Tyres & battery.
 
 | Field | Notes |
 |---|---|
-| `position` | "Front", "Rear", or your own ("Front left", "Spare") |
+| `position` | A motorcycle's "Front" or "Rear"; a car's "Front left", "Front right", "Rear left", "Rear right" or "Spare"; or your own. "Fit a set" adds several at once, each with its own size and DOT code; it also takes off a tyre recorded for a whole axle ("Front") when both sides of it get new ones |
 | `brand`, `model`, `size` | Optional |
 | `dot` | The DOT date code: week and year, "2423" = week 24 of 2023. From 5 years old the tyre gets a warning to check for cracks; from 10, to replace it |
 | `fittedDate`, `fittedKm` | Optional. The km on it are counted from `fittedKm` |
@@ -167,7 +167,10 @@ A battery in the vehicle, or taken out (schema version 6).
 | `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Below 12.4 V is low, below 12.0 V flat |
 | `notes` | |
 
-More shows how many tyres and batteries need a look ("2 to check").
+Old tyres and low batteries are listed on Status under the road and counted
+in the garage, in the due-soon colour to check them (5 years old, below
+12.4 V) and red to act (10 years old, below 12.0 V). More shows how many need
+a look ("2 to check").
 
 ### Notebook section
 | Field | Notes |

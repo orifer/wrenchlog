@@ -13,6 +13,7 @@
 		distance,
 		today,
 		editing = false,
+		positions,
 		action
 	}: {
 		values?: Record<string, string>;
@@ -21,11 +22,13 @@
 		today: string;
 		/** Shows the "came off" fields. */
 		editing?: boolean;
+		/** The places offered for this vehicle, from tyrePositions(). */
+		positions: readonly string[];
 		action?: string;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
-	let position = $state(values.position || 'Front');
+	let position = $state(values.position || positions[0]);
 </script>
 
 <form method="POST" {action} class="stack" use:enhance>
@@ -33,9 +36,9 @@
 		label="Position"
 		name="position"
 		bind:value={position}
+		columns={positions.length > 2 ? 2 : undefined}
 		options={[
-			{ value: 'Front', label: 'Front' },
-			{ value: 'Rear', label: 'Rear' },
+			...positions.map((p) => ({ value: p, label: p })),
 			{ value: 'other', label: 'Other…' }
 		]}
 	/>
@@ -73,7 +76,7 @@
 			maxlength={40}
 			value={values.size ?? ''}
 			error={errors.size}
-			hint="e.g. 180/55 ZR17"
+			hint={positions.length > 2 ? 'e.g. 205/55 R16' : 'e.g. 110/80 R19'}
 		/>
 		<TextField
 			label="DOT date (optional)"

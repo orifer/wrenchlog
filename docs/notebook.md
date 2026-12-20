@@ -38,7 +38,8 @@ every procedure using it shows the new value.
 
 ## Finding things fast
 
-- **One search box** looks through blocks, tasks and the service log.
+- **One search box** looks through blocks, tasks, parts, tools and the
+  service log. The search button in the vehicle header opens it from any tab.
 - **Pinned blocks** show first, e.g. tyre pressures.
 - **Linked from tasks:** opening "Tyre pressures – check" shows the pressures.
 
@@ -80,8 +81,8 @@ and page) already filled in. From there:
   steps to the "Engine oil and filter" task.
 - After saving, the viewer comes back at the same page with a short "Added"
   note, so several things can be taken from one page in a row.
-- The Notebook tab lists the vehicle's manuals under the search box, so they
-  open in one tap without bookmarking anything first.
+- The Notebook tab lists the vehicle's manuals first in the row of section
+  chips, so they open in one tap without bookmarking anything first.
 
 **2. Import a pack.** A pack is a small file that holds notebook content
 (sections, blocks, images) and, optionally, maintenance tasks. Its items use

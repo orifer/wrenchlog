@@ -55,9 +55,13 @@
 					<div class="title">
 						<h2>{v.name}</h2>
 						<p class="muted small">
-							{TYPE_NAMES[v.type]}{#if v.ownedSince}
-								· since {v.ownedSince.slice(0, 4)}{/if}{#if v.taskCount === 0}
-								· no tasks yet{/if}
+							{[
+								TYPE_NAMES[v.type],
+								v.ownedSince && `since ${v.ownedSince.slice(0, 4)}`,
+								v.taskCount === 0 && 'no tasks yet'
+							]
+								.filter(Boolean)
+								.join(' · ')}
 						</p>
 					</div>
 					{#if v.currentKm !== undefined}
@@ -66,10 +70,11 @@
 						</div>
 					{/if}
 				</div>
-				{#if v.counts.overdue || v.counts.soon}
+				{#if v.counts.overdue || v.counts.soon || v.parts}
 					<div class="chips">
 						{#if v.counts.overdue}<span class="chip overdue">{v.counts.overdue} overdue</span>{/if}
 						{#if v.counts.soon}<span class="chip soon">{v.counts.soon} due soon</span>{/if}
+						{#if v.parts}<span class="chip {v.parts.level}">{v.parts.text}</span>{/if}
 					</div>
 				{/if}
 				{#if v.next}
@@ -79,8 +84,8 @@
 				{/if}
 			</a>
 			{#if v.taskCount === 0}
-				<Button block href={resolve('/v/[slug]/tasks/new', { slug: v.slug })}>
-					Add first task
+				<Button block href={resolve('/v/[slug]/(tabs)', { slug: v.slug })}>
+					Set up its schedule
 				</Button>
 			{/if}
 		</article>

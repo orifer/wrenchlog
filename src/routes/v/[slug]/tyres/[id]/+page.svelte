@@ -2,6 +2,7 @@
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TyreForm } from '#lib';
+	import { tyrePositions } from '#lib/domain/components.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -20,6 +21,7 @@
 			errors={form?.errors}
 			distance={data.units.distance}
 			today={data.today}
+			positions={tyrePositions(data.file.vehicle.type)}
 			editing
 			action="?/save"
 		/>

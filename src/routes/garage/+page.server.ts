@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { componentAlerts } from '#lib/domain/components.js';
 import { overview } from '#lib/domain/overview.js';
 import { readForm } from '#lib/server/form.js';
 import { getSettings } from '#lib/server/settings.js';
@@ -12,6 +13,7 @@ export const load: PageServerLoad = async () => {
 	const today = todayHere();
 	const cards = vehicles.map(({ slug, file }) => {
 		const o = overview(file, settings.schedule, today);
+		const alerts = componentAlerts(file, today);
 		return {
 			slug,
 			name: file.vehicle.name,
@@ -21,6 +23,14 @@ export const load: PageServerLoad = async () => {
 			currentKm: o.currentKm,
 			counts: o.counts,
 			taskCount: file.tasks.length,
+			// Old tyres and low batteries: one chip, red if any wants action now.
+			parts: alerts.length
+				? {
+						level: alerts[0].level,
+						text:
+							alerts.length === 1 ? alerts[0].short : `Tyres & battery: ${alerts.length} to check`
+					}
+				: null,
 			next: o.next
 				? {
 						name: o.next.task.name,

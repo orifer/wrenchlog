@@ -8,6 +8,9 @@
 	let { data, children }: LayoutProps = $props();
 
 	const o = $derived(data.overview);
+	const notebook = $derived(resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }));
+	// The Notebook has the search field itself.
+	const onNotebook = $derived(page.url.pathname === notebook);
 	const tabs = $derived([
 		{
 			href: resolve('/v/[slug]/(tabs)', { slug: data.slug }),
@@ -16,7 +19,7 @@
 			badgeLabel: `${o.counts.overdue} overdue`
 		},
 		{ href: resolve('/v/[slug]/(tabs)/history', { slug: data.slug }), label: 'History' },
-		{ href: resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }), label: 'Notebook' },
+		{ href: notebook, label: 'Notebook' },
 		{ href: resolve('/v/[slug]/(tabs)/more', { slug: data.slug }), label: 'More' }
 	]);
 </script>
@@ -38,10 +41,27 @@
 					)}{#if o.currentKmStale && o.currentKmDate}<span class="stale">
 							on {formatDate(o.currentKmDate)}
 						</span>{/if}{:else}Odometer not set{/if}
-				{#if o.kmPerDay}· ≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
-					{data.units.distance}/month{/if}
+				{#if o.kmPerDay}<span class="rate">
+						· ≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
+						{data.units.distance}/month
+					</span>{/if}
 			</p>
 		</div>
+		{#if !onNotebook}
+			<a class="search" href="{notebook}?search" aria-label="Search">
+				<svg
+					width="20"
+					height="20"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.2"
+					aria-hidden="true"
+				>
+					<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+				</svg>
+			</a>
+		{/if}
 		<a class="update-km" href={resolve('/v/[slug]/km', { slug: data.slug })}>
 			{data.units.distance === 'mi' ? 'Update miles' : 'Update km'}
 		</a>
@@ -77,6 +97,10 @@
 		min-height: 100dvh;
 	}
 
+	.rate {
+		white-space: nowrap;
+	}
+
 	.stale {
 		margin-left: 0.3em;
 		color: var(--soon-ink);
@@ -94,7 +118,20 @@
 	}
 
 	.who {
+		flex: 1;
 		min-width: 0;
+	}
+
+	.search {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--touch);
+		height: var(--touch);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		background: var(--surface);
+		color: var(--text);
 	}
 
 	.name {
@@ -108,6 +145,9 @@
 		color: var(--text);
 		text-decoration: none;
 		overflow-wrap: anywhere;
+		/* A taller target without moving anything. */
+		padding-block: 8px;
+		margin-block: -8px;
 	}
 
 	.update-km {

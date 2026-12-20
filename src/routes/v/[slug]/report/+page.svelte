@@ -54,4 +54,20 @@
 		padding: 0;
 		margin: 0;
 	}
+
+	.check {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		min-height: var(--touch);
+		cursor: pointer;
+	}
+
+	.check input {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		margin: 0;
+		accent-color: var(--accent);
+	}
 </style>

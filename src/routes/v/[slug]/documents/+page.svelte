@@ -211,11 +211,6 @@
 		font-weight: 600;
 	}
 
-	input[type='file'] {
-		min-height: var(--touch);
-		font: inherit;
-	}
-
 	.message {
 		font-size: var(--text-xs);
 		color: var(--muted);

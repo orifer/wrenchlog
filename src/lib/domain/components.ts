@@ -3,7 +3,13 @@
  * gone, and whether a battery's last reading looks low.
  */
 
-import type { Battery, BatteryReading, Tyre, VehicleFile } from '../schemas/vehicle.js';
+import type {
+	Battery,
+	BatteryReading,
+	Tyre,
+	VehicleFile,
+	VehicleType
+} from '../schemas/vehicle.js';
 import { addDays, daysBetween } from './dates.js';
 
 /** Tyres older than this get a warning: rubber hardens with age, whatever the tread. */
@@ -54,13 +60,40 @@ export function tyreKm(tyre: Tyre, currentKm: number | undefined): number | unde
 	return Math.max(0, end - tyre.fittedKm);
 }
 
-const POSITION_ORDER = ['front', 'rear'];
+/** The places a tyre goes, by vehicle type. "Other…" on the form takes anything else. */
+const POSITIONS = {
+	motorcycle: ['Front', 'Rear'],
+	car: ['Front left', 'Front right', 'Rear left', 'Rear right', 'Spare'],
+	other: ['Front', 'Rear']
+} as const satisfies Record<VehicleType, readonly string[]>;
+
+export function tyrePositions(type: VehicleType): readonly string[] {
+	return POSITIONS[type];
+}
+
+/** Every position the form offers, whatever the vehicle. */
+export const ALL_TYRE_POSITIONS: readonly string[] = [...new Set(Object.values(POSITIONS).flat())];
+
+/** The positions a new set usually covers: the wheels, not the spare. */
+export function setPositions(type: VehicleType): readonly string[] {
+	return tyrePositions(type).filter((p) => p !== 'Spare');
+}
+
+const POSITION_ORDER = [
+	'front',
+	'front left',
+	'front right',
+	'rear',
+	'rear left',
+	'rear right',
+	'spare'
+];
 function positionRank(position: string): number {
-	const i = POSITION_ORDER.indexOf(position.toLowerCase());
+	const i = POSITION_ORDER.indexOf(position.trim().toLowerCase());
 	return i === -1 ? POSITION_ORDER.length : i;
 }
 
-/** Tyres on the vehicle (front first) and earlier ones (latest removed first). */
+/** Tyres on the vehicle (front first, spare last) and earlier ones (latest removed first). */
 export function tyreLists(file: VehicleFile): { fitted: Tyre[]; removed: Tyre[] } {
 	const fitted = file.tyres
 		.filter((t) => !t.removedDate)
@@ -97,15 +130,64 @@ export function batteryLists(file: VehicleFile): { fitted: Battery[]; removed: B
 	};
 }
 
-/** Things to look at: old tyres and low batteries still on the vehicle. */
-export function componentWarnings(file: VehicleFile, today: string): number {
-	const { fitted } = tyreLists(file);
-	const tyres = fitted.filter((t) => (tyreAge(t, today)?.level ?? 'ok') !== 'ok').length;
-	const batteries = batteryLists(file).fitted.filter((b) => {
+/**
+ * Something on the vehicle to look at: an old tyre or a low battery. Like a
+ * task, "soon" is the due-soon colour (check it) and "overdue" red (act now).
+ */
+export interface ComponentAlert {
+	kind: 'tyre' | 'battery';
+	id: string;
+	level: 'soon' | 'overdue';
+	/** "Rear tyre · 7 years old" */
+	title: string;
+	/** What to do about it. */
+	advice: string;
+	/** For a chip: "Rear tyre: replace". */
+	short: string;
+}
+
+/** Old tyres and low batteries still on the vehicle, the urgent ones first. */
+export function componentAlerts(file: VehicleFile, today: string): ComponentAlert[] {
+	const alerts: ComponentAlert[] = [];
+	for (const t of tyreLists(file).fitted) {
+		const age = tyreAge(t, today);
+		if (!age || age.level === 'ok') continue;
+		const replace = age.level === 'replace';
+		alerts.push({
+			kind: 'tyre',
+			id: t.id,
+			level: replace ? 'overdue' : 'soon',
+			title: `${t.position} tyre · ${age.years} years old`,
+			advice: replace
+				? 'Ten years or more: replace it, whatever the tread.'
+				: `Over ${TYRE_AGE_WARN_YEARS} years: check the sidewalls and tread for cracks.`,
+			short: `${t.position} tyre: ${replace ? 'replace' : 'check'}`
+		});
+	}
+	for (const b of batteryLists(file).fitted) {
 		const last = sortedReadings(b).at(-1);
-		return last !== undefined && charge(last.volts) !== 'good';
-	}).length;
-	return tyres + batteries;
+		if (!last) continue;
+		const state = charge(last.volts);
+		if (state === 'good') continue;
+		const flat = state === 'flat';
+		alerts.push({
+			kind: 'battery',
+			id: b.id,
+			level: flat ? 'overdue' : 'soon',
+			title: `Battery · ${last.volts.toFixed(2)} V`,
+			advice: flat
+				? 'Flat: charge it now, it may not recover.'
+				: `Below ${BATTERY_LOW_VOLTS} V resting: give it a charge.`,
+			short: flat ? 'Battery flat' : 'Battery low'
+		});
+	}
+	// Stable: tyres before the battery within a level.
+	return alerts.sort((a, b) => (a.level === b.level ? 0 : a.level === 'overdue' ? -1 : 1));
+}
+
+/** How many things to look at: old tyres and low batteries still on the vehicle. */
+export function componentWarnings(file: VehicleFile, today: string): number {
+	return componentAlerts(file, today).length;
 }
 
 /** A newer fitting replaces what's in use; an older one is only history. */
@@ -132,6 +214,31 @@ export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id'>): void {
 		if (fitted.fittedKm !== undefined && (old.fittedKm ?? 0) <= fitted.fittedKm)
 			old.removedKm = fitted.fittedKm;
 	}
+}
+
+/** "Front left" → "front": the axle a side position is on. */
+function axleOf(position: string): string | undefined {
+	return /^(front|rear) (left|right)$/i.exec(position.trim())?.[1].toLowerCase();
+}
+
+/**
+ * Fitting a set: each tyre takes over its own position. A tyre recorded for a
+ * whole axle ("Front") comes off too when the set covers both sides of it.
+ */
+export function fitSet(tyres: Tyre[], set: Omit<Tyre, 'id'>[], newId: () => string): void {
+	for (const fitted of set) takeOverTyre(tyres, fitted);
+	const sides = new Map<string, Set<string>>();
+	for (const fitted of set) {
+		const axle = axleOf(fitted.position);
+		if (!axle || fitted.removedDate) continue;
+		sides.set(axle, (sides.get(axle) ?? new Set()).add(fitted.position.trim().toLowerCase()));
+	}
+	const first = set[0];
+	for (const [axle, both] of sides) {
+		if (both.size < 2 || !first) continue;
+		takeOverTyre(tyres, { ...first, position: axle });
+	}
+	for (const fitted of set) tyres.push({ id: newId(), ...fitted });
 }
 
 /** A battery fitted takes over from the one in use, unless it's older or already out. */

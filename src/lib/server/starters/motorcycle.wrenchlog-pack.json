@@ -1,0 +1,141 @@
+{
+	"format": "wrenchlog-pack",
+	"formatVersion": 2,
+	"pack": {
+		"id": "wrenchlog-starter-motorcycle",
+		"name": "Starter schedule: motorcycle",
+		"version": "1",
+		"description": "Common jobs for a motorcycle with round, generic intervals. Take what fits, then set each interval from your owner's manual."
+	},
+	"documents": [],
+	"groups": [
+		{
+			"id": "engine",
+			"name": "Engine"
+		},
+		{
+			"id": "drive",
+			"name": "Chain and wheels"
+		},
+		{
+			"id": "brakes",
+			"name": "Brakes"
+		},
+		{
+			"id": "general",
+			"name": "General"
+		}
+	],
+	"tasks": [
+		{
+			"id": "oil",
+			"groupId": "engine",
+			"name": "Engine oil and filter",
+			"intervalKm": 10000,
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "oil-level",
+			"groupId": "engine",
+			"name": "Oil level",
+			"intervalKm": 1000,
+			"intervalMonths": 1,
+			"notes": "Engine warm, bike upright, after a few minutes' rest."
+		},
+		{
+			"id": "air-filter",
+			"groupId": "engine",
+			"name": "Air filter",
+			"intervalKm": 18000,
+			"intervalMonths": 24,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "plugs",
+			"groupId": "engine",
+			"name": "Spark plugs",
+			"intervalKm": 24000,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "valves",
+			"groupId": "engine",
+			"name": "Valve clearances",
+			"intervalKm": 24000,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "coolant",
+			"groupId": "engine",
+			"name": "Coolant",
+			"intervalMonths": 36,
+			"notes": "Only for a liquid-cooled engine. A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "chain-lube",
+			"groupId": "drive",
+			"name": "Chain: clean and lube",
+			"intervalKm": 800,
+			"intervalMonths": 1,
+			"notes": "Sooner after rain or a wash. Skip it for a belt or shaft drive."
+		},
+		{
+			"id": "chain-slack",
+			"groupId": "drive",
+			"name": "Chain: slack and wear",
+			"intervalKm": 1500,
+			"intervalMonths": 2,
+			"notes": "Skip it for a belt or shaft drive."
+		},
+		{
+			"id": "tyres",
+			"groupId": "drive",
+			"name": "Tyres: pressures and tread",
+			"intervalMonths": 1,
+			"notes": "Cold tyres. Wrenchlog warns about tyre age under More → Tyres & battery."
+		},
+		{
+			"id": "fork-oil",
+			"groupId": "drive",
+			"name": "Fork oil",
+			"intervalKm": 30000,
+			"intervalMonths": 36,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "pads",
+			"groupId": "brakes",
+			"name": "Brake pads",
+			"intervalKm": 5000,
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "brake-fluid",
+			"groupId": "brakes",
+			"name": "Brake fluid",
+			"intervalMonths": 24,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "battery",
+			"groupId": "general",
+			"name": "Battery voltage",
+			"intervalMonths": 3,
+			"notes": "Resting voltage, a few hours after riding. Log it under More → Tyres & battery."
+		},
+		{
+			"id": "lights",
+			"groupId": "general",
+			"name": "Lights, horn and indicators",
+			"intervalMonths": 3,
+			"notes": "A quick walk round before a ride."
+		}
+	],
+	"sections": [],
+	"blocks": [],
+	"parts": [],
+	"tools": [],
+	"images": []
+}

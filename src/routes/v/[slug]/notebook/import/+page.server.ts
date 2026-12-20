@@ -9,6 +9,7 @@ import {
 	readPack,
 	type Choices
 } from '#lib/server/packs.js';
+import { isStarter, STARTERS } from '#lib/server/starters.js';
 import { MAX_FORM_IMPORT_BYTES } from '#lib/server/transfer.js';
 import { changeVehicle } from '#lib/server/vehicle-page.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -66,6 +67,14 @@ export const actions: Actions = {
 			throw error;
 		}
 		const token = await stagePack(params.slug, text);
+		redirect(303, `/v/${params.slug}/notebook/import?pack=${token}`);
+	},
+
+	/** A starter schedule that comes with the app, through the same preview. */
+	starter: async ({ request, params }) => {
+		const kind = textOf((await request.formData()).get('kind'));
+		if (!isStarter(kind)) return fail(400, { error: 'No such starter schedule' });
+		const token = await stagePack(params.slug, STARTERS[kind]);
 		redirect(303, `/v/${params.slug}/notebook/import?pack=${token}`);
 	},
 

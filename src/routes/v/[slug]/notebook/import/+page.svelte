@@ -73,7 +73,9 @@
 		<div class="done stack">
 			<p role="status">
 				<strong>Imported from “{form.packName}”.</strong>
-				{d.added} block{d.added === 1 ? '' : 's'} added, {d.updated} updated.
+				{#if d.added || d.updated || !(d.tasksAdded || d.tasksLinked || d.tasksUpdated)}
+					{d.added} block{d.added === 1 ? '' : 's'} added, {d.updated} updated.
+				{/if}
 				{#if d.tasksAdded || d.tasksLinked || d.tasksUpdated}
 					Tasks: {d.tasksAdded} added, {d.tasksLinked} linked to yours, {d.tasksUpdated} updated.
 				{/if}
@@ -84,7 +86,15 @@
 						: 's'} added.
 				{/if}
 			</p>
-			<div><Button href={notebook} variant="primary">Open the notebook</Button></div>
+			<div>
+				{#if d.added || d.updated}
+					<Button href={notebook} variant="primary">Open the notebook</Button>
+				{:else}
+					<Button href={resolve('/v/[slug]/(tabs)', { slug: data.slug })} variant="primary">
+						See what's due
+					</Button>
+				{/if}
+			</div>
 		</div>
 	{:else if plan && groups && data.token}
 		<form
@@ -147,6 +157,11 @@
 											<option value="skip">Don't take it</option>
 										</select>
 									</label>
+									{#if t.guessed && taskMap[t.itemId] === t.localId}
+										<p class="guess small">
+											Picked because the names are alike. Check it's the same job.
+										</p>
+									{/if}
 									{#if taskMap[t.itemId] && taskMap[t.itemId] !== 'new' && taskMap[t.itemId] !== 'skip'}
 										<label class="check small">
 											<input type="checkbox" name="interval:{t.itemId}" />
@@ -326,6 +341,10 @@
 </main>
 
 <style>
+	.guess {
+		color: var(--soon-ink);
+	}
+
 	.page {
 		gap: var(--space-4);
 	}

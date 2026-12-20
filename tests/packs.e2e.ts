@@ -122,3 +122,55 @@ test('a pack task links to your task with the same name by default', async ({ pa
 	await page.getByRole('button', { name: 'Import' }).click();
 	await expect(page.getByRole('status')).toContainText('0 added, 1 linked to yours');
 });
+
+test('a pack task suggests your task when the names mostly match', async ({ page }, info) => {
+	const v = await newVehicle(page, info.project.name);
+	await page.goto(`${v}/tasks/new`);
+	await page.getByLabel('Name').fill('Engine oil and filter – renew');
+	await page.getByLabel('Every', { exact: true }).fill('6000');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page).not.toHaveURL(/\/tasks\/new/);
+
+	await preview(page, v, EXAMPLE);
+	const menu = page.getByLabel('What to do with Engine oil and filter');
+	await expect(menu.locator('option:checked')).toHaveText(
+		"It's my task “Engine oil and filter – renew”"
+	);
+	await expect(page.getByText(/Picked because the names are alike/)).toBeVisible();
+	await menu.selectOption('new');
+	await expect(page.getByText(/Picked because the names are alike/)).toBeHidden();
+});
+
+test('a new vehicle can start from the starter schedule, taking only some tasks', async ({
+	page
+}, info) => {
+	const v = await newVehicle(page, info.project.name);
+	await expect(page.getByRole('heading', { name: 'No tasks yet' })).toBeVisible();
+	await page.getByRole('button', { name: 'Use the starter schedule' }).click();
+	await expect(page).toHaveURL(/\/notebook\/import\?pack=/);
+	await expect(page.getByRole('heading', { name: 'Starter schedule: motorcycle' })).toBeVisible();
+
+	// Leave the fork oil out.
+	await page.getByLabel('What to do with Fork oil').selectOption('skip');
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('status')).toContainText('13 added');
+	await expect(page.getByRole('status')).not.toContainText('blocks');
+	await page.getByRole('link', { name: "See what's due" }).click();
+	await expect(page).toHaveURL(new RegExp(`${v}$`));
+	await expect(page.getByRole('heading', { name: 'No tasks yet' })).toHaveCount(0);
+
+	await page.goto(`${v}/tasks`);
+	await expect(page.getByRole('link', { name: /Chain: clean and lube/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: /Fork oil/ })).toHaveCount(0);
+});
+
+test('a vehicle of another kind is offered both starters', async ({ page }, info) => {
+	await page.goto('/garage/new');
+	await page.getByRole('radio', { name: 'Other' }).check();
+	await page.getByLabel('Name').fill(`Starters ${info.project.name} ${Date.now().toString(36)}`);
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	await expect(page.getByRole('button', { name: 'Motorcycle starter' })).toBeVisible();
+	await page.getByRole('button', { name: 'Car starter' }).click();
+	await expect(page.getByRole('heading', { name: 'Starter schedule: car' })).toBeVisible();
+});

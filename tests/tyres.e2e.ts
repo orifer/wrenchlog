@@ -2,8 +2,9 @@ import { expect, test } from '@playwright/test';
 
 // Made-up example data only.
 test('tyres and battery: fit, age warning, replace, readings', async ({ page }, info) => {
+	const vehicleName = `Tyres ${info.project.name} ${Date.now().toString(36)}`;
 	await page.goto('/garage/new');
-	await page.getByLabel('Name').fill(`Tyres ${info.project.name} ${Date.now().toString(36)}`);
+	await page.getByLabel('Name').fill(vehicleName);
 	await page.getByLabel('Odometer now').fill('20000');
 	await page.getByRole('button', { name: 'Add vehicle' }).click();
 	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
@@ -12,6 +13,11 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await page.goto(`${v}/more`);
 	await page.getByRole('link', { name: /Tyres & battery/ }).click();
 	await expect(page.getByText('No tyres yet.')).toBeVisible();
+	// The links beside the headings are as tall as buttons.
+	for (const name of ['Fit a set', '+ Fit a battery']) {
+		const box = await page.getByRole('link', { name, exact: true }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+	}
 
 	// An old rear tyre, fitted at 15,000 km.
 	await page.getByRole('link', { name: '+ Fit a tyre' }).click();
@@ -28,6 +34,15 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await expect(tyres.getByText('Acme Grip 2')).toBeVisible();
 	await expect(tyres.getByText('5,000 km on it')).toBeVisible();
 	await expect(tyres.getByText(/check the sidewalls/)).toBeVisible();
+
+	// Status and the garage say so too, in the due-soon colour: check it.
+	await page.goto(v);
+	const parts = page.getByRole('region', { name: /Tyres & battery/ });
+	await expect(parts.getByRole('link', { name: /Rear tyre · \d+ years old/ })).toHaveClass(/soon/);
+	await page.goto('/garage');
+	const card = page.getByRole('article').filter({ hasText: vehicleName });
+	await expect(card.getByText('Rear tyre: check')).toHaveClass(/soon/);
+	await page.goto(`${v}/tyres`);
 
 	// A bad DOT code is refused.
 	await page.getByRole('link', { name: '+ Fit a tyre' }).click();
@@ -62,7 +77,69 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
 	await expect(battery.getByText('12.20 V')).toBeVisible();
 	await expect(battery.getByText(/give it a charge/)).toBeVisible();
+	await battery.getByLabel('Voltage').fill('11.8');
+	await battery.getByRole('button', { name: '+ Add a reading' }).click();
+	await expect(battery.getByText(/Flat: charge it now/)).toBeVisible();
+
+	// A flat battery is red on Status and the garage.
+	await page.goto(v);
+	await expect(
+		page
+			.getByRole('region', { name: /Tyres & battery/ })
+			.getByRole('link', { name: /Battery · 11.80 V/ })
+	).toHaveClass(/overdue/);
+	await page.goto('/garage');
+	await expect(card.getByText('Battery flat')).toHaveClass(/overdue/);
 
 	await page.goto(`${v}/more`);
 	await expect(page.getByRole('link', { name: /Tyres & battery/ })).toContainText('1 to check');
+});
+
+test('a car: four wheels and a spare, and fitting a set', async ({ page }, info) => {
+	await page.goto('/garage/new');
+	await page.getByRole('radio', { name: 'Car' }).check();
+	await page.getByLabel('Name').fill(`Car tyres ${info.project.name} ${Date.now().toString(36)}`);
+	await page.getByLabel('Odometer now').fill('60000');
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const v = new URL(page.url()).pathname;
+
+	// One tyre on its own: the car's places are offered.
+	await page.goto(`${v}/tyres/new`);
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('radio', { name: 'Front left' })).toBeChecked();
+	await page.getByRole('radio', { name: 'Spare' }).check();
+	await page.getByLabel('Brand (optional)').fill('Spareco');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/tyres$/);
+
+	// A set on the four wheels, the spare left alone.
+	await page.getByRole('link', { name: 'Fit a set' }).click();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByRole('checkbox', { name: /Front left/ })).toBeChecked();
+	await expect(page.getByRole('checkbox', { name: /Spare/ })).not.toBeChecked();
+	await page.getByLabel('Size').first().fill('205/55 R16');
+	await page.getByLabel('DOT date').nth(1).fill('99');
+	await page.getByLabel('Brand (optional)').fill('Acme');
+	await page.getByLabel('Model (optional)').fill('Road 4');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('Use the four digits after DOT')).toBeVisible();
+	await page.getByLabel('DOT date').nth(1).fill('0126');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/tyres$/);
+
+	const tyres = page.getByRole('region', { name: 'Tyres' });
+	await expect(tyres.getByText('Acme Road 4')).toHaveCount(4);
+	await expect(tyres.getByText('Acme Road 4 · 205/55 R16')).toHaveCount(1);
+	await expect(tyres.locator('.position')).toHaveText([
+		'Front left',
+		'Front right',
+		'Rear left',
+		'Rear right',
+		'Spare'
+	]);
+
+	// Sizes carry over to the next set.
+	await page.getByRole('link', { name: 'Fit a set' }).click();
+	await expect(page.getByLabel('Size').first()).toHaveValue('205/55 R16');
 });

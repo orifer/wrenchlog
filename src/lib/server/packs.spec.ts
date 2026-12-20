@@ -7,6 +7,7 @@ import {
 	applyImport,
 	defaultChoices,
 	imageSha,
+	nameLikeness,
 	PackError,
 	packImageIds,
 	planImport,
@@ -304,5 +305,80 @@ describe('importing a pack', () => {
 		const summary = await importAll(file, pack);
 		expect(summary.added).toBe(5);
 		expect(byItem(file, 'drain-plug-torque').source).toBeUndefined();
+	});
+});
+
+describe('tasks with alike names', () => {
+	it('sees the same thing behind "renew" and "check", but not front against rear', () => {
+		expect(nameLikeness('Engine oil and filter', 'Engine oil and filter – renew')).toBe(1);
+		expect(nameLikeness('Spark plugs', 'Spark plug: replace')).toBe(1);
+		expect(nameLikeness('Brake pads', 'Front brake pads')).toBeCloseTo(2 / 3);
+		expect(nameLikeness('Front brake pads', 'Rear brake pads')).toBe(0);
+		expect(nameLikeness('Brake fluid', 'Brake pads')).toBe(0);
+		expect(nameLikeness('Coolant', 'Chain')).toBe(0);
+	});
+
+	/** A pack with these tasks, made from the example. */
+	function packWith(names: string[]): Pack {
+		const json = JSON.parse(EXAMPLE);
+		json.tasks = names.map((name, i) => ({ id: `t${i}`, name, intervalMonths: 12 }));
+		json.sections = [];
+		json.blocks = [];
+		json.parts = [];
+		json.tools = [];
+		json.images = [];
+		return readPack(JSON.stringify(json));
+	}
+
+	function bikeWith(names: string[]): VehicleFile {
+		return vehicleFileSchema.parse({
+			schemaVersion: VEHICLE_SCHEMA_VERSION,
+			vehicle: { id: 'v', type: 'motorcycle', name: 'Test bike', createdAt: T, updatedAt: T },
+			tasks: names.map((name, i) => ({
+				id: `mine${i}`,
+				groupId: null,
+				name,
+				intervalKm: 5000,
+				order: i
+			}))
+		});
+	}
+
+	it('suggests your task when the names mostly match, marked as a guess', () => {
+		const file = bikeWith(['Engine oil and filter – renew', 'Brake fluid', 'Chain']);
+		const plan = planImport(
+			file,
+			packWith(['Engine oil and filter', 'Brake pads', 'Chain']),
+			new Map()
+		);
+		expect(plan.tasks.map((t) => [t.name, t.localId, t.guessed])).toEqual([
+			['Engine oil and filter', 'mine0', true],
+			['Brake pads', undefined, undefined],
+			['Chain', 'mine2', undefined]
+		]);
+		expect(defaultChoices(plan).taskMap.get('t0')).toBe('mine0');
+	});
+
+	it('guesses nothing when two are equally close', () => {
+		const file = bikeWith(['Brake pads']);
+		const plan = planImport(file, packWith(['Front brake pads', 'Rear brake pads']), new Map());
+		expect(plan.tasks.map((t) => t.localId)).toEqual([undefined, undefined]);
+
+		const two = bikeWith(['Front brake pads – check', 'Front brake pads – renew']);
+		const plan2 = planImport(two, packWith(['Front brake pads']), new Map());
+		expect(plan2.tasks[0].localId).toBeUndefined();
+	});
+
+	it('leaves the same name to the exact match and keeps your interval when linking', async () => {
+		const file = bikeWith(['Coolant', 'Coolant – renew']);
+		const pack = packWith(['Coolant']);
+		const plan = planImport(file, pack, new Map());
+		expect(plan.tasks[0]).toMatchObject({ localId: 'mine0' });
+		expect(plan.tasks[0].guessed).toBeUndefined();
+
+		const guessed = bikeWith(['Coolant – renew']);
+		await importAll(guessed, pack);
+		expect(guessed.tasks).toHaveLength(1);
+		expect(guessed.tasks[0]).toMatchObject({ intervalKm: 5000, packRef: { itemId: 't0' } });
 	});
 });

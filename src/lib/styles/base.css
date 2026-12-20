@@ -166,3 +166,9 @@ form[data-sending] button[type='submit'] {
 	color: var(--overdue-ink);
 	border: 1px solid var(--overdue-line);
 }
+
+/* File pickers as tall as the other controls. */
+input[type='file'] {
+	min-height: var(--touch);
+	font: inherit;
+}
