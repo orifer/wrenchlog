@@ -43,13 +43,15 @@ family car.
 <p align="center"><img src="docs/images/tour-due.webp" width="880" alt="Three phone screens: the road ahead with overdue and due-soon tasks on a timeline, the systems view with engine, chassis, brakes and electrics, and the garage with two vehicles."></p>
 
 - **The road ahead** puts what's overdue at the top, then every task on a
-  timeline: in 6 days, in March, in 4,000 km. Tasks due around the same time
+  timeline: in 5 days, in March, in 4,000 km. Tasks due around the same time
   are grouped, so one trip to the garage covers them.
 - Status is always **in words**, never a coloured dot alone: "Overdue by 610
-  km", "Due in 6 days".
+  km", "Due in 5 days".
 - **A new vehicle** can start from a generic schedule for a motorcycle or a
   car: pick the tasks you want, then set their intervals from your manual.
 - **Systems** shows the vehicle at a glance, and the next check on top.
+- **The garage** lists every vehicle with what it needs next. Give each one a
+  colour so they tell apart at a glance.
 - The km a month comes from your odometer readings over the last year, so a
   winter in the garage doesn't throw the dates off.
 - **Notifications** on the phone or computer you choose: once a day, when a
