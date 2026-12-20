@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { enhance } from '#lib/enhance.js';
 	import { formatBytes, MAX_ATTACHMENT_BYTES } from '../limits';
-	import type { Attachment, Part, Tool } from '../schemas/vehicle';
+	import type { Attachment, Part, TaskGroup, Tool } from '../schemas/vehicle';
 	import { shoppingList } from '../domain/parts';
 	import { shrinkImage } from '../shrink-image';
 	import type { ScheduledTask } from '../domain/schedule';
@@ -36,9 +36,12 @@
 		attachments = [],
 		removing = [],
 		parts = [],
-		tools = []
+		tools = [],
+		groups = []
 	}: {
 		items: ScheduledTask[];
+		/** The task groups, to list the other tasks under them as the part form does. */
+		groups?: TaskGroup[];
 		values: Record<string, string>;
 		ticked: string[];
 		errors?: Record<string, string>;
@@ -108,6 +111,20 @@
 				(i.task.active || ticked.includes(i.task.id))
 		)
 	);
+	/** The other tasks under their groups, in the schedule's order; tasks without a group last. */
+	const otherGroups = $derived.by(() => {
+		const known = new Set(groups.map((g) => g.id));
+		const sorted = [...others].sort((a, b) => a.task.order - b.task.order);
+		return [
+			...[...groups]
+				.sort((a, b) => a.order - b.order)
+				.map((g) => ({ name: g.name, items: sorted.filter((i) => i.task.groupId === g.id) })),
+			{
+				name: 'Other',
+				items: sorted.filter((i) => i.task.groupId === null || !known.has(i.task.groupId))
+			}
+		].filter((g) => g.items.length);
+	});
 	// Keep other tasks visible when one of them is ticked.
 	// svelte-ignore state_referenced_locally
 	const othersOpen = others.some((i) => ticked.includes(i.task.id)) || due.length === 0;
@@ -182,9 +199,12 @@
 		{#if others.length}
 			<details open={othersOpen}>
 				<summary>{due.length ? 'Other tasks' : 'Tasks'} · {others.length}</summary>
-				<ul class="tasks">
-					{#each others as item (item.task.id)}{@render taskRow(item)}{/each}
-				</ul>
+				{#each otherGroups as g (g.name)}
+					{#if groups.length}<h3 class="label group">{g.name}</h3>{/if}
+					<ul class="tasks">
+						{#each g.items as item (item.task.id)}{@render taskRow(item)}{/each}
+					</ul>
+				{/each}
 			</details>
 		{/if}
 		<ShoppingList list={shopping} {currency} />
@@ -442,5 +462,9 @@
 	.message.error {
 		color: var(--overdue-ink);
 		margin: 0;
+	}
+
+	.group {
+		margin-top: var(--space-3);
 	}
 </style>

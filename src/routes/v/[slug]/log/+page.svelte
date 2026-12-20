@@ -22,6 +22,7 @@
 			slug={data.slug}
 			distance={data.units.distance}
 			items={data.overview.items}
+			groups={data.file.groups}
 			values={form?.values ?? data.values}
 			ticked={form?.ticked ?? data.ticked}
 			errors={form?.errors}
