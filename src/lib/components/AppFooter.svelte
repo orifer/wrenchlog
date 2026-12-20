@@ -17,13 +17,16 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: var(--space-1);
-		padding: var(--space-6) var(--space-4);
+		gap: 0;
+		padding: var(--space-6) var(--space-4) var(--space-5);
 		color: var(--muted);
 		font-size: var(--text-xs);
 	}
 
 	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
 		color: var(--muted);
 	}
 </style>

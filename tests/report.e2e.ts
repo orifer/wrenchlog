@@ -19,6 +19,11 @@ test('report: open and download the service history', async ({ page }, info) => 
 	await page.goto(`${v}/more`);
 	await page.getByRole('link', { name: /Service history report/ }).click();
 	await expect(page.getByRole('heading', { name: 'Service history report' })).toBeVisible();
+	// The options are as easy to tap as the buttons.
+	for (const option of ['Costs', 'Notes on each service', /The full VIN/]) {
+		const box = await page.locator('label', { hasText: option }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+	}
 
 	// Opens in a new tab, VIN masked by default.
 	const [report] = await Promise.all([

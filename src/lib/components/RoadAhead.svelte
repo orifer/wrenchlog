@@ -337,6 +337,11 @@
 	}
 
 	.card li a {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		min-height: 40px;
 		color: var(--text);
 		font-weight: 500;
 		text-decoration: none;

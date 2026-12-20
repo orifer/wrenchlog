@@ -256,6 +256,13 @@
 		text-decoration: none;
 	}
 
+	/* The battery's name opens it: as tall as a button. */
+	a.top {
+		align-items: center;
+		min-height: var(--touch);
+		margin-block: calc(var(--space-2) * -1);
+	}
+
 	.position {
 		font-size: var(--text-xs);
 		font-weight: 600;

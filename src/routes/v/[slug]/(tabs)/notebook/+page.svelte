@@ -9,6 +9,12 @@
 
 	let { data }: PageProps = $props();
 
+	let searchField = $state<HTMLInputElement>();
+	// Arriving from the search button in the header: ready to type.
+	$effect(() => {
+		if (page.url.searchParams.has('search')) searchField?.focus();
+	});
+
 	const file = $derived(data.file);
 	const here = $derived(resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }));
 	const query = $derived(page.url.searchParams.get('q')?.trim() ?? '');
@@ -55,36 +61,36 @@
 </svelte:head>
 
 <main class="page">
+	<h1 class="visually-hidden">Notebook</h1>
 	<div class="head">
-		<h1 class="screen-title">Notebook</h1>
+		<form method="GET" action={here} class="search" role="search">
+			<label for="notebook-search" class="visually-hidden">
+				Search the notebook, tasks and history
+			</label>
+			<svg
+				width="18"
+				height="18"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.2"
+				aria-hidden="true"
+			>
+				<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+			</svg>
+			<input
+				id="notebook-search"
+				type="search"
+				name="q"
+				value={query}
+				placeholder="Search everything"
+				autocomplete="off"
+				enterkeyhint="search"
+				bind:this={searchField}
+			/>
+		</form>
 		<Button href={addHref} variant="primary">+ Add block</Button>
 	</div>
-
-	<form method="GET" action={here} class="search" role="search">
-		<label for="notebook-search" class="visually-hidden">
-			Search the notebook, tasks and history
-		</label>
-		<svg
-			width="18"
-			height="18"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2.2"
-			aria-hidden="true"
-		>
-			<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-		</svg>
-		<input
-			id="notebook-search"
-			type="search"
-			name="q"
-			value={query}
-			placeholder="Search everything"
-			autocomplete="off"
-			enterkeyhint="search"
-		/>
-	</form>
 
 	{#if results}
 		{@const count =
@@ -187,30 +193,31 @@
 			</section>
 		{/if}
 	{:else}
-		<nav class="manuals" aria-label="Manuals">
-			{#each data.file.documents as d (d.id)}
-				<a href={resolve('/v/[slug]/documents/[id]', { slug: data.slug, id: d.id })}>
-					<span class="pdf" aria-hidden="true">PDF</span>
-					<span class="doc-title">{d.title}</span>
-					<span class="muted small num">{d.pageCount} p.</span>
-				</a>
-			{/each}
-			<a class="all" href={resolve('/v/[slug]/documents', { slug: data.slug })}>
-				{data.file.documents.length ? 'Manuals' : '+ Upload a manual'}
-			</a>
-		</nav>
-
-		{#if chips.length > 1}
-			<nav class="chips" aria-label="Sections">
-				{#each chips as c (c.value)}
-					<a
-						href="{here}{c.value ? `?view=${c.value}` : ''}"
-						aria-current={view === c.value ? 'page' : undefined}
-					>
-						{c.label}
-					</a>
-				{/each}
-			</nav>
+		{#if data.file.documents.length || chips.length > 1}
+			<div class="chip-row">
+				{#if data.file.documents.length}
+					<nav class="manuals" aria-label="Manuals">
+						{#each data.file.documents as d (d.id)}
+							<a href={resolve('/v/[slug]/documents/[id]', { slug: data.slug, id: d.id })}>
+								<span class="pdf" aria-hidden="true">PDF</span>
+								<span class="doc-title">{d.title}</span>
+							</a>
+						{/each}
+					</nav>
+				{/if}
+				{#if chips.length > 1}
+					<nav class="chips" aria-label="Sections">
+						{#each chips as c (c.value)}
+							<a
+								href="{here}{c.value ? `?view=${c.value}` : ''}"
+								aria-current={view === c.value ? 'page' : undefined}
+							>
+								{c.label}
+							</a>
+						{/each}
+					</nav>
+				{/if}
+			</div>
 		{/if}
 
 		{#if file.blocks.length === 0}
@@ -244,41 +251,48 @@
 			</ul>
 		{/if}
 
-		<p class="small">
+		<nav class="more" aria-label="Notebook tools">
 			<a href={resolve('/v/[slug]/notebook/sections', { slug: data.slug })}>Sections</a>
-			<span class="muted">· rename, reorder, add</span>
-			<span class="muted">·</span>
+			<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
+				{data.file.documents.length ? 'Manuals' : '+ Upload a manual'}
+			</a>
 			<a href={resolve('/v/[slug]/notebook/import', { slug: data.slug })}>Import a pack</a>
-		</p>
+		</nav>
 	{/if}
 </main>
 
 <style>
-	.manuals {
+	.chip-row {
 		display: flex;
 		gap: var(--space-2);
 		overflow-x: auto;
+		scrollbar-width: none;
 		-webkit-overflow-scrolling: touch;
+		margin: 0 calc(-1 * var(--space-4));
+		padding: 0 var(--space-4);
+	}
+
+	.manuals,
+	.chips {
+		display: flex;
+		flex: none;
+		gap: var(--space-2);
 	}
 
 	.manuals a {
-		display: flex;
-		flex-shrink: 0;
+		display: inline-flex;
+		flex: none;
 		align-items: center;
 		gap: var(--space-2);
-		max-width: 80%;
-		min-height: 44px;
-		padding: var(--space-2) var(--space-3);
+		max-width: 16rem;
+		min-height: var(--touch);
+		padding: 0 var(--space-3);
 		border: 1px solid var(--line);
-		border-radius: var(--radius-lg);
+		border-radius: var(--radius-sm);
 		background: var(--surface);
 		color: var(--text);
+		font-size: var(--text-sm);
 		text-decoration: none;
-	}
-
-	.manuals .all {
-		color: var(--accent-text);
-		font-weight: 600;
 	}
 
 	.pdf {
@@ -301,19 +315,12 @@
 	.head {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
-	}
-
-	.screen-title {
-		font-family: var(--font-head);
-		font-size: var(--text-xl);
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.02em;
+		gap: var(--space-2);
 	}
 
 	.search {
+		flex: 1;
+		min-width: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -339,20 +346,11 @@
 		outline: none;
 	}
 
-	.chips {
-		display: flex;
-		gap: var(--space-2);
-		overflow-x: auto;
-		scrollbar-width: none;
-		margin: 0 calc(-1 * var(--space-4));
-		padding: 0 var(--space-4);
-	}
-
 	.chips a {
 		flex: none;
 		display: inline-flex;
 		align-items: center;
-		min-height: 36px;
+		min-height: var(--touch);
 		padding: 0 var(--space-3);
 		border-radius: var(--radius-sm);
 		border: 1px solid var(--line);
@@ -400,6 +398,25 @@
 		min-height: 52px;
 		padding: var(--space-2) var(--space-4);
 		color: var(--text);
+		text-decoration: none;
+	}
+
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.more a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--touch);
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		color: var(--accent-text);
+		font-size: var(--text-sm);
+		font-weight: 600;
 		text-decoration: none;
 	}
 

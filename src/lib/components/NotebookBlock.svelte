@@ -231,7 +231,7 @@
 	{/if}
 
 	{#if !card && block.source}
-		<p class="small muted">
+		<p class="small muted source">
 			From
 			{#if source && documentHref}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths -->
@@ -475,5 +475,12 @@
 		border: 1px solid var(--line);
 		font-size: var(--text-xs);
 		color: var(--muted);
+	}
+
+	/* As tall as a button, without moving the line. */
+	.source a {
+		display: inline-block;
+		padding-block: 12px;
+		margin-block: -12px;
 	}
 </style>

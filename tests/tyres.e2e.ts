@@ -13,6 +13,11 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await page.goto(`${v}/more`);
 	await page.getByRole('link', { name: /Tyres & battery/ }).click();
 	await expect(page.getByText('No tyres yet.')).toBeVisible();
+	// The links beside the headings are as tall as buttons.
+	for (const name of ['Fit a set', '+ Fit a battery']) {
+		const box = await page.getByRole('link', { name, exact: true }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+	}
 
 	// An old rear tyre, fitted at 15,000 km.
 	await page.getByRole('link', { name: '+ Fit a tyre' }).click();
