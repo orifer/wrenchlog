@@ -166,6 +166,17 @@ export const dotCode = z
  * A tyre, on the vehicle or taken off. Removed tyres stay as history.
  * Distances in km.
  */
+/** As many tread readings as a tyre's record keeps. */
+export const MAX_TREAD_READINGS = 1000;
+
+/** A tread depth measured in the main groove. */
+export const treadReadingSchema = z.object({
+	id,
+	date: isoDate,
+	mm: z.number().min(0).max(30),
+	note: text(200).optional()
+});
+
 export const tyreSchema = z.object({
 	id,
 	/** "Front", "Rear", or your own: "Front left", "Spare". */
@@ -179,7 +190,9 @@ export const tyreSchema = z.object({
 	removedDate: isoDate.optional(),
 	removedKm: km.optional(),
 	/** Wear, pressures you like, punctures… */
-	notes: text(5000).default('')
+	notes: text(5000).default(''),
+	/** Tread depths measured over its life. */
+	tread: z.array(treadReadingSchema).max(MAX_TREAD_READINGS).default([])
 });
 
 /** As many readings as a battery's record keeps. */
@@ -273,6 +286,7 @@ export type Tool = z.infer<typeof toolSchema>;
 export type Tyre = z.infer<typeof tyreSchema>;
 export type Battery = z.infer<typeof batterySchema>;
 export type BatteryReading = z.infer<typeof batteryReadingSchema>;
+export type TreadReading = z.infer<typeof treadReadingSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type VehicleType = Vehicle['type'];
 export type VehicleFile = z.infer<typeof vehicleFileSchema>;

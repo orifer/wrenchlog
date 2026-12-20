@@ -166,6 +166,7 @@ Shown in More → Tyres & battery.
 | `fittedDate`, `fittedKm` | Optional. The km on it are counted from `fittedKm` |
 | `removedDate`, `removedKm` | Set when it came off. Fitting a new tyre in the same position fills them in for the old one |
 | `notes` | Wear notes |
+| `tread` | Tread depths measured over its life (schema version 8): `id`, `date`, `mm`, `note`, at most 1,000. The tyre's page draws them as a trend line; the card and the report show the last one. No warning comes from them |
 
 ### Battery
 A battery in the vehicle, or taken out (schema version 6).
@@ -175,7 +176,7 @@ A battery in the vehicle, or taken out (schema version 6).
 | `kind` | `lead-12` (12 V lead-acid), `lithium-12` (12 V lithium) or `lead-6` (6 V lead-acid); sets the limits below. Batteries from before schema version 8 are `lead-12` |
 | `model` | Optional |
 | `fittedDate`, `removedDate` | Optional. Fitting a new battery marks the one in use as taken out |
-| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Low and flat by type: below 12.4 and 12.0 V for 12 V lead-acid, 13.2 and 13.0 V for 12 V lithium, 6.2 and 6.0 V for 6 V lead-acid |
+| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`, drawn as a trend line with the low and flat limits. Low and flat by type: below 12.4 and 12.0 V for 12 V lead-acid, 13.2 and 13.0 V for 12 V lithium, 6.2 and 6.0 V for 6 V lead-acid |
 | `notes` | |
 
 Old tyres and low batteries are listed on Status under the road and counted

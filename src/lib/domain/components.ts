@@ -7,6 +7,7 @@ import type {
 	Battery,
 	BatteryKind,
 	BatteryReading,
+	TreadReading,
 	Tyre,
 	VehicleFile,
 	VehicleType
@@ -117,7 +118,17 @@ export function tyreLists(file: VehicleFile): { fitted: Tyre[]; removed: Tyre[] 
 
 /** Readings, oldest first. */
 export function sortedReadings(battery: Battery): BatteryReading[] {
-	return [...battery.readings].sort((a, b) => a.date.localeCompare(b.date));
+	return byDate(battery.readings);
+}
+
+/** Tread depths, oldest first. */
+export function sortedTread(tyre: Tyre): TreadReading[] {
+	return byDate(tyre.tread);
+}
+
+/** Oldest first; readings on one day keep the order they were added in. */
+function byDate<T extends { date: string }>(list: T[]): T[] {
+	return [...list].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export type Charge = 'good' | 'low' | 'flat';
@@ -219,7 +230,7 @@ export function samePosition(a: string, b: string): boolean {
  * that day. Adding an older tyre for the record, or one already taken off,
  * changes nothing.
  */
-export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id'>): void {
+export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id' | 'tread'>): void {
 	if (fitted.removedDate) return;
 	for (const old of tyres) {
 		if (!samePosition(old.position, fitted.position) || old.removedDate) continue;
@@ -239,7 +250,11 @@ function axleOf(position: string): string | undefined {
  * Fitting a set: each tyre takes over its own position. A tyre recorded for a
  * whole axle ("Front") comes off too when the set covers both sides of it.
  */
-export function fitSet(tyres: Tyre[], set: Omit<Tyre, 'id'>[], newId: () => string): void {
+export function fitSet(
+	tyres: Tyre[],
+	set: Omit<Tyre, 'id' | 'tread'>[],
+	newId: () => string
+): void {
 	for (const fitted of set) takeOverTyre(tyres, fitted);
 	const sides = new Map<string, Set<string>>();
 	for (const fitted of set) {
@@ -252,7 +267,7 @@ export function fitSet(tyres: Tyre[], set: Omit<Tyre, 'id'>[], newId: () => stri
 		if (both.size < 2 || !first) continue;
 		takeOverTyre(tyres, { ...first, position: axle });
 	}
-	for (const fitted of set) tyres.push({ id: newId(), ...fitted });
+	for (const fitted of set) tyres.push({ id: newId(), ...fitted, tread: [] });
 }
 
 /** A battery fitted takes over from the one in use, unless it's older or already out. */

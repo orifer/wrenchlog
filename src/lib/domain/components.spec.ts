@@ -17,7 +17,13 @@ import {
 } from './components';
 
 // Made-up example data only.
-const tyre = (t: Partial<Tyre>): Tyre => ({ id: 'x', position: 'Front', notes: '', ...t });
+const tyre = (t: Partial<Tyre>): Tyre => ({
+	id: 'x',
+	position: 'Front',
+	notes: '',
+	tread: [],
+	...t
+});
 
 describe('tyres', () => {
 	it('reads the DOT week and year', () => {
@@ -157,7 +163,7 @@ describe('batteries', () => {
 });
 
 describe('schema 8', () => {
-	it('keeps batteries from before the type was asked as 12 V lead-acid', () => {
+	it('keeps batteries as 12 V lead-acid, and tyres without tread readings', () => {
 		const old = {
 			schemaVersion: 7,
 			vehicle: {
@@ -167,10 +173,12 @@ describe('schema 8', () => {
 				createdAt: '2027-01-01T00:00:00.000Z',
 				updatedAt: '2027-01-01T00:00:00.000Z'
 			},
+			tyres: [{ id: 't', position: 'Front' }],
 			batteries: [{ id: 'b', readings: [{ id: 'r1', date: '2027-05-01', volts: 12.3 }] }]
 		};
 		const file = vehicleFileSchema.parse(convert('vehicle', old, VEHICLE_SCHEMA_VERSION).data);
 		expect(file.batteries[0].kind).toBe('lead-12');
+		expect(file.tyres[0].tread).toEqual([]);
 		expect(componentAlerts(file, '2027-06-01').map((a) => a.advice)).toEqual([
 			'Below 12.4 V resting: give it a charge.'
 		]);

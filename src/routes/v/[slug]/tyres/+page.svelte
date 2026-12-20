@@ -1,19 +1,20 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { Button, PageHeader, TextField } from '#lib';
+	import { Button, PageHeader, TextField, TrendLine } from '#lib';
 	import {
 		batteryLists,
 		BATTERY_LIMITS,
 		charge,
 		chargeAdvice,
 		sortedReadings,
+		sortedTread,
 		tyreAge,
 		tyreKm,
 		tyreLists,
 		TYRE_AGE_WARN_YEARS
 	} from '#lib/domain/components.js';
-	import { BATTERY_KIND_LABELS, type BatteryKind, type Tyre } from '#lib/schemas/vehicle.js';
+	import { BATTERY_KIND_LABELS, type Tyre } from '#lib/schemas/vehicle.js';
 	import { formatDate, formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -36,15 +37,6 @@
 		]
 			.filter(Boolean)
 			.join(' · ');
-	}
-
-	/** Bar heights for the last readings: a 12 V lead-acid one from 11.5 V (empty) to 13 V (full). */
-	function barHeight(volts: number, kind: BatteryKind): number {
-		const { low, flat } = BATTERY_LIMITS[kind];
-		const step = low - flat;
-		const bottom = flat - step * 1.25;
-		const share = Math.min(1, Math.max(0, (volts - bottom) / (step * 3.75)));
-		return Math.round(8 + share * 40);
 	}
 
 	const readingFor = (id: string) =>
@@ -71,6 +63,7 @@
 		</h2>
 		{#each tyres.fitted as t (t.id)}
 			{@const age = tyreAge(t, data.today)}
+			{@const tread = sortedTread(t).at(-1)}
 			<a class="card" href={tyreHref(t.id)}>
 				<span class="top">
 					<span class="position">{t.position}</span>
@@ -84,6 +77,11 @@
 				<span class="name">{name(t)}{t.size ? ` · ${t.size}` : ''}</span>
 				{#if fitted(t)}<span class="muted small">{fitted(t)}</span>{/if}
 				{#if t.dot}<span class="muted small">DOT {t.dot}</span>{/if}
+				{#if tread}
+					<span class="muted small">
+						Tread {tread.mm.toFixed(1)} mm on {formatDate(tread.date)}
+					</span>
+				{/if}
 				{#if t.notes}<span class="small note">{t.notes.split('\n')[0]}</span>{/if}
 				{#if age && age.level !== 'ok'}
 					<span class="warning small {age.level}" role="note">
@@ -123,15 +121,17 @@
 						.join(' · ')}
 				</span>
 				{#if readings.length > 1}
-					<div class="bars" aria-hidden="true">
-						{#each readings.slice(-12) as r (r.id)}
-							<span
-								class="bar {charge(r.volts, b.kind)}"
-								style:height="{barHeight(r.volts, b.kind)}px"
-								title="{r.volts.toFixed(2)} V · {formatDate(r.date)}"
-							></span>
-						{/each}
-					</div>
+					<TrendLine
+						points={readings.map((r) => ({ date: r.date, value: r.volts }))}
+						limits={[
+							{ name: 'Low', value: BATTERY_LIMITS[b.kind].low },
+							{ name: 'Flat', value: BATTERY_LIMITS[b.kind].flat }
+						]}
+						label="Resting voltage"
+						unit="V"
+						digits={2}
+						minSpan={0.4}
+					/>
 				{/if}
 				{#if state && state !== 'good'}
 					<span class="warning small {state}" role="note">{chargeAdvice(state, b.kind)}</span>
@@ -320,30 +320,6 @@
 	.warning.flat {
 		background: var(--overdue-bg);
 		color: var(--overdue-ink);
-	}
-
-	.bars {
-		display: flex;
-		align-items: flex-end;
-		gap: 4px;
-		height: 48px;
-		margin: var(--space-2) 0 var(--space-1);
-	}
-
-	.bar {
-		flex: 1;
-		max-width: 18px;
-		border-radius: 3px 3px 0 0;
-		background: var(--accent);
-		opacity: 0.75;
-	}
-
-	.bar.low {
-		background: var(--soon-marker);
-	}
-
-	.bar.flat {
-		background: var(--overdue-marker);
 	}
 
 	.reading {

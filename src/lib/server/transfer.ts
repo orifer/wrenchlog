@@ -198,6 +198,7 @@ export function readVehicle(data: unknown): VehicleFile {
 		['parts', file.parts],
 		['tools', file.tools],
 		['tyres', file.tyres],
+		['tread readings', file.tyres.flatMap((t) => t.tread)],
 		['batteries', file.batteries],
 		['battery readings', file.batteries.flatMap((b) => b.readings)],
 		['odometer readings', file.odometer],

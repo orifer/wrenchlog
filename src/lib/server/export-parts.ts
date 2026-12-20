@@ -43,6 +43,7 @@ export function withoutParts(file: VehicleFile, out: Set<ExportPart>): VehicleFi
 		copy.vehicle.notes = '';
 		for (const list of [copy.services, copy.parts, copy.tools, copy.costs, copy.tyres])
 			for (const item of list) item.notes = '';
+		for (const t of copy.tyres) for (const r of t.tread) delete r.note;
 		for (const b of copy.batteries) {
 			b.notes = '';
 			for (const r of b.readings) delete r.note;

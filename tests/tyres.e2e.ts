@@ -63,23 +63,47 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await expect(tyres.getByText(/check the sidewalls/)).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Earlier' })).toContainText('Rear · Acme Grip 2');
 
+	// Tread depths on the tyre's page: a trend line once there are two.
+	await tyres.getByRole('link', { name: /Acme Grip 3/ }).click();
+	await page.waitForLoadState('networkidle');
+	const treadArea = page.getByRole('region', { name: 'Tread' });
+	await treadArea.getByLabel('Depth', { exact: true }).fill('4,8');
+	await treadArea.getByLabel('Date').fill('2026-06-01');
+	await treadArea.getByRole('button', { name: '+ Add a depth' }).click();
+	await expect(treadArea.getByText('4.8 mm', { exact: true })).toBeVisible();
+	await expect(treadArea.getByLabel('Depth', { exact: true })).toHaveValue('');
+	await treadArea.getByLabel('Depth', { exact: true }).fill('3.6');
+	await treadArea.getByLabel('Date').fill('2026-11-01');
+	await treadArea.getByRole('button', { name: '+ Add a depth' }).click();
+	await expect(
+		treadArea.getByRole('img', {
+			name: 'Tread from 4.8 mm on 1 Jun 2026 to 3.6 mm on 1 Nov 2026, 2 readings.'
+		})
+	).toBeVisible();
+	await treadArea.getByLabel('Depth', { exact: true }).fill('40');
+	await treadArea.getByRole('button', { name: '+ Add a depth' }).click();
+	await expect(treadArea.getByText('The depth must be at most 30')).toBeVisible();
+	await page.goto(`${v}/tyres`);
+	await expect(tyres.getByText('Tread 3.6 mm on 1 Nov 2026')).toBeVisible();
+
 	// A battery with two readings, the last one low.
 	await page.getByRole('link', { name: '+ Fit a battery' }).click();
 	await page.getByLabel('Model (optional)').fill('Made-up 12 Ah');
 	await page.getByRole('button', { name: 'Save' }).click();
 	const battery = page.getByRole('region', { name: 'Battery' });
-	await battery.getByLabel('Voltage').fill('12,7');
+	await battery.getByLabel('Voltage', { exact: true }).fill('12,7');
 	await battery.getByLabel('Date').fill('2026-11-01');
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
-	await expect(battery.getByText('12.70 V')).toBeVisible();
-	await expect(battery.getByLabel('Voltage')).toHaveValue('');
-	await battery.getByLabel('Voltage').fill('12.2');
+	await expect(battery.getByText('12.70 V', { exact: true })).toBeVisible();
+	await expect(battery.getByLabel('Voltage', { exact: true })).toHaveValue('');
+	await battery.getByLabel('Voltage', { exact: true }).fill('12.2');
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
-	await expect(battery.getByText('12.20 V')).toBeVisible();
+	await expect(battery.getByText('12.20 V', { exact: true })).toBeVisible();
 	await expect(battery.getByText(/give it a charge/)).toBeVisible();
-	await battery.getByLabel('Voltage').fill('11.8');
+	await battery.getByLabel('Voltage', { exact: true }).fill('11.8');
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
 	await expect(battery.getByText(/Flat: charge it now/)).toBeVisible();
+	await expect(battery.getByRole('img', { name: /^Resting voltage from 12.70 V/ })).toBeVisible();
 
 	// A flat battery is red on Status and the garage.
 	await page.goto(v);
@@ -104,11 +128,11 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL(/\/tyres$/);
 	await expect(battery.getByText('6 V lead-acid')).toBeVisible();
-	await battery.getByLabel('Voltage').fill('6.3');
+	await battery.getByLabel('Voltage', { exact: true }).fill('6.3');
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
-	await expect(battery.getByText('6.30 V')).toBeVisible();
+	await expect(battery.getByText('6.30 V', { exact: true })).toBeVisible();
 	await expect(battery.getByRole('note')).toHaveCount(0);
-	await battery.getByLabel('Voltage').fill('6.1');
+	await battery.getByLabel('Voltage', { exact: true }).fill('6.1');
 	await battery.getByRole('button', { name: '+ Add a reading' }).click();
 	await expect(battery.getByText('Below 6.2 V resting: give it a charge.')).toBeVisible();
 

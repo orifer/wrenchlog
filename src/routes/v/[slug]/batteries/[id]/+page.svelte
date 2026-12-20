@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { BatteryForm, Button, PageHeader } from '#lib';
-	import { charge, sortedReadings } from '#lib/domain/components.js';
+	import { BatteryForm, Button, PageHeader, TrendLine } from '#lib';
+	import { BATTERY_LIMITS, charge, sortedReadings } from '#lib/domain/components.js';
 	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -25,8 +25,19 @@
 	{/key}
 
 	{#if readings.length}
-		<section aria-label="Readings" class="stack">
+		<section aria-label="Readings" class="stack" style:--trend-behind="var(--bg)">
 			<h2 class="label">Readings</h2>
+			<TrendLine
+				points={[...readings].reverse().map((r) => ({ date: r.date, value: r.volts }))}
+				limits={[
+					{ name: 'Low', value: BATTERY_LIMITS[data.battery.kind].low },
+					{ name: 'Flat', value: BATTERY_LIMITS[data.battery.kind].flat }
+				]}
+				label="Resting voltage"
+				unit="V"
+				digits={2}
+				minSpan={0.4}
+			/>
 			<ul class="rows">
 				{#each readings as r (r.id)}
 					<li>

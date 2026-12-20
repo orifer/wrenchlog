@@ -7,7 +7,7 @@ import { distanceInput, type DistanceUnit } from '../units';
 import type { readForm } from './form';
 
 type Form = ReturnType<typeof readForm>;
-export type TyreFields = Omit<Tyre, 'id'>;
+export type TyreFields = Omit<Tyre, 'id' | 'tread'>;
 export type BatteryFields = Omit<Battery, 'id' | 'readings'>;
 
 /** The four digits after DOT, from the whole code or just them; problems recorded on the form. */
@@ -140,6 +140,16 @@ export function batteryValues(battery: Battery): Record<string, string> {
 		removedDate: battery.removedDate ?? '',
 		notes: battery.notes
 	};
+}
+
+/** A tread depth: "3.5" or "3,5" mm. */
+export function readTread(f: Form, today: string) {
+	const mm = f.decimal('mm', { label: 'the depth', required: true, min: 0, max: 30 });
+	const date = f.date('date', { label: 'the date', required: true });
+	if (date && inTheFuture(date, today)) f.fail('date', 'The date is in the future');
+	const note = f.text('note', { label: 'the note', max: 200 });
+	if (!f.ok() || mm === undefined || !date) return undefined;
+	return { mm, date, note };
 }
 
 /** A voltage reading: "12.6" or "12,6", 0 to 30 V. */
