@@ -115,11 +115,11 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [x] Larger tap targets (E6)
 
 ### M9 — Hand-over and safety net
-- [ ] A fuller buyer's report: tasks per service, schedule with last done, tyres, battery (H1)
-- [ ] Export without private things (H2)
-- [ ] Download everything (H3)
-- [ ] Daily copies of the data files (S12)
-- [ ] Receipts and photos on a service (H4)
+- [x] A fuller buyer's report: tasks per service, schedule with last done, tyres, battery (H1)
+- [x] Export without private things (H2)
+- [x] Download everything (H3)
+- [x] Daily copies of the data files (S12)
+- [x] Receipts and photos on a service (H4)
 
 ### M10 — More from what's recorded
 - [ ] Laid up: no distance expected until a date (F1)

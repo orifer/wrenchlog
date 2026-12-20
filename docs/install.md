@@ -50,7 +50,9 @@ again:
 chown -R 99:100 /mnt/user/appdata/wrenchlog
 ```
  Unraid's backup of appdata covers
-Wrenchlog's data; the app has no backup of its own.
+Wrenchlog's data. The app also keeps a daily copy of its records for 14 days
+(see [Undoing a mistake](#undoing-a-mistake)), and Settings → Download
+everything gives you one zip of every vehicle to keep elsewhere.
 
 **Public URL matters.** It's used to check that forms (including the login)
 come from the app itself. The app also works at the server's local address
@@ -126,11 +128,54 @@ last visit. It still needs a connection; there's no offline mode.
 ## Moving a vehicle
 
 **More → Export vehicle** downloads a Wrenchlog file (`.wrenchlog.json`) with the
-vehicle, its tasks, service records and odometer readings. Import it on any
-Wrenchlog installation from **Garage → Add vehicle → Or import a Wrenchlog
-file**. It's always added as a new vehicle, so nothing is overwritten. That's
-also how to hand the history to a new owner. The file is readable JSON, but it
-contains the plate and VIN if you entered them.
+whole vehicle: schedule, service records with their receipts and photos,
+odometer readings, tyres, battery, parts, tools, notebook and manuals. Import it
+on any Wrenchlog installation from **Garage → Add vehicle → Or import a
+Wrenchlog file**. It's always added as a new vehicle, so nothing is overwritten.
+
+That's also how to hand the history to a new owner. Untick what is yours alone
+before downloading: costs and prices, tools and the wishlist, your notes,
+receipts and photos, manuals. The file is readable JSON, and it contains the
+plate and VIN if you entered them. For a buyer who doesn't use Wrenchlog, **More
+→ Service history report** makes one page that opens in any browser.
+
+**Settings → Download everything** downloads a zip with a Wrenchlog file for
+every vehicle, archived ones too, and the settings without the password. To
+bring it back, unzip it and import each file from its `vehicles` folder; its
+`README.txt` says the same.
+
+## Undoing a mistake
+
+Once a day the app copies `settings.json` and each vehicle's `vehicle.json` to
+`backups/<date>/` in its data folder, and keeps the last 14 days. A service
+deleted by mistake, a bad edit or a deleted vehicle can be put back from there.
+The copies hold the records only: pictures, manuals and receipts aren't in
+them, so for those use Unraid's appdata backup.
+
+1. Stop the container (Docker tab → the Wrenchlog icon → Stop), so nothing
+   writes while you copy.
+2. Pick the day to go back to, e.g. `2027-03-14`. Each day's copy is made at
+   the first check that day: shortly after midnight, or a minute after the
+   container starts. So it holds what was saved up to then, not the evening's
+   changes. To put one vehicle back as it
+   was that day, from the Unraid terminal:
+
+   ```bash
+   cd /mnt/user/appdata/wrenchlog
+   mkdir -p vehicles/my-motorcycle
+   cp backups/2027-03-14/vehicles/my-motorcycle/vehicle.json vehicles/my-motorcycle/
+   chown -R 99:100 vehicles/my-motorcycle
+   ```
+
+   The terminal works as root, so the last line gives the files back to the
+   user the app runs as; without it the app can't save that vehicle.
+
+   The folder name is the vehicle's, as in its address (`/v/my-motorcycle`).
+   For the settings, copy `backups/2027-03-14/settings.json` the same way; it
+   holds the password from that day.
+3. Start the container. Everything logged after that day is gone from that
+   vehicle, so check the history. A receipt or picture whose file was deleted
+   since shows as missing.
 
 ## Updates
 

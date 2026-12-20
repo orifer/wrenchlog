@@ -21,8 +21,9 @@ test('export a vehicle and import it again as a new one', async ({ page }, info)
 	await expect(page).toHaveURL(/\/tasks$/);
 
 	await page.goto(`${original}/more`);
-	const downloading = page.waitForEvent('download');
 	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
 	const download = await downloading;
 	expect(download.suggestedFilename()).toMatch(/\.wrenchlog\.json$/);
 	const path = await download.path();
@@ -31,7 +32,7 @@ test('export a vehicle and import it again as a new one', async ({ page }, info)
 		formatVersion: number;
 		vehicle: { vehicle: { name: string } };
 	};
-	expect(content).toMatchObject({ format: 'wrenchlog-vehicle', formatVersion: 3 });
+	expect(content).toMatchObject({ format: 'wrenchlog-vehicle', formatVersion: 4 });
 	expect(content.vehicle.vehicle.name).toBe(name);
 
 	await page.goto('/garage/new');
@@ -132,4 +133,72 @@ test('a large Wrenchlog file imports (over the 512 KB default upload limit)', as
 	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
 	await page.goto(`${new URL(page.url()).pathname}/more`);
 	await expect(page.getByText('150 tasks')).toBeVisible();
+});
+
+test('export without private things: unticked parts stay out', async ({ page }, info) => {
+	const name = `Private ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByLabel('Odometer now').fill('3,000');
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const v = new URL(page.url()).pathname;
+
+	await page.goto(`${v}/log`);
+	await page.getByLabel('Title').fill('Made-up wash');
+	await page.getByLabel('Cost').fill('987.65');
+	await page.getByLabel('Notes').fill('SECRET-service-note');
+	await page.getByRole('button', { name: /^Save/ }).click();
+	await expect(page).toHaveURL(new RegExp(`${v}$`));
+
+	await page.goto(`${v}/more`);
+	await page.getByRole('link', { name: /Export vehicle/ }).click();
+	await expect(page.getByRole('heading', { name: 'Export vehicle' })).toBeVisible();
+	for (const option of ['Costs and prices', 'Your notes', 'Manuals and documents']) {
+		const box = await page.locator('label', { hasText: option }).boundingBox();
+		expect(box!.height).toBeGreaterThanOrEqual(44);
+	}
+	await page.getByLabel(/Costs and prices/).uncheck();
+	await page.getByLabel(/Your notes/).uncheck();
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Download the Wrenchlog file' }).click();
+	const text = await readFile(await (await downloading).path(), 'utf8');
+	expect(text).toContain('Made-up wash');
+	expect(text).not.toContain('SECRET-service-note');
+	expect(text).not.toContain('987.65');
+
+	// The stored vehicle keeps them, and a plain export has them.
+	const full = await (await page.request.get(`${v}/export`)).text();
+	expect(full).toContain('SECRET-service-note');
+	expect(full).toContain('987.65');
+});
+
+test('download everything: one zip with every vehicle and the settings', async ({ page }, info) => {
+	const name = `Everything ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const slug = new URL(page.url()).pathname.split('/')[2];
+
+	await page.goto('/settings');
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('link', { name: 'Download everything' }).click();
+	const download = await downloading;
+	expect(download.suggestedFilename()).toMatch(/^wrenchlog-everything-\d{4}-\d{2}-\d{2}\.zip$/);
+	const zip = await readFile(await download.path());
+	expect(zip.subarray(0, 4).toString('latin1')).toBe('PK\u0003\u0004');
+	// Entries are stored as they are, so their names and text can be found in the bytes.
+	const bytes = zip.toString('utf8');
+	expect(bytes).toContain('README.txt');
+	expect(bytes).toContain('settings.json');
+	expect(bytes).toContain(`vehicles/${slug}.wrenchlog.json`);
+	expect(bytes).toContain(name);
+	expect(bytes).not.toContain('passwordHash');
+
+	// Importing the zip itself says what to do instead.
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles(await download.path());
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByText(/This is a zip file/)).toBeVisible();
 });

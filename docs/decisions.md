@@ -120,8 +120,9 @@ in one column. See [migration](migration.md).)
 
 **Decision:**
 - **No fuel tracking.**
-- **No receipt or part photos.** Images are only used in the notebook
-  (diagrams from the manual), see D10.
+- **No part photos.** Pictures are for the notebook (diagrams from the
+  manual, see D10) and, since D23, for receipts and photos kept with a service
+  record.
 - **No copying schedules between vehicles.** Each vehicle's schedule is set up
   on its own (see D13).
 - **No email.** See D14.
@@ -381,3 +382,30 @@ importers for particular sources). Packs already let every task be taken,
 linked or left out, so a starter needs no new screen. A wrong guess costs a
 duplicate or a lost interval, so it's offered only when it's clear and is
 always visible.
+
+### D23. Hand-over and safety net: what leaves, and what's kept
+
+**Decision:**
+- Receipts and photos are kept on the service record they belong to, in their
+  own folder (`attachments/`), not with the notebook's pictures. They travel in
+  the Wrenchlog file and are named, not shown, in the buyer's report.
+- Exporting a vehicle asks what goes in, with every box ticked: costs and
+  prices, tools and the wishlist, your notes, receipts and photos, manuals. An
+  unticked box leaves its part out of a copy; the stored vehicle is never
+  changed, and a plain export link still sends everything.
+- Download everything is a zip of ordinary Wrenchlog files plus the settings,
+  without the password hash, logins or push keys. Bringing it back is importing
+  each file; there's no separate restore.
+- The app copies its JSON files once a day and keeps 14 days of copies in the
+  data folder. Pictures, manuals and receipts are left to the server's backup.
+  Restoring a copy is done by hand, with the container stopped.
+
+**Why:** the notebook's pictures are tidied away when no block shows them,
+which would delete a receipt, so they can't share a list. A seller wants to
+hand over the history without the insurance price or private notes, and
+"everything" must stay the default so a move between installations loses
+nothing. One file per vehicle means one import path to keep right, for moving,
+handing over and restoring alike. The daily copy is for the mistake noticed a
+few days later (a deleted service or vehicle), which a weekly appdata backup
+may miss; the large files never change once stored, so copying them daily
+would only fill the disk.

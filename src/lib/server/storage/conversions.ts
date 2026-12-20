@@ -37,7 +37,10 @@ export const conversions: Record<
 		// 4 → 5: tools and the wishlist.
 		4: (data) => ({ ...data, tools: [] }),
 		// 5 → 6: tyres and batteries.
-		5: (data) => ({ ...data, tyres: [], batteries: [] })
+		5: (data) => ({ ...data, tyres: [], batteries: [] }),
+		// 6 → 7: receipts and photos on service records. A record without
+		// `attachments` has none, which the schema fills in.
+		6: (data) => data
 	},
 	sessions: {},
 	push: {}

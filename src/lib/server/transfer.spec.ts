@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
+import { A_ZIP, NOT_JSON, notAWrenchlogFile } from '../transfer-messages';
 import { EXPORT_FORMAT, exportVehicle, ImportError, readImport } from './transfer';
 
 // Made-up example data only.
@@ -85,7 +86,7 @@ describe('export and import', () => {
 	it('marks the wrapper with its format', () => {
 		expect(exportVehicle(sample(), 'dev')).toMatchObject({
 			format: EXPORT_FORMAT,
-			formatVersion: 3,
+			formatVersion: 4,
 			appVersion: 'dev'
 		});
 	});
@@ -196,7 +197,7 @@ describe('images in Wrenchlog files', () => {
 
 	it('carries pictures and brings them back', () => {
 		const exported = exportVehicle(withImages(), 'dev', [{ id: 'i1', bytes: png }]);
-		expect(exported.formatVersion).toBe(3);
+		expect(exported.formatVersion).toBe(4);
 		expect(exported.images).toEqual([{ id: 'i1', data: Buffer.from(png).toString('base64') }]);
 		const { file, images } = readImport(text(exported));
 		expect(images.map((i) => [i.id, [...(i.bytes ?? [])]])).toEqual([['i1', [...png]]]);
@@ -269,5 +270,81 @@ describe('documents in Wrenchlog files', () => {
 		const { file, documents } = readImport(text(exported));
 		expect(documents).toEqual([]);
 		expect(file.documents).toEqual([]);
+	});
+});
+
+describe('receipts and photos on service records', () => {
+	const T = '2027-01-01T00:00:00.000Z';
+	const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 1, 2, 3]);
+	const pdf = new TextEncoder().encode('%PDF-1.4\nmade-up invoice\n%%EOF');
+
+	function withReceipts(): VehicleFile {
+		const file = sample();
+		file.services[0].attachments = [
+			{ id: 'a1', name: 'invoice.pdf', mediaType: 'application/pdf', bytes: 1, createdAt: T },
+			{ id: 'a2', name: 'bill.jpg', mediaType: 'image/jpeg', bytes: 1, createdAt: T },
+			{ id: 'a3', name: 'odd.pdf', mediaType: 'application/pdf', bytes: 1, createdAt: T },
+			{ id: 'a4', name: 'lost.pdf', mediaType: 'application/pdf', bytes: 1, createdAt: T }
+		];
+		return file;
+	}
+
+	it('carries them, checks what they are, and drops the ones that are missing or wrong', () => {
+		const exported = exportVehicle(
+			withReceipts(),
+			'dev',
+			[],
+			[],
+			[
+				{ id: 'a1', bytes: pdf },
+				// Says PDF but is a photo: the type comes from the bytes.
+				{ id: 'a2', bytes: jpeg },
+				{ id: 'a3', bytes: new TextEncoder().encode('<html>not a receipt') },
+				{ id: 'unlisted', bytes: pdf }
+			]
+		);
+		const { file, attachments } = readImport(text(exported));
+		expect(attachments.map((a) => a.id)).toEqual(['a1', 'a2']);
+		expect([...(attachments[0].bytes ?? [])]).toEqual([...pdf]);
+		expect(file.services[0].attachments).toEqual([
+			{
+				id: 'a1',
+				name: 'invoice.pdf',
+				mediaType: 'application/pdf',
+				bytes: pdf.length,
+				createdAt: T
+			},
+			{ id: 'a2', name: 'bill.jpg', mediaType: 'image/jpeg', bytes: jpeg.length, createdAt: T }
+		]);
+	});
+
+	it('refuses a file whose receipts share an id', () => {
+		const file = withReceipts();
+		file.services.push({ ...file.services[0], id: 's2' });
+		expect(() => readImport(text(exportVehicle(file, 'dev')))).toThrow(/receipts and photos/);
+	});
+
+	it('reads older files, whose services have none', () => {
+		const old = exportVehicle(sample(), 'dev') as unknown as {
+			formatVersion: number;
+			vehicle: Record<string, unknown> & { services: Record<string, unknown>[] };
+		};
+		old.formatVersion = 3;
+		old.vehicle.schemaVersion = 6;
+		for (const s of old.vehicle.services) delete s.attachments;
+		const { file, attachments } = readImport(text(old));
+		expect(file.services[0].attachments).toEqual([]);
+		expect(attachments).toEqual([]);
+	});
+});
+
+describe('a quick look before sending', () => {
+	const bytes = (text: string) => new TextEncoder().encode(text);
+	it('lets JSON through and names zips and other files', () => {
+		expect(notAWrenchlogFile(bytes('{"format"'))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes('\uFEFF\n  {'))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes(''))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes('PK\u0003\u0004'))).toBe(A_ZIP);
+		expect(notAWrenchlogFile(bytes('%PDF-1.4'))).toBe(NOT_JSON);
 	});
 });

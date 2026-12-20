@@ -20,8 +20,9 @@
 
 <main class="page">
 	<p class="muted small">
-		One page with the vehicle's details, what's coming up and every service, for a buyer. It opens
-		in any browser and prints to PDF. The notebook and photos stay out.
+		One page for a buyer: the vehicle's details, what's coming up, every task with when it was last
+		done, every service, and the tyres and battery. It opens in any browser and prints to PDF. The
+		notebook stays out, and receipts and photos are named, not shown.
 	</p>
 	<form method="GET" {action} class="stack" target="_blank" data-sveltekit-reload>
 		<fieldset class="stack options">
@@ -32,7 +33,11 @@
 			</label>
 			<label class="check">
 				<input type="checkbox" name="notes" checked />
-				Notes on each service
+				Notes on services, tyres and the battery
+			</label>
+			<label class="check">
+				<input type="checkbox" name="odometer" checked />
+				Odometer readings
 			</label>
 			{#if v.vin}
 				<label class="check">

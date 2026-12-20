@@ -1,6 +1,10 @@
 <script lang="ts">
 	import type { DistanceUnit } from '../units';
+	import { resolve } from '$app/paths';
 	import { enhance } from '#lib/enhance.js';
+	import { formatBytes, MAX_ATTACHMENT_BYTES } from '../limits';
+	import type { Attachment } from '../schemas/vehicle';
+	import { shrinkImage } from '../shrink-image';
 	import type { ScheduledTask } from '../domain/schedule';
 	import { statusLine } from '../status';
 	import Button from './Button.svelte';
@@ -25,7 +29,10 @@
 		submitLabel = 'Save',
 		distance = 'km',
 		kmEntry,
-		confirmKm = false
+		confirmKm = false,
+		slug,
+		attachments = [],
+		removing = []
 	}: {
 		items: ScheduledTask[];
 		values: Record<string, string>;
@@ -40,7 +47,42 @@
 		/** From the server's odometer check: the clashing entry, or a value to confirm. */
 		kmEntry?: string;
 		confirmKm?: boolean;
+		/** The vehicle, for links to the files already on the record. */
+		slug: string;
+		/** Receipts and photos already on the record, when editing it. */
+		attachments?: Attachment[];
+		/** Ids of those ticked for removal, when the form comes back. */
+		removing?: string[];
 	} = $props();
+
+	let shrinking = $state(false);
+	let chosen = $state('');
+
+	/** Swaps chosen photos for smaller copies before they're sent; PDFs go as they are. */
+	async function choose(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const originals = [...(input.files ?? [])];
+		chosen = '';
+		if (!originals.length) return;
+		shrinking = true;
+		try {
+			const smaller = await Promise.all(originals.map((file) => shrinkImage(file)));
+			if (smaller.some((f, i) => f !== originals[i]) && typeof DataTransfer !== 'undefined') {
+				const list = new DataTransfer();
+				for (const file of smaller) list.items.add(file);
+				input.files = list.files;
+			}
+			const sent = [...(input.files ?? [])];
+			const total = sent.reduce((sum, f) => sum + f.size, 0);
+			chosen = `Ready to save: ${sent.length} file${sent.length === 1 ? '' : 's'}, ${formatBytes(total)}`;
+		} finally {
+			shrinking = false;
+		}
+	}
+
+	// Files chosen again replace the message that asked for them.
+	const refused = $derived(!!errors.attachment && !chosen && !shrinking);
+	const kind = (a: Attachment) => (a.mediaType === 'application/pdf' ? 'PDF' : 'Photo');
 
 	// The form starts from the given values, then belongs to the person filling it in.
 	// svelte-ignore state_referenced_locally
@@ -85,6 +127,7 @@
 <form
 	method="POST"
 	{action}
+	enctype="multipart/form-data"
 	class="stack"
 	use:enhance={() =>
 		async ({ update }) =>
@@ -175,6 +218,57 @@
 		value={values.notes}
 		error={errors.notes}
 	/>
+
+	<fieldset class="files">
+		<legend>Receipts and photos{attachments.length ? ` · ${attachments.length}` : ''}</legend>
+		{#if attachments.length}
+			<ul class="attached">
+				{#each attachments as a (a.id)}
+					<li>
+						<a
+							class="file-link"
+							href={resolve('/v/[slug]/attachments/[id]', { slug, id: a.id })}
+							target="_blank"
+							rel="noopener"
+						>
+							<span class="file-name">{a.name}</span>
+							<span class="muted small">{kind(a)} · {formatBytes(a.bytes)}</span>
+						</a>
+						<label class="remove-file">
+							<input
+								type="checkbox"
+								name="removeAttachment"
+								value={a.id}
+								checked={removing.includes(a.id)}
+							/>
+							Remove
+						</label>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<label class="add-label" for="attachment-files">
+			{attachments.length ? 'Add more' : 'Add receipts, invoices or photos'}
+		</label>
+		<input
+			id="attachment-files"
+			type="file"
+			name="attachment"
+			multiple
+			data-max-bytes={MAX_ATTACHMENT_BYTES}
+			accept="image/jpeg,image/png,image/webp,application/pdf"
+			onchange={choose}
+			aria-invalid={refused ? true : undefined}
+			aria-describedby="attachment-hint"
+		/>
+		<p id="attachment-hint" class="message small" class:error={refused}>
+			{shrinking
+				? 'Making the photos smaller…'
+				: chosen ||
+					errors.attachment ||
+					'Photos or PDFs, 15 MB each. Photos are made smaller before they’re sent. They travel with the vehicle’s Wrenchlog file.'}
+		</p>
+	</fieldset>
 
 	<FormMessage error={Object.keys(errors).length ? 'Check the highlighted fields' : null} />
 
@@ -270,5 +364,76 @@
 	.error {
 		color: var(--overdue-ink);
 		margin-bottom: var(--space-2);
+	}
+
+	.files {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+
+	.attached {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.attached li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.file-link {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		min-height: 48px;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.file-name {
+		color: var(--accent-text);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.remove-file {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: 48px;
+		font-size: var(--text-sm);
+		cursor: pointer;
+	}
+
+	.remove-file input {
+		width: 22px;
+		height: 22px;
+		accent-color: var(--accent);
+	}
+
+	.add-label {
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.message {
+		color: var(--muted);
+		margin: 0;
+	}
+
+	.message.error {
+		color: var(--overdue-ink);
+		margin: 0;
 	}
 </style>

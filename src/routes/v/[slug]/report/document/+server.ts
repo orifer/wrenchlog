@@ -16,7 +16,12 @@ export const GET: RequestHandler = async ({ params, url }) => {
 		today,
 		units: settings.units,
 		currency: settings.currency,
-		options: { costs: on('costs'), notes: on('notes'), fullVin: on('vin') }
+		options: {
+			costs: on('costs'),
+			notes: on('notes'),
+			fullVin: on('vin'),
+			odometer: on('odometer')
+		}
 	});
 	const disposition = url.searchParams.get('download')
 		? contentDisposition('attachment', reportFileName(params.slug, today))

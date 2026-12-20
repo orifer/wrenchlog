@@ -1,8 +1,19 @@
 import { fail, redirect } from '@sveltejs/kit';
+import {
+	CHOOSE_AGAIN,
+	deleteAttachmentFiles,
+	readUploads,
+	storeUploads
+} from '#lib/server/attachments.js';
 import { readForm } from '#lib/server/form.js';
 import { checkServiceAgainst, readServiceFields } from '#lib/server/service-form.js';
 import { kmEntryPath, NO_KM_PROBLEM } from '#lib/server/km-check.js';
-import { changeVehicle, distanceUnit, todayHere } from '#lib/server/vehicle-page.js';
+import {
+	changeVehicle,
+	distanceUnit,
+	requireVehicle,
+	todayHere
+} from '#lib/server/vehicle-page.js';
 import { newId } from '#lib/server/vehicles.js';
 import { distanceInput } from '#lib/units.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -34,22 +45,43 @@ export const actions: Actions = {
 		const fields = readServiceFields(f, todayHere());
 		const values = f.values();
 		const ticked = f.all('task');
-		if (!f.ok()) return fail(400, { values, ticked, errors: f.errors, ...NO_KM_PROBLEM });
+		const { uploads, error: uploadError } = await readUploads(form);
+		if (uploadError) f.fail('attachment', uploadError);
+		if (!f.ok()) {
+			const errors = { ...f.errors };
+			if (uploads.length && !errors.attachment) errors.attachment = CHOOSE_AGAIN;
+			return fail(400, { values, ticked, errors, ...NO_KM_PROBLEM });
+		}
 
-		const problems = await changeVehicle(params.slug, (file) => {
-			const checked = checkServiceAgainst(file, fields, {
-				unit,
-				confirmedKm: f.bool('confirmKm')
+		// The files are written first and removed again if the record isn't saved.
+		// Only into a vehicle that exists, so no stray folder is made.
+		if (uploads.length) await requireVehicle(params.slug);
+		const stored = await storeUploads(params.slug, uploads);
+		let saved = false;
+		let problems: ReturnType<typeof checkServiceAgainst> | null;
+		try {
+			problems = await changeVehicle(params.slug, (file) => {
+				const checked = checkServiceAgainst(file, fields, {
+					unit,
+					confirmedKm: f.bool('confirmKm')
+				});
+				if (Object.keys(checked.errors).length) return checked;
+				file.services.push({ id: newId(), ...fields, attachments: stored });
+				return null;
 			});
-			if (Object.keys(checked.errors).length) return checked;
-			file.services.push({ id: newId(), ...fields });
-			return null;
-		});
+			saved = !problems;
+		} finally {
+			if (!saved)
+				await deleteAttachmentFiles(
+					params.slug,
+					stored.map((a) => a.id)
+				);
+		}
 		if (problems)
 			return fail(400, {
 				values,
 				ticked,
-				errors: problems.errors,
+				errors: { ...problems.errors, ...(uploads.length ? { attachment: CHOOSE_AGAIN } : {}) },
 				kmEntry: kmEntryPath(params.slug, problems.km?.entry),
 				confirmKm: problems.km?.confirm
 			});

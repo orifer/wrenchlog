@@ -20,6 +20,7 @@ const png = Uint8Array.from([
 	...Array(1000).keys()
 ]);
 const pdf = new TextEncoder().encode(`%PDF-1.4\n${'made-up page\n'.repeat(5000)}%%EOF`);
+const receipt = new TextEncoder().encode('%PDF-1.4\nmade-up receipt\n%%EOF');
 
 function vehicle(): VehicleFile {
 	return vehicleFileSchema.parse({
@@ -32,6 +33,24 @@ function vehicle(): VehicleFile {
 			updatedAt: T
 		},
 		tasks: [{ id: 't1', groupId: null, name: 'Oil', order: 0, intervalKm: 6000 }],
+		services: [
+			{
+				id: 's1',
+				date: '2027-01-02',
+				km: 100,
+				taskIds: ['t1'],
+				attachments: [
+					{
+						id: 'a1',
+						name: 'Receipt "A".pdf',
+						mediaType: 'application/pdf',
+						bytes: receipt.length,
+						createdAt: T
+					},
+					{ id: 'a2', name: 'lost.jpg', mediaType: 'image/jpeg', bytes: 5, createdAt: T }
+				]
+			}
+		],
 		images: [{ id: 'i1', mediaType: 'image/png', bytes: png.length, createdAt: T }],
 		documents: [
 			{
@@ -83,6 +102,7 @@ beforeEach(async () => {
 	staging = join(dir, 'incoming');
 	await writeFile(join(dir, 'i1.png'), png);
 	await writeFile(join(dir, 'd1.pdf'), pdf);
+	await writeFile(join(dir, 'a1'), receipt);
 });
 afterEach(async () => {
 	await rm(dir, { recursive: true, force: true });
@@ -96,7 +116,11 @@ async function streamedExport(): Promise<string> {
 			{ id: 'i1', path: join(dir, 'i1.png') },
 			{ id: 'missing', path: join(dir, 'nope.png') }
 		],
-		[{ id: 'd1', path: join(dir, 'd1.pdf') }]
+		[{ id: 'd1', path: join(dir, 'd1.pdf') }],
+		[
+			{ id: 'a1', path: join(dir, 'a1') },
+			{ id: 'a2', path: join(dir, 'nope') }
+		]
 	);
 	return new Response(stream).text();
 }
@@ -106,17 +130,26 @@ describe('streamed export', () => {
 		const streamed = JSON.parse(await streamedExport()) as Record<string, unknown>;
 		const reference = JSON.parse(
 			JSON.stringify(
-				exportVehicle(vehicle(), 'dev', [{ id: 'i1', bytes: png }], [{ id: 'd1', bytes: pdf }])
+				exportVehicle(
+					vehicle(),
+					'dev',
+					[{ id: 'i1', bytes: png }],
+					[{ id: 'd1', bytes: pdf }],
+					[{ id: 'a1', bytes: receipt }]
+				)
 			)
 		) as Record<string, unknown>;
 		expect({ ...streamed, exportedAt: '' }).toEqual({ ...reference, exportedAt: '' });
 	});
 
 	it('can be read by the in-memory import', async () => {
-		const { file, images, documents } = readImport(await streamedExport());
+		const { file, images, documents, attachments } = readImport(await streamedExport());
 		expect(file.vehicle.name).toBe('Test "bike" ñ ✓ \\ /');
 		expect(images.map((i) => i.id)).toEqual(['i1']);
 		expect(documents.map((d) => d.id)).toEqual(['d1']);
+		expect(attachments.map((a) => a.id)).toEqual(['a1']);
+		// The receipt whose file was missing is taken off the record.
+		expect(file.services[0].attachments.map((a) => a.name)).toEqual(['Receipt "A".pdf']);
 	});
 });
 
@@ -124,11 +157,17 @@ describe('streamed import', () => {
 	it('reads a file arriving a few bytes at a time and writes the files to disk', async () => {
 		const text = await streamedExport();
 		for (const size of [7, 4096]) {
-			const { file, images, documents } = await readImportStream(pieces(text, size), staging);
+			const { file, images, documents, attachments } = await readImportStream(
+				pieces(text, size),
+				staging
+			);
 			expect(file.vehicle.name).toBe('Test "bike" ñ ✓ \\ /');
 			expect(file.blocks.map((b) => b.id)).toEqual(['b1']);
 			expect([...(await readFile(images[0].path!))]).toEqual([...png]);
 			expect([...(await readFile(documents[0].path!))]).toEqual([...pdf]);
+			expect(attachments.map((a) => a.id)).toEqual(['a1']);
+			expect([...(await readFile(attachments[0].path!))]).toEqual([...receipt]);
+			expect(file.services[0].attachments.map((a) => a.id)).toEqual(['a1']);
 			expect(images[0].bytes).toBeUndefined();
 			await rm(staging, { recursive: true, force: true });
 		}
@@ -176,5 +215,17 @@ describe('streamed import', () => {
 		expect(images).toEqual([]);
 		expect(file.blocks).toEqual([]);
 		expect(await readdir(staging)).toEqual(['1.part']);
+	});
+});
+
+describe('a file that is not a Wrenchlog file', () => {
+	it('is named a zip only when it is one', async () => {
+		await expect(readImportStream(pieces('Plain text, not JSON', 3), staging)).rejects.toThrow(
+			NOT_JSON
+		);
+		await expect(readImportStream(pieces('PK\u0003\u0004rest', 1), staging)).rejects.toThrow(
+			/zip file/
+		);
+		await expect(readImportStream(pieces('', 1), staging)).rejects.toThrow(NOT_JSON);
 	});
 });

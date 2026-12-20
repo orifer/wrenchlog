@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_ATTACHMENTS } from '../limits';
 import { isIsoDate } from '../domain/dates';
 import {
 	blockSchema,
@@ -9,7 +10,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 6;
+export const VEHICLE_SCHEMA_VERSION = 7;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -60,6 +61,23 @@ export const taskSchema = z.object({
 	packRef: packRefSchema.optional()
 });
 
+export const ATTACHMENT_TYPES = [
+	'image/jpeg',
+	'image/png',
+	'image/webp',
+	'application/pdf'
+] as const;
+
+/** A receipt, invoice or photo kept with a service record, stored as attachments/<id>. */
+export const attachmentSchema = z.object({
+	id,
+	/** The name it was uploaded with, to show and download it under. */
+	name: text(255).min(1),
+	mediaType: z.enum(ATTACHMENT_TYPES),
+	bytes: z.number().int().min(1),
+	createdAt: timestamp
+});
+
 export const serviceRecordSchema = z.object({
 	id,
 	date: isoDate,
@@ -70,7 +88,8 @@ export const serviceRecordSchema = z.object({
 	notes: text(5000).default(''),
 	cost: z.number().min(0).max(10_000_000).optional(),
 	vendor: text(120).optional(),
-	diy: z.boolean().optional()
+	diy: z.boolean().optional(),
+	attachments: z.array(attachmentSchema).max(MAX_ATTACHMENTS).default([])
 });
 
 export const COST_RECURRENCES = ['once', 'monthly', 'yearly'] as const;
@@ -235,6 +254,7 @@ export type TaskGroup = z.infer<typeof taskGroupSchema>;
 export type LastDone = z.infer<typeof lastDoneSchema>;
 export type Task = z.infer<typeof taskSchema>;
 export type ServiceRecord = z.infer<typeof serviceRecordSchema>;
+export type Attachment = z.infer<typeof attachmentSchema>;
 export type Cost = z.infer<typeof costSchema>;
 export type CostRecurrence = Cost['recurrence'];
 export type Part = z.infer<typeof partSchema>;

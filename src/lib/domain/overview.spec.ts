@@ -141,7 +141,8 @@ describe('serviceTitle', () => {
 		dateEstimated: false,
 		taskIds: ['a', 'b', 'gone'],
 		title: '',
-		notes: ''
+		notes: '',
+		attachments: []
 	};
 
 	it('prefers the title, then the task names', () => {

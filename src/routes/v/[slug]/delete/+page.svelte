@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { KEEP_DAYS } from '#lib/backup-days.js';
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { Button, PageHeader, TextField } from '#lib';
@@ -17,10 +18,14 @@
 
 <main class="page">
 	<p>
-		This deletes <strong>{data.file.vehicle.name}</strong> with its
-		{count(data.file.tasks.length, 'task')}, {count(data.file.services.length, 'service record')}
-		and {count(data.file.odometer.length, 'odometer reading')}. It can't be undone, except from a
-		backup.
+		This deletes <strong>{data.file.vehicle.name}</strong>: its
+		{count(data.file.tasks.length, 'task')}, {count(data.file.services.length, 'service record')},
+		{count(data.file.odometer.length, 'odometer reading')}, pictures, manuals and receipts.
+	</p>
+	<p class="muted small">
+		The app keeps a daily copy of each vehicle's records for {KEEP_DAYS} days, in the
+		<code>backups</code> folder of its data folder, from which it can be put back by hand. Pictures, manuals
+		and receipts aren't in those copies: only the server's own backup has them.
 	</p>
 	<p class="muted small">Sold it? Archiving keeps the history out of the way instead.</p>
 	<form method="POST" class="stack" use:enhance>

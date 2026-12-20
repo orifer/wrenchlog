@@ -3,8 +3,9 @@
 A review of the finished app after milestones M0 to M5: what is wrong, what is
 awkward, and what would make it better. The proposed order of work is in the
 [roadmap](roadmap.md#proposed-after-the-audit). The bugs (B1 to B21) are fixed
-in milestone M6, security and robustness (S1 to S13, except S12) in M7, and
-ease of use (E1 to E7, with U16) in M8; the rest is not built yet.
+in milestone M6, security and robustness (S1 to S13, except S12) in M7,
+ease of use (E1 to E7, with U16) in M8, and hand-over and safety (H1 to H4, with
+S12) in M9; the rest is not built yet.
 
 ## How it was done
 
