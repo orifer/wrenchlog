@@ -4,15 +4,16 @@
 	import { Button, PageHeader, TextField } from '#lib';
 	import {
 		batteryLists,
-		BATTERY_LOW_VOLTS,
+		BATTERY_LIMITS,
 		charge,
+		chargeAdvice,
 		sortedReadings,
 		tyreAge,
 		tyreKm,
 		tyreLists,
 		TYRE_AGE_WARN_YEARS
 	} from '#lib/domain/components.js';
-	import type { Tyre } from '#lib/schemas/vehicle.js';
+	import { BATTERY_KIND_LABELS, type BatteryKind, type Tyre } from '#lib/schemas/vehicle.js';
 	import { formatDate, formatDistance } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -37,9 +38,12 @@
 			.join(' · ');
 	}
 
-	/** Bar heights for the last readings, from 11.5 V (empty) to 13 V (full). */
-	function barHeight(volts: number): number {
-		const share = Math.min(1, Math.max(0, (volts - 11.5) / 1.5));
+	/** Bar heights for the last readings: a 12 V lead-acid one from 11.5 V (empty) to 13 V (full). */
+	function barHeight(volts: number, kind: BatteryKind): number {
+		const { low, flat } = BATTERY_LIMITS[kind];
+		const step = low - flat;
+		const bottom = flat - step * 1.25;
+		const share = Math.min(1, Math.max(0, (volts - bottom) / (step * 3.75)));
 		return Math.round(8 + share * 40);
 	}
 
@@ -105,31 +109,32 @@
 			{@const readings = sortedReadings(b)}
 			{@const last = readings.at(-1)}
 			{@const sent = readingFor(b.id)}
+			{@const state = last && charge(last.volts, b.kind)}
 			<div class="card">
 				<a class="top" href={batteryHref(b.id)}>
 					<span class="name">{b.model || 'Battery'}</span>
 					{#if last}
-						<span class="num volts {charge(last.volts)}">{last.volts.toFixed(2)} V</span>
+						<span class="num volts {charge(last.volts, b.kind)}">{last.volts.toFixed(2)} V</span>
 					{/if}
 				</a>
-				{#if b.fittedDate}<span class="muted small">Fitted {formatDate(b.fittedDate)}</span>{/if}
+				<span class="muted small">
+					{[BATTERY_KIND_LABELS[b.kind], b.fittedDate && `Fitted ${formatDate(b.fittedDate)}`]
+						.filter(Boolean)
+						.join(' · ')}
+				</span>
 				{#if readings.length > 1}
 					<div class="bars" aria-hidden="true">
 						{#each readings.slice(-12) as r (r.id)}
 							<span
-								class="bar {charge(r.volts)}"
-								style:height="{barHeight(r.volts)}px"
+								class="bar {charge(r.volts, b.kind)}"
+								style:height="{barHeight(r.volts, b.kind)}px"
 								title="{r.volts.toFixed(2)} V · {formatDate(r.date)}"
 							></span>
 						{/each}
 					</div>
 				{/if}
-				{#if last && charge(last.volts) !== 'good'}
-					<span class="warning small {charge(last.volts)}" role="note">
-						{charge(last.volts) === 'flat'
-							? 'Flat: charge it now, it may not recover.'
-							: `Below ${BATTERY_LOW_VOLTS} V resting: give it a charge.`}
-					</span>
+				{#if state && state !== 'good'}
+					<span class="warning small {state}" role="note">{chargeAdvice(state, b.kind)}</span>
 				{/if}
 				{#if last}
 					<span class="muted small">Last measured {formatDate(last.date)}</span>

@@ -2,7 +2,7 @@
 
 import { inTheFuture } from '../domain/dates';
 import { ALL_TYRE_POSITIONS, dotDate, tyrePositions } from '../domain/components';
-import type { Battery, Tyre, VehicleType } from '../schemas/vehicle';
+import { BATTERY_KINDS, type Battery, type Tyre, type VehicleType } from '../schemas/vehicle';
 import { distanceInput, type DistanceUnit } from '../units';
 import type { readForm } from './form';
 
@@ -121,6 +121,7 @@ export function readTyreSet(
 }
 
 export function readBatteryFields(f: Form): BatteryFields | undefined {
+	const kind = f.choice('kind', BATTERY_KINDS, 'lead-12');
 	const model = f.text('model', { label: 'the model', max: 120 });
 	const fittedDate = f.date('fittedDate', { label: 'the fitted date' });
 	const removedDate = f.date('removedDate', { label: 'the date it came out' });
@@ -128,11 +129,12 @@ export function readBatteryFields(f: Form): BatteryFields | undefined {
 		f.fail('removedDate', 'It came out before it was fitted');
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
 	if (!f.ok()) return undefined;
-	return { model, fittedDate, removedDate, notes };
+	return { kind, model, fittedDate, removedDate, notes };
 }
 
 export function batteryValues(battery: Battery): Record<string, string> {
 	return {
+		kind: battery.kind,
 		model: battery.model ?? '',
 		fittedDate: battery.fittedDate ?? '',
 		removedDate: battery.removedDate ?? '',

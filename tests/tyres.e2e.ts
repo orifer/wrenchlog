@@ -93,6 +93,28 @@ test('tyres and battery: fit, age warning, replace, readings', async ({ page }, 
 
 	await page.goto(`${v}/more`);
 	await expect(page.getByRole('link', { name: /Tyres & battery/ })).toContainText('1 to check');
+
+	// The battery type sets the limits: a 6 V battery reads against 6.2 and 6.0 V.
+	await page.goto(`${v}/tyres`);
+	await battery.getByRole('link', { name: /Made-up 12 Ah/ }).click();
+	await page.waitForLoadState('networkidle');
+	await expect(page.getByLabel('Type')).toHaveValue('lead-12');
+	await page.getByLabel('Type').selectOption({ label: '6 V lead-acid' });
+	await expect(page.getByText('Low below 6.2 V resting, flat below 6.0 V.')).toBeVisible();
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).toHaveURL(/\/tyres$/);
+	await expect(battery.getByText('6 V lead-acid')).toBeVisible();
+	await battery.getByLabel('Voltage').fill('6.3');
+	await battery.getByRole('button', { name: '+ Add a reading' }).click();
+	await expect(battery.getByText('6.30 V')).toBeVisible();
+	await expect(battery.getByRole('note')).toHaveCount(0);
+	await battery.getByLabel('Voltage').fill('6.1');
+	await battery.getByRole('button', { name: '+ Add a reading' }).click();
+	await expect(battery.getByText('Below 6.2 V resting: give it a charge.')).toBeVisible();
+
+	// A new battery starts as the same type as the one it replaces.
+	await page.getByRole('link', { name: '+ Fit a battery' }).click();
+	await expect(page.getByLabel('Type')).toHaveValue('lead-6');
 });
 
 test('a car: four wheels and a spare, and fitting a set', async ({ page }, info) => {

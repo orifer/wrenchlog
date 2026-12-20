@@ -31,7 +31,9 @@
 				{#each readings as r (r.id)}
 					<li>
 						<span>
-							<span class="num volts {charge(r.volts)}">{r.volts.toFixed(2)} V</span>
+							<span class="num volts {charge(r.volts, data.battery.kind)}">
+								{r.volts.toFixed(2)} V
+							</span>
 							<span class="muted small">{formatDate(r.date)}{r.note ? ` · ${r.note}` : ''}</span>
 						</span>
 						<form method="POST" action="?/deleteReading" use:enhance>

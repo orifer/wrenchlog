@@ -7,7 +7,7 @@
 import { batteryLists, sortedReadings, tyreAge, tyreLists } from './domain/components.js';
 import { serviceTitle, type Overview } from './domain/overview.js';
 import { formatDate, formatDistance, formatMoney, formatMonths } from './format.js';
-import type { ServiceRecord, VehicleFile } from './schemas/vehicle.js';
+import { BATTERY_KIND_LABELS, type ServiceRecord, type VehicleFile } from './schemas/vehicle.js';
 import { statusLine } from './status.js';
 import type { Units } from './units.js';
 
@@ -147,6 +147,7 @@ ${tyres
 					const last = sortedReadings(b).at(-1);
 					const parts = [
 						b.model || 'Battery',
+						BATTERY_KIND_LABELS[b.kind],
 						b.fittedDate && `fitted ${formatDate(b.fittedDate)}`,
 						last && `${last.volts.toFixed(2)} V resting on ${formatDate(last.date)}`
 					].filter(Boolean);

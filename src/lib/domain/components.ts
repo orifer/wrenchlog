@@ -5,6 +5,7 @@
 
 import type {
 	Battery,
+	BatteryKind,
 	BatteryReading,
 	Tyre,
 	VehicleFile,
@@ -16,10 +17,17 @@ import { addDays, daysBetween } from './dates.js';
 export const TYRE_AGE_WARN_YEARS = 5;
 /** …and from this age the advice is to replace them. */
 export const TYRE_AGE_REPLACE_YEARS = 10;
-/** A 12 V battery resting below this is low and wants charging. */
-export const BATTERY_LOW_VOLTS = 12.4;
-/** …and below this it's flat. */
-export const BATTERY_FLAT_VOLTS = 12.0;
+/**
+ * Resting voltages by battery type: below `low` it wants charging, below
+ * `flat` it may not recover. Lead-acid is about 12.4 V at three quarters
+ * charged, a 6 V one half that; a lithium (LiFePO4) battery sits higher and
+ * falls off sharply near empty. Rough guides: the maker's chart wins.
+ */
+export const BATTERY_LIMITS: Record<BatteryKind, { low: number; flat: number }> = {
+	'lead-12': { low: 12.4, flat: 12.0 },
+	'lithium-12': { low: 13.2, flat: 13.0 },
+	'lead-6': { low: 6.2, flat: 6.0 }
+};
 
 /** The Monday of the DOT code's week (ISO weeks), e.g. "2423" → 2023-06-12. */
 export function dotDate(dot: string): string | undefined {
@@ -114,8 +122,16 @@ export function sortedReadings(battery: Battery): BatteryReading[] {
 
 export type Charge = 'good' | 'low' | 'flat';
 
-export function charge(volts: number): Charge {
-	return volts < BATTERY_FLAT_VOLTS ? 'flat' : volts < BATTERY_LOW_VOLTS ? 'low' : 'good';
+export function charge(volts: number, kind: BatteryKind = 'lead-12'): Charge {
+	const { low, flat } = BATTERY_LIMITS[kind];
+	return volts < flat ? 'flat' : volts < low ? 'low' : 'good';
+}
+
+/** What to do about a battery that isn't 'good'. */
+export function chargeAdvice(state: Charge, kind: BatteryKind): string {
+	return state === 'flat'
+		? 'Flat: charge it now, it may not recover.'
+		: `Below ${BATTERY_LIMITS[kind].low.toFixed(1)} V resting: give it a charge.`;
 }
 
 /** Batteries in the vehicle and earlier ones, latest first. */
@@ -167,7 +183,7 @@ export function componentAlerts(file: VehicleFile, today: string): ComponentAler
 	for (const b of batteryLists(file).fitted) {
 		const last = sortedReadings(b).at(-1);
 		if (!last) continue;
-		const state = charge(last.volts);
+		const state = charge(last.volts, b.kind);
 		if (state === 'good') continue;
 		const flat = state === 'flat';
 		alerts.push({
@@ -175,9 +191,7 @@ export function componentAlerts(file: VehicleFile, today: string): ComponentAler
 			id: b.id,
 			level: flat ? 'overdue' : 'soon',
 			title: `Battery · ${last.volts.toFixed(2)} V`,
-			advice: flat
-				? 'Flat: charge it now, it may not recover.'
-				: `Below ${BATTERY_LOW_VOLTS} V resting: give it a charge.`,
+			advice: chargeAdvice(state, b.kind),
 			short: flat ? 'Battery flat' : 'Battery low'
 		});
 	}

@@ -172,14 +172,15 @@ A battery in the vehicle, or taken out (schema version 6).
 
 | Field | Notes |
 |---|---|
+| `kind` | `lead-12` (12 V lead-acid), `lithium-12` (12 V lithium) or `lead-6` (6 V lead-acid); sets the limits below. Batteries from before schema version 8 are `lead-12` |
 | `model` | Optional |
 | `fittedDate`, `removedDate` | Optional. Fitting a new battery marks the one in use as taken out |
-| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Below 12.4 V is low, below 12.0 V flat |
+| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Low and flat by type: below 12.4 and 12.0 V for 12 V lead-acid, 13.2 and 13.0 V for 12 V lithium, 6.2 and 6.0 V for 6 V lead-acid |
 | `notes` | |
 
 Old tyres and low batteries are listed on Status under the road and counted
-in the garage, in the due-soon colour to check them (5 years old, below
-12.4 V) and red to act (10 years old, below 12.0 V). More shows how many need
+in the garage, in the due-soon colour to check them (5 years old, a low
+battery) and red to act (10 years old, a flat battery). More shows how many need
 a look ("2 to check").
 
 ### Notebook section
@@ -236,7 +237,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 4,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 7, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 8, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }],
   "attachments": [{ "id": "…", "data": "<base64>" }]

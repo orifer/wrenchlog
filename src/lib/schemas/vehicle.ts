@@ -10,7 +10,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 7;
+export const VEHICLE_SCHEMA_VERSION = 8;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -193,9 +193,20 @@ export const batteryReadingSchema = z.object({
 	note: text(200).optional()
 });
 
+/** What a battery is: it sets the voltages that count as low and flat. */
+export const BATTERY_KINDS = ['lead-12', 'lithium-12', 'lead-6'] as const;
+export type BatteryKind = (typeof BATTERY_KINDS)[number];
+export const BATTERY_KIND_LABELS: Record<BatteryKind, string> = {
+	'lead-12': '12 V lead-acid',
+	'lithium-12': '12 V lithium',
+	'lead-6': '6 V lead-acid'
+};
+
 /** A battery, in the vehicle or taken out, with its measured voltages. */
 export const batterySchema = z.object({
 	id,
+	/** Batteries from before the type was asked are 12 V lead-acid. */
+	kind: z.enum(BATTERY_KINDS).default('lead-12'),
 	model: text(120).optional(),
 	fittedDate: isoDate.optional(),
 	removedDate: isoDate.optional(),
