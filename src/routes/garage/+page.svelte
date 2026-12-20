@@ -55,9 +55,13 @@
 					<div class="title">
 						<h2>{v.name}</h2>
 						<p class="muted small">
-							{TYPE_NAMES[v.type]}{#if v.ownedSince}
-								· since {v.ownedSince.slice(0, 4)}{/if}{#if v.taskCount === 0}
-								· no tasks yet{/if}
+							{[
+								TYPE_NAMES[v.type],
+								v.ownedSince && `since ${v.ownedSince.slice(0, 4)}`,
+								v.taskCount === 0 && 'no tasks yet'
+							]
+								.filter(Boolean)
+								.join(' · ')}
 						</p>
 					</div>
 					{#if v.currentKm !== undefined}

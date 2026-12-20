@@ -421,8 +421,10 @@ export interface TaskPlan {
 	name: string;
 	status: Exclude<Status, 'unavailable'>;
 	pack: Pick<Task, 'intervalKm' | 'intervalMonths'>;
-	/** The vehicle's task it is (update, conflict, same) or most likely is (new: same name). */
+	/** The vehicle's task it is (update, conflict, same) or most likely is (new: same or alike name). */
 	localId?: string;
+	/** New, and linked to `localId` only because the names are alike: worth a look. */
+	guessed?: boolean;
 	local?: Pick<Task, 'name' | 'intervalKm' | 'intervalMonths'>;
 }
 
@@ -464,6 +466,50 @@ export function packImageIds(file: VehicleFile, packId: string): string[] {
 }
 
 const normal = (s: string) => s.trim().toLowerCase();
+
+/** Words that say what to do rather than what to: "renew", "check"… */
+const ACTION_WORDS = new Set(
+	'a an and the of for to with renew renewal replace replacement change check inspect inspection service adjust'.split(
+		' '
+	)
+);
+const SIDES = [
+	['front', 'rear'],
+	['left', 'right']
+];
+
+/** The words that name the thing: "Engine oil and filter – renew" → engine, oil, filter. */
+function nameWords(name: string): Set<string> {
+	return new Set(
+		name
+			.normalize('NFD')
+			.replace(/\p{M}/gu, '')
+			.toLowerCase()
+			.split(/[^\p{L}\p{N}]+/u)
+			.filter((w) => w && !ACTION_WORDS.has(w))
+			// "pads" and "pad", "plugs" and "plug".
+			.map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
+	);
+}
+
+/**
+ * How alike two task names are, 0 to 1: the share of words they have in
+ * common, when one's words hold all of the other's. Front against rear, or
+ * left against right, is never alike.
+ */
+export function nameLikeness(a: string, b: string): number {
+	const x = nameWords(a);
+	const y = nameWords(b);
+	if (!x.size || !y.size) return 0;
+	for (const [one, other] of SIDES)
+		if ((x.has(one) && y.has(other)) || (x.has(other) && y.has(one))) return 0;
+	const [small, big] = x.size <= y.size ? [x, y] : [y, x];
+	if (![...small].every((w) => big.has(w))) return 0;
+	return small.size / big.size;
+}
+
+/** Alike enough to suggest: the same words, or all but one of three. */
+const ALIKE = 2 / 3;
 
 export function planImport(file: VehicleFile, pack: Pack, imageShas: Map<string, string>): Plan {
 	const ours = packTerms(pack);
@@ -513,11 +559,44 @@ export function planImport(file: VehicleFile, pack: Pack, imageShas: Map<string,
 	});
 
 	const linked = new Set(file.tasks.filter((t) => t.packRef?.packId === pack.id).map((t) => t.id));
+	const free = file.tasks.filter((l) => !linked.has(l.id) && !l.packRef);
+	// Your task with the same name, or else the one clearly alike: one pack
+	// task for one of yours, and none where two are equally close.
+	const matched = new Map<string, { id: string; guessed: boolean }>();
+	const claimed = new Set<string>();
+	for (const t of pack.tasks) {
+		if (file.tasks.some((l) => l.packRef?.packId === pack.id && l.packRef.itemId === t.id))
+			continue;
+		const same = free.find((l) => !claimed.has(l.id) && normal(l.name) === normal(t.name));
+		if (same) {
+			matched.set(t.id, { id: same.id, guessed: false });
+			claimed.add(same.id);
+		}
+	}
+	const best = <T>(items: T[], score: (item: T) => number): T | undefined => {
+		const scored = items.map((item) => ({ item, s: score(item) })).filter((x) => x.s >= ALIKE);
+		const top = Math.max(0, ...scored.map((x) => x.s));
+		const tops = scored.filter((x) => x.s === top);
+		return tops.length === 1 ? tops[0].item : undefined;
+	};
+	const unmatched = pack.tasks.filter(
+		(t) =>
+			!matched.has(t.id) &&
+			!file.tasks.some((l) => l.packRef?.packId === pack.id && l.packRef.itemId === t.id)
+	);
+	const open = free.filter((l) => !claimed.has(l.id));
+	for (const t of unmatched) {
+		const local = best(open, (l) => nameLikeness(l.name, t.name));
+		// …and that task is closest to this pack task, not to another.
+		if (local && best(unmatched, (o) => nameLikeness(local.name, o.name)) === t)
+			matched.set(t.id, { id: local.id, guessed: true });
+	}
+
 	const tasks = pack.tasks.map((t): TaskPlan => {
+		const match = matched.get(t.id);
 		const local =
 			file.tasks.find((l) => l.packRef?.packId === pack.id && l.packRef.itemId === t.id) ??
-			// Not imported before: most likely the vehicle's task with the same name.
-			file.tasks.find((l) => !linked.has(l.id) && !l.packRef && normal(l.name) === normal(t.name));
+			(match && file.tasks.find((l) => l.id === match.id));
 		const st = local?.packRef
 			? (status(taskHash(t), local, taskHash(local)) as TaskPlan['status'])
 			: 'new';
@@ -527,6 +606,7 @@ export function planImport(file: VehicleFile, pack: Pack, imageShas: Map<string,
 			status: st,
 			pack: { intervalKm: t.intervalKm, intervalMonths: t.intervalMonths },
 			localId: local?.id,
+			guessed: !local?.packRef && match?.guessed ? true : undefined,
 			local: local && {
 				name: local.name,
 				intervalKm: local.intervalKm,

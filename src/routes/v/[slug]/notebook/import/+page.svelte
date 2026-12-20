@@ -147,6 +147,11 @@
 											<option value="skip">Don't take it</option>
 										</select>
 									</label>
+									{#if t.guessed && taskMap[t.itemId] === t.localId}
+										<p class="guess small">
+											Picked because the names are alike. Check it's the same job.
+										</p>
+									{/if}
 									{#if taskMap[t.itemId] && taskMap[t.itemId] !== 'new' && taskMap[t.itemId] !== 'skip'}
 										<label class="check small">
 											<input type="checkbox" name="interval:{t.itemId}" />
@@ -326,6 +331,10 @@
 </main>
 
 <style>
+	.guess {
+		color: var(--soon-ink);
+	}
+
 	.page {
 		gap: var(--space-4);
 	}

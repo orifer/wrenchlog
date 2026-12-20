@@ -228,6 +228,7 @@
 		margin: calc((var(--touch) - 1.4em) / -2) 0;
 		padding: 0 var(--space-2);
 		margin-right: calc(var(--space-2) * -1);
+		font-family: var(--font-body);
 		letter-spacing: 0;
 		text-transform: none;
 		font-size: var(--text-sm);

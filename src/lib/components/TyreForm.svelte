@@ -76,7 +76,7 @@
 			maxlength={40}
 			value={values.size ?? ''}
 			error={errors.size}
-			hint="e.g. 180/55 ZR17"
+			hint={positions.length > 2 ? 'e.g. 205/55 R16' : 'e.g. 110/80 R19'}
 		/>
 		<TextField
 			label="DOT date (optional)"
