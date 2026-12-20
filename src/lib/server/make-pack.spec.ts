@@ -54,7 +54,7 @@ function vehicle(): VehicleFile {
 				order: 0,
 				packRef: { packId: 'first-pack', itemId: 'engine-oil', importedHash: 'x:y' }
 			},
-			{ id: 't-chain', groupId: null, name: 'Chain', intervalKm: 800, order: 1 },
+			{ id: 't-belt', groupId: null, name: 'Drive belt', intervalKm: 750, order: 1 },
 			{
 				id: 't-off',
 				groupId: 'g-unused',
@@ -197,7 +197,7 @@ describe('making a pack', () => {
 		expect(pack.id).toBe('example-roadster-900');
 		expect(pack.tasks.map((t) => [t.id, t.groupId])).toEqual([
 			['engine-oil', 'g-local'],
-			['t-chain', null]
+			['t-belt', null]
 		]);
 		expect(pack.groups.map((g) => g.name)).toEqual(['Engine']);
 		expect(pack.documents).toEqual([
@@ -242,7 +242,7 @@ describe('making a pack', () => {
 		);
 		expect(file.tasks.map((t) => [t.name, t.baseline])).toEqual([
 			['Oil and filter', {}],
-			['Chain', {}]
+			['Drive belt', {}]
 		]);
 		expect(file.blocks.length).toBeGreaterThan(0);
 		expect(file.parts.map((p) => [p.name, p.price])).toEqual([['Oil filter', undefined]]);

@@ -5,7 +5,7 @@
 	import { componentAlerts } from '#lib/domain/components.js';
 	import { shoppingList } from '#lib/domain/parts.js';
 	import { enhance } from '#lib/enhance.js';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, formatNumber } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -37,9 +37,11 @@
 		<div class="empty">
 			<h2>No tasks yet</h2>
 			<p class="muted">
-				Add the maintenance jobs you want to keep track of, such as an oil change every 8,000 {data
-					.units.distance} or 12 months, whichever comes first. The intervals usually come from the owner's
-				manual.
+				Add the maintenance jobs you want to keep track of, such as an oil change every {formatNumber(
+					8000
+				)}
+				{data.units.distance} or 12 months, whichever comes first. The intervals usually come from the
+				owner's manual.
 			</p>
 			<p class="muted">
 				Or start from a generic schedule: you choose which tasks to take, then set their intervals
