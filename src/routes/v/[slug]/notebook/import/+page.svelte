@@ -111,7 +111,7 @@
 		>
 			<input type="hidden" name="token" value={data.token} />
 			<section class="pack">
-				<h2>{plan.pack.name}</h2>
+				<h2 class="detail-title">{plan.pack.name}</h2>
 				{#if plan.pack.version}<p class="muted small">Version {plan.pack.version}</p>{/if}
 				{#if plan.pack.description}<p class="small">{plan.pack.description}</p>{/if}
 			</section>
@@ -347,13 +347,6 @@
 
 	.page {
 		gap: var(--space-4);
-	}
-
-	.pack h2 {
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: normal;
-		font-size: var(--text-lg);
 	}
 
 	.note {

@@ -95,8 +95,8 @@
 
 <main class="page">
 	<div>
-		<p class="group muted small">{group?.name ?? 'No group'}</p>
-		<h1 class="task-title">{task.name}</h1>
+		<p class="caption">{group?.name ?? 'No group'}</p>
+		<h1 class="detail-title">{task.name}</h1>
 		<p class="status-line {s.status}">{statusLine(s, data.today, data.units.distance)}</p>
 	</div>
 
@@ -419,17 +419,6 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
-	}
-
-	.group {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-	}
-
-	.task-title {
-		font-size: 1.875rem;
-		line-height: 1.05;
-		overflow-wrap: anywhere;
 	}
 
 	.status-line {

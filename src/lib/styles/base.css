@@ -108,6 +108,18 @@ textarea {
 	color: var(--muted);
 }
 
+/* The name of the one thing a detail page is about: a task, a block, a pack. */
+.detail-title {
+	margin: 0;
+	font-family: var(--font-head);
+	font-size: var(--text-2xl);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.05;
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+
 /* A caption inside a card, above the figure it names ("Spent so far"). */
 .caption {
 	margin: 0;
