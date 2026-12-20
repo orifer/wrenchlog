@@ -189,6 +189,7 @@
 			<form
 				method="POST"
 				action="?/delete"
+				data-saved="Deleted"
 				use:enhance={({ cancel }) => {
 					const extra = usedIn.length
 						? ` ${usedIn.length === 1 ? 'One procedure shows' : `${usedIn.length} procedures show`} this value; its current value will be written into them.`

@@ -29,6 +29,7 @@
 	<form
 		method="POST"
 		action="?/delete"
+		data-saved="Deleted"
 		use:enhance={({ cancel }) => {
 			if (!confirm('Delete this part? It goes from every task it was on.')) cancel();
 		}}

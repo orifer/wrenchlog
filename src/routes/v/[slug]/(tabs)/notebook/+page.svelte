@@ -89,7 +89,7 @@
 				bind:this={searchField}
 			/>
 		</form>
-		<Button href={addHref} variant="primary">+ Add block</Button>
+		<Button href={addHref}>+ Add block</Button>
 	</div>
 
 	{#if results}

@@ -28,7 +28,7 @@
 		and receipts aren't in those copies: only the server's own backup has them.
 	</p>
 	<p class="muted small">Sold it? Archiving keeps the history out of the way instead.</p>
-	<form method="POST" class="stack" use:enhance>
+	<form method="POST" class="stack" data-saved="Vehicle deleted" use:enhance>
 		<TextField
 			label="Type “{data.file.vehicle.name}” to confirm"
 			name="confirm"

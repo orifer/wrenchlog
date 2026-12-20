@@ -169,6 +169,7 @@
 					<form
 						method="POST"
 						action="?/archive"
+						data-saved="Archived"
 						use:enhance={({ cancel }) => {
 							if (
 								!confirm(

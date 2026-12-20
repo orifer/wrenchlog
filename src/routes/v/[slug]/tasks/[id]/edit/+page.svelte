@@ -24,7 +24,7 @@
 
 <main class="page">
 	{#key form}
-		<form method="POST" action="?/save" class="stack" use:enhance>
+		<form method="POST" action="?/save" class="stack" data-saved="Saved" use:enhance>
 			<TaskForm
 				distance={data.units.distance}
 				groups={data.file.groups}
@@ -40,6 +40,7 @@
 	<form
 		method="POST"
 		action="?/delete"
+		data-saved="Deleted"
 		use:enhance={({ cancel }) => {
 			if (!confirm(deleteMessage)) cancel();
 		}}

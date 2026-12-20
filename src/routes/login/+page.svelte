@@ -38,7 +38,9 @@
 			required
 		/>
 		<FormMessage error={form?.error} />
-		<Button type="submit" variant="primary" block disabled={busy}>Log in</Button>
+		<Button type="submit" variant="primary" block disabled={busy} busyLabel="Logging in">
+			Log in
+		</Button>
 	</form>
 	<p class="muted small">
 		You'll stay logged in on this device for 90 days, renewed whenever you use it.

@@ -128,8 +128,13 @@
 			hint="e.g. Service manual"
 		/>
 		<div>
-			<Button type="submit" variant="primary" disabled={busy || reading || !pageCount}>
-				{busy ? 'Uploading…' : 'Upload'}
+			<Button
+				type="submit"
+				variant="primary"
+				disabled={busy || reading || !pageCount}
+				busyLabel="Uploading"
+			>
+				Upload
 			</Button>
 		</div>
 	</form>

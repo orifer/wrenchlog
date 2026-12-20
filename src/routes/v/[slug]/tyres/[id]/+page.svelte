@@ -103,6 +103,7 @@
 	<form
 		method="POST"
 		action="?/delete"
+		data-saved="Deleted"
 		use:enhance={({ cancel }) => {
 			if (!confirm('Delete this tyre? To keep it as history, fill in when it came off instead.'))
 				cancel();

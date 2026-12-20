@@ -29,6 +29,7 @@
 		currency,
 		action,
 		submitLabel = 'Save',
+		savedLabel = 'Saved',
 		distance = 'km',
 		kmEntry,
 		confirmKm = false,
@@ -50,6 +51,8 @@
 		/** Form action, e.g. "?/save"; the page's default action when not given. */
 		action?: string;
 		submitLabel?: string;
+		/** The confirmation shown once it is saved. */
+		savedLabel?: string;
 		distance?: DistanceUnit;
 		/** From the server's odometer check: the clashing entry, or a value to confirm. */
 		kmEntry?: string;
@@ -155,6 +158,7 @@
 	{action}
 	enctype="multipart/form-data"
 	class="stack"
+	data-saved={savedLabel}
 	use:enhance={() =>
 		async ({ update }) =>
 			update({ reset: false })}

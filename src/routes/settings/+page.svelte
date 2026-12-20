@@ -118,7 +118,7 @@
 					value={data.schedule.kmPerDayWindowDays}
 				/>
 			</div>
-			<FormMessage error={message('schedule')?.error} success={message('schedule')?.success} />
+			<FormMessage error={message('schedule')?.error} />
 			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
@@ -174,7 +174,7 @@
 				Everything is kept in km, bar and Nm and shown in your units. Notebook values in the other
 				unit show both, e.g. 110 Nm ≈ 81 lb-ft.
 			</p>
-			<FormMessage error={message('units')?.error} success={message('units')?.success} />
+			<FormMessage error={message('units')?.error} />
 			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
@@ -207,7 +207,7 @@
 			<p class="muted note">
 				Numbers can be typed either way in any field. The words stay English.
 			</p>
-			<FormMessage error={message('format')?.error} success={message('format')?.success} />
+			<FormMessage error={message('format')?.error} />
 			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
@@ -233,7 +233,7 @@
 				{/each}
 			</ul>
 		{/if}
-		<FormMessage error={message('push')?.error} success={message('push')?.success} />
+		<FormMessage error={message('push')?.error} />
 		<form method="POST" action="?/pushTest" use:enhance>
 			<Button type="submit">Send a test</Button>
 		</form>
@@ -265,7 +265,6 @@
 				</li>
 			{/each}
 		</ul>
-		<FormMessage success={message('devices')?.success} />
 		<div class="row">
 			<form method="POST" action="?/logoutOthers" use:enhance>
 				<Button type="submit" variant="quiet">Log out other devices</Button>
@@ -305,7 +304,7 @@
 				autocomplete="new-password"
 				required
 			/>
-			<FormMessage error={message('password')?.error} success={message('password')?.success} />
+			<FormMessage error={message('password')?.error} />
 			<Button type="submit" variant="primary" block>Change password</Button>
 		</form>
 	</section>

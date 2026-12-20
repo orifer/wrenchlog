@@ -178,10 +178,24 @@ textarea {
 	font-size: var(--text-sm);
 }
 
-/* While a form is being sent its buttons look held, and another tap does nothing (src/lib/enhance.ts). */
+/* While a form is being sent another tap does nothing (src/lib/enhance.ts); the button
+   that sent it shows a spinner (Button), kept at full strength so it stays readable. */
 form[data-sending] button[type='submit'] {
-	opacity: 0.6;
 	cursor: progress;
+}
+
+/* A row or card that opens something takes the pressed colour under a finger, and on a
+   desktop the same colour under the pointer (U10). */
+:where(li) > a:not(.button):active,
+a.card:active {
+	background-color: var(--press);
+}
+
+@media (hover: hover) {
+	:where(li) > a:not(.button):hover,
+	a.card:hover {
+		background-color: var(--press);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

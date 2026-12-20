@@ -1,5 +1,7 @@
 // Made-up test files only.
 
+import type { Page } from '@playwright/test';
+
 /** A small made-up PDF: `pages` letter-size pages, each saying "Made-up page N". */
 export function madeUpPdf(pages: number, tag = ''): Buffer {
 	const objects: string[] = [];
@@ -30,4 +32,9 @@ export function madeUpPdf(pages: number, tag = ''): Buffer {
 		out += `${String(offsets[n]).padStart(10, '0')} 00000 n \n`;
 	out += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
 	return Buffer.from(out, 'latin1');
+}
+
+/** The short confirmation shown after a save (src/lib/components/Toast.svelte). */
+export function toast(page: Page) {
+	return page.locator('.toast');
 }

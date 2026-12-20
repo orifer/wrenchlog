@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { KmSheet, TabBar } from '#lib';
+	import { Icon, KmSheet, TabBar } from '#lib';
 	import { formatDate, formatDistance, formatMonthly } from '#lib/format.js';
 	import type { LayoutProps } from './$types';
 
@@ -91,19 +91,9 @@
 		{@render children()}
 	</div>
 
-	<a class="fab" href={resolve('/v/[slug]/log', { slug: data.slug })} aria-label="Log service">
-		<svg
-			width="26"
-			height="26"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="2.6"
-			aria-hidden="true"
-		>
-			<path d="M12 5v14M5 12h14" />
-		</svg>
-		<span class="fab-label" aria-hidden="true">Log service</span>
+	<a class="fab" href={resolve('/v/[slug]/log', { slug: data.slug })}>
+		<Icon name="wrench" size={22} />
+		<span>Log service</span>
 	</a>
 
 	<KmSheet
@@ -208,19 +198,19 @@
 		position: fixed;
 		right: max(var(--space-5), calc((100vw - var(--content-max)) / 2 + var(--space-5)));
 		bottom: calc(80px + env(safe-area-inset-bottom));
-		display: grid;
-		place-items: center;
-		width: 60px;
-		height: 60px;
+		/* Says what it does (U12): a wrench and "Log service", the one primary action. */
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		height: 56px;
+		padding: 0 var(--space-5) 0 var(--space-4);
 		border-radius: var(--radius-lg);
 		background: var(--accent);
 		color: var(--on-accent);
+		font-weight: 700;
+		text-decoration: none;
 		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
 		z-index: 2;
-	}
-
-	.fab-label {
-		display: none;
 	}
 
 	.tabs {
@@ -281,22 +271,10 @@
 			bottom: auto;
 			width: calc(var(--side-width) - 2 * var(--space-3));
 			height: 52px;
-			gap: var(--space-2);
-			grid-auto-flow: column;
+			padding: 0;
 			justify-content: center;
 			border-radius: var(--radius-md);
 			box-shadow: none;
-			font-weight: 700;
-			text-decoration: none;
-		}
-
-		.fab svg {
-			width: 20px;
-			height: 20px;
-		}
-
-		.fab-label {
-			display: inline;
 		}
 	}
 </style>

@@ -4,10 +4,16 @@
  * can't log a service twice. The root layout marks a form as sending when it
  * is submitted (`guardSubmit`); this wrapper clears the mark once the answer
  * has been handled, or at once when the submit is cancelled.
+ *
+ * While it is sent, the button that sent it is marked busy (`data-busy`, a
+ * spinner and "Saving" on a main button). Once a save went through, the
+ * action's `success` line, or else the form's `data-saved="…"`, shows as a
+ * short confirmation (U10).
  */
 
 import { enhance as kitEnhance } from '$app/forms';
 import { formatBytes } from './limits';
+import { showToast } from './toast.svelte';
 
 type SubmitFunction = NonNullable<Parameters<typeof kitEnhance>[1]>;
 
@@ -24,7 +30,7 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 			}
 		});
 		if (cancelled) {
-			delete form.dataset[SENDING];
+			done(form);
 			return;
 		}
 		showRefusal(form, undefined);
@@ -38,6 +44,7 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 					// Going to the login now would lose what was typed.
 					refusal = LOGIN_RAN_OUT;
 				}
+				const saved = refusal ? undefined : savedText(form, result.result);
 				if (refusal) {
 					showRefusal(form, refusal);
 					// The page's own handler still runs (to clear a "busy" state, say),
@@ -45,8 +52,9 @@ export function enhance(form: HTMLFormElement, submit: SubmitFunction = () => {}
 					if (after) await after({ ...result, update: async () => {} });
 				} else if (after) await after(result);
 				else await result.update();
+				if (saved) showToast(saved);
 			} finally {
-				delete form.dataset[SENDING];
+				done(form);
 			}
 		};
 	});
@@ -101,6 +109,30 @@ export function guardSubmit(event: SubmitEvent) {
 		return;
 	}
 	form.dataset[SENDING] = '1';
+	event.submitter?.setAttribute('data-busy', '');
+}
+
+/**
+ * The confirmation for a save that went through: the action's own `success`
+ * line when it returns one (it can say more, such as "its blocks are kept"),
+ * else the form's `data-saved`.
+ */
+function savedText(
+	form: HTMLFormElement,
+	result: { type: string; data?: Record<string, unknown> }
+): string | undefined {
+	if (result.type === 'success' && typeof result.data?.success === 'string')
+		return result.data.success;
+	if (result.type === 'success' || result.type === 'redirect') return form.dataset.saved;
+	return undefined;
+}
+
+/** The form is no longer being sent: its button is no longer busy. */
+function done(form: HTMLFormElement) {
+	delete form.dataset[SENDING];
+	for (const button of document.querySelectorAll('[data-busy]'))
+		if (button instanceof HTMLButtonElement && button.form === form)
+			button.removeAttribute('data-busy');
 }
 
 /**
@@ -137,6 +169,5 @@ function fileTooLarge(form: HTMLFormElement): boolean {
 
 /** A page shown again from the back/forward cache starts with no form sending. */
 export function clearSending() {
-	for (const form of document.querySelectorAll<HTMLFormElement>('form[data-sending]'))
-		delete form.dataset[SENDING];
+	for (const form of document.querySelectorAll<HTMLFormElement>('form[data-sending]')) done(form);
 }

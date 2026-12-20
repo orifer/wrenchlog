@@ -111,6 +111,7 @@
 					<form
 						method="POST"
 						action="?/deleteReading"
+						data-saved="Deleted"
 						use:enhance={({ cancel }) => {
 							if (!confirm('Delete this odometer reading?')) cancel();
 						}}

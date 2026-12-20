@@ -19,6 +19,8 @@
 	--accent: #c2410c;
 	--accent-text: #b03a0a; /* accent used as text on bg or surface */
 	--on-accent: #ffffff;
+	--accent-press: #a3360a; /* the main button while pressed (U10) */
+	--press: #ece6da; /* a row, card or quiet button while pressed */
 
 	--overdue-ink: #8e1f12;
 	--overdue-bg: #f8e1dc;
@@ -48,6 +50,8 @@
 	--accent: #f5a524;
 	--accent-text: #f5a524;
 	--on-accent: #121212;
+	--accent-press: #d98a0b;
+	--press: #2a2a2a;
 
 	--overdue-ink: #ffb4a8;
 	--overdue-bg: #2a1614;
@@ -78,6 +82,8 @@
 		--accent: #f5a524;
 		--accent-text: #f5a524;
 		--on-accent: #121212;
+		--accent-press: #d98a0b;
+		--press: #2a2a2a;
 
 		--overdue-ink: #ffb4a8;
 		--overdue-bg: #2a1614;

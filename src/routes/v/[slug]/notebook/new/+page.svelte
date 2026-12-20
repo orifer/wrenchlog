@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { PageHeader } from '#lib';
+	import { Icon, PageHeader } from '#lib';
 	import { BLOCK_KINDS } from '#lib/domain/notebook.js';
 	import { pageText } from '#lib/domain/page-labels.js';
 	import type { PageProps } from './$types';
@@ -64,7 +64,7 @@
 						type: 'manualPage'
 					})}{carry}"
 				>
-					<span class="glyph num" aria-hidden="true">PDF</span>
+					<span class="tile"><Icon name="bookmark-plus" size={22} /></span>
 					<span class="name">Bookmark this page</span>
 					<span class="hint">Open it from the notebook in one tap</span>
 				</a>
@@ -76,7 +76,7 @@
 						id: fromViewer.id
 					})}{carry}"
 				>
-					<span class="glyph num" aria-hidden="true">⌗</span>
+					<span class="tile"><Icon name="image" size={22} /></span>
 					<span class="name">Crop part of the page</span>
 					<span class="hint">A figure or table, kept as a picture</span>
 				</a>
@@ -89,7 +89,7 @@
 			<li>
 				{#if k.type === 'manualPage' && noDocuments}
 					<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
-						<span class="glyph num" aria-hidden="true">{k.glyph}</span>
+						<span class="tile"><Icon name={k.icon} size={22} /></span>
 						<span class="name">{k.name}</span>
 						<span class="hint">Upload a manual first</span>
 					</a>
@@ -100,7 +100,7 @@
 							type: k.type
 						})}{carry}"
 					>
-						<span class="glyph num" aria-hidden="true">{k.glyph}</span>
+						<span class="tile"><Icon name={k.icon} size={22} /></span>
 						<span class="name">{k.name}</span>
 						<span class="hint">{k.hint}</span>
 					</a>
@@ -137,21 +137,26 @@
 		text-decoration: none;
 	}
 
-	.kinds a:hover {
-		border-color: var(--accent);
-	}
-
-	.featured a {
-		border-color: var(--accent);
+	@media (hover: hover) {
+		.kinds a:hover {
+			border-color: var(--muted);
+		}
 	}
 
 	.label {
 		margin-top: var(--space-2);
 	}
-	.glyph {
-		font-weight: 700;
-		font-size: var(--text-md);
-		color: var(--accent-text);
+	/* Each kind's line icon on a small tile (U6). */
+	.tile {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		margin-bottom: var(--space-2);
+		border-radius: var(--radius-sm);
+		border: 1px solid var(--line);
+		background: var(--bg);
+		color: var(--text);
 	}
 
 	.name {

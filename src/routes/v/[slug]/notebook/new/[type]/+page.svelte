@@ -47,7 +47,13 @@
 		</p>
 	{/if}
 	{#key form}
-		<form method="POST" class="stack" enctype="multipart/form-data" use:enhance>
+		<form
+			method="POST"
+			class="stack"
+			enctype="multipart/form-data"
+			data-saved="Block added"
+			use:enhance
+		>
 			{#if showSource && startDocument && sourcePage}
 				<input type="hidden" name="sourceDocument" value={startDocument.id} />
 				<input type="hidden" name="sourcePage" value={sourcePage} />

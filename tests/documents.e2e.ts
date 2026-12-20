@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { madeUpPdf } from './helpers';
+import { madeUpPdf, toast } from './helpers';
 
 async function newVehicle(page: Page, project: string): Promise<string> {
 	await page.goto('/garage/new');
@@ -47,7 +47,7 @@ test('manuals: upload, read, printed page numbers, bookmarks, delete', async ({ 
 	await expect(page.getByText('Line 1: use PDF pages between 1 and 6')).toBeVisible();
 	await page.getByLabel('Printed page numbers (optional)').fill('3-6 = 1.1');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('Saved')).toBeVisible();
+	await expect(toast(page)).toHaveText('Saved');
 
 	// The same PDF again is refused.
 	await upload(page, v, pdf, 6);

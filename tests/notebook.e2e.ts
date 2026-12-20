@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { toast } from './helpers';
 
 // Made-up data only. Phone and desktop run at once, so each test makes its own vehicle.
 
@@ -167,7 +168,7 @@ test('sections: rename and delete keeps the blocks', async ({ page }, info) => {
 	await page.goto(`${v}/notebook/sections`);
 	page.once('dialog', (d) => d.accept());
 	await page.getByRole('button', { name: 'Delete Brakes' }).click();
-	await expect(page.getByText(/blocks are kept/)).toBeVisible();
+	await expect(toast(page)).toContainText('blocks are kept');
 	await page.goto(`${v}/notebook`);
 	await expect(page.getByRole('article')).toContainText('Front pads look thin');
 });

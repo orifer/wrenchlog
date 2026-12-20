@@ -32,6 +32,7 @@
 			currency={data.currency}
 			parts={data.file.parts}
 			tools={data.file.tools}
+			savedLabel="Service logged"
 		/>
 	{/key}
 </main>

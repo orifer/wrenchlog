@@ -1,5 +1,7 @@
 <script lang="ts">
+	import Icon from './Icon.svelte';
 	import {
+		BLOCK_KINDS,
 		blockTitle,
 		hostOf,
 		kindName,
@@ -83,7 +85,8 @@
 
 <article class="block" class:card class:pinned={block.pinned && card}>
 	<p class="kind">
-		<span>
+		<span class="kind-name">
+			<Icon name={BLOCK_KINDS.find((k) => k.type === block.type)?.icon ?? 'note'} size={15} />
 			{sectionName ? `${kindName(block.type)}\u00a0· ${sectionName}` : kindName(block.type)}
 		</span>
 		{#if block.pinned}<span class="pin" aria-label="Pinned">Pinned</span>{/if}
@@ -280,6 +283,12 @@
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--muted);
+	}
+
+	.kind-name {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 	}
 
 	.pin {

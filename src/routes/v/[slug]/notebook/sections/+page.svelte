@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { Button, FormMessage, PageHeader, TextField } from '#lib';
+	import { Button, PageHeader, TextField } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -69,6 +69,7 @@
 						<form
 							method="POST"
 							action="?/delete"
+							data-saved="Deleted"
 							use:enhance={({ cancel }) => {
 								if (
 									!confirm(
@@ -90,7 +91,7 @@
 		<p class="muted">No sections yet. Add one here, or while adding a block.</p>
 	{/if}
 
-	<form method="POST" action="?/add" class="add" use:enhance>
+	<form method="POST" action="?/add" class="add" data-saved="Section added" use:enhance>
 		<TextField
 			label="New section"
 			name="name"
@@ -99,7 +100,6 @@
 		/>
 		<Button type="submit">Add</Button>
 	</form>
-	<FormMessage success={form?.section === 'add' ? form?.success : undefined} />
 </main>
 
 <style>
