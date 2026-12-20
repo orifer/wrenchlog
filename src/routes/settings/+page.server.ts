@@ -1,8 +1,6 @@
 import { getPush, notifyAll, removeSubscription } from '#lib/server/push/push.js';
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { limitedCheck } from '#lib/server/auth/attempts.js';
-import { hashPassword, passwordProblem, verifyPassword } from '#lib/server/auth/password.js';
 import { endAllSessions, readSessions, SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
@@ -28,6 +26,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		theme: locals.theme,
 		schedule: settings.schedule,
 		currency: settings.currency,
+		currencies: currencyOptions(settings.currency),
 		units: settings.units,
 		format: settings.format,
 		pushDevices: (await getPush()).subscriptions.map((p) => ({
@@ -60,6 +59,14 @@ const scheduleForm = z.object({
 	capDays: whole(0, 365),
 	kmPerDayWindowDays: whole(30, 3650)
 });
+
+/** Every currency the server knows, by code and English name, for the drop-down. */
+function currencyOptions(current: string) {
+	const names = new Intl.DisplayNames('en', { type: 'currency' });
+	const codes = Intl.supportedValuesOf('currency');
+	if (!codes.includes(current)) codes.unshift(current);
+	return codes.map((code) => ({ value: code, label: `${code}\u00a0· ${names.of(code) ?? code}` }));
+}
 
 function isKnownCurrency(code: string): boolean {
 	return Intl.supportedValuesOf('currency').includes(code);
@@ -166,36 +173,6 @@ export const actions: Actions = {
 			s.format = { numbers, dates };
 		});
 		return { section: 'format', success: 'Saved' };
-	},
-
-	password: async (event) => {
-		const { request, locals } = event;
-		const form = await request.formData();
-		const current = field(form, 'current');
-		const next = field(form, 'password');
-		const confirm = field(form, 'confirm');
-		const hash = (await getSettings()).passwordHash;
-		const result = await limitedCheck(
-			event,
-			'current password',
-			async () => !!hash && (await verifyPassword(current, hash)),
-			'The current password is wrong'
-		);
-		if (!result.ok) return fail(result.status, { section: 'password', error: result.error });
-		const problem = passwordProblem(next);
-		if (problem) return fail(400, { section: 'password', error: problem });
-		if (next !== confirm)
-			return fail(400, { section: 'password', error: "The new passwords don't match" });
-		const newHash = await hashPassword(next);
-		await updateSettings((s) => {
-			s.passwordHash = newHash;
-		});
-		// Other devices must log in again with the new password.
-		await endAllSessions(locals.session?.id);
-		return {
-			section: 'password',
-			success: 'Password changed. Other devices have been logged out.'
-		};
 	},
 
 	logoutOthers: async ({ locals }) => {

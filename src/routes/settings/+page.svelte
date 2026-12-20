@@ -6,6 +6,7 @@
 		Button,
 		ChoiceField,
 		FormMessage,
+		Icon,
 		PageHeader,
 		PushSettings,
 		SectionLabel,
@@ -29,6 +30,17 @@
 
 	const message = (section: string) =>
 		form && 'section' in form && form.section === section ? form : null;
+
+	/**
+	 * Units, currency and formats save as soon as one is picked (U14). A change
+	 * made while the last one is still being saved is sent once that one is done,
+	 * rather than refused by the one-save-at-a-time guard.
+	 */
+	async function saveOnChange(event: Event) {
+		const form = event.currentTarget as HTMLFormElement;
+		while (form.dataset.sending) await new Promise((done) => setTimeout(done, 50));
+		form.requestSubmit();
+	}
 </script>
 
 <svelte:head>
@@ -38,12 +50,13 @@
 <PageHeader title="Settings" back={resolve('/garage')} backLabel="Back to garage" />
 
 <main class="page">
-	<section aria-labelledby="appearance">
+	<section class="card" aria-labelledby="appearance">
 		<SectionLabel><span id="appearance">Appearance</span></SectionLabel>
 		<form
 			method="POST"
 			action="?/theme"
 			class="themes"
+			data-saved="Saved"
 			use:enhance={({ formData }) => {
 				document.documentElement.dataset.theme = field(formData, 'theme');
 				return async ({ update }) => update({ reset: false });
@@ -57,20 +70,110 @@
 					class="theme"
 					aria-pressed={data.theme === t.value}
 				>
-					<span class="theme-label">{t.label}</span>
+					<span class="theme-top">
+						<span class="theme-label">{t.label}</span>
+						{#if data.theme === t.value}<Icon name="check" size={18} />{/if}
+					</span>
 					<span class="muted theme-hint">{t.hint}</span>
 				</button>
 			{/each}
 		</form>
-		<p class="muted note">Saved for this device only.</p>
+		<p class="muted note">Saved when you tap it, for this device only.</p>
 	</section>
 
-	<section aria-labelledby="schedule">
+	<section class="card" aria-labelledby="units">
+		<SectionLabel><span id="units">Units</span></SectionLabel>
+		<form
+			method="POST"
+			action="?/units"
+			class="stack"
+			onchange={saveOnChange}
+			use:enhance={() =>
+				async ({ update }) =>
+					update({ reset: false })}
+		>
+			<ChoiceField
+				label="Distance"
+				name="distance"
+				value={data.units.distance}
+				options={[
+					{ value: 'km', label: 'km' },
+					{ value: 'mi', label: 'miles' }
+				]}
+			/>
+			<ChoiceField
+				label="Pressure"
+				name="pressure"
+				value={data.units.pressure}
+				options={[
+					{ value: 'bar', label: 'bar' },
+					{ value: 'psi', label: 'psi' }
+				]}
+			/>
+			<ChoiceField
+				label="Torque"
+				name="torque"
+				value={data.units.torque}
+				options={[
+					{ value: 'Nm', label: 'Nm' },
+					{ value: 'lb-ft', label: 'lb-ft' }
+				]}
+			/>
+			<SelectField
+				label="Currency"
+				name="currency"
+				value={data.currency}
+				options={data.currencies}
+			/>
+			<p class="muted note">
+				Saved when you tap it. Everything is kept in km, bar and Nm and shown in your units.
+				Notebook values in the other unit show both, e.g. 110 Nm ≈ 81 lb-ft.
+			</p>
+			<FormMessage error={message('units')?.error} />
+		</form>
+	</section>
+
+	<section class="card" aria-labelledby="format">
+		<SectionLabel><span id="format">Numbers and dates</span></SectionLabel>
+		<!-- No enhance: the whole page loads again, written the new way. -->
+		<form method="POST" action="?/format" class="stack" onchange={saveOnChange}>
+			<div class="grid">
+				<SelectField
+					label="Numbers"
+					name="numbers"
+					value={data.format.numbers}
+					options={[
+						{ value: 'comma-dot', label: '41,250.50' },
+						{ value: 'dot-comma', label: '41.250,50' },
+						{ value: 'space-comma', label: '41 250,50' }
+					]}
+				/>
+				<SelectField
+					label="Dates"
+					name="dates"
+					value={data.format.dates}
+					options={DATE_STYLES.map((style) => ({
+						value: style,
+						label: formatDateAs(data.today, style)
+					}))}
+				/>
+			</div>
+			<p class="muted note">
+				Saved when you pick one. Numbers can be typed either way in any field. The words stay
+				English.
+			</p>
+			<FormMessage error={message('format')?.error} />
+			<noscript><Button type="submit" block>Save</Button></noscript>
+		</form>
+	</section>
+
+	<section class="card" aria-labelledby="schedule">
 		<SectionLabel><span id="schedule">Due soon</span></SectionLabel>
 		<form
 			method="POST"
 			action="?/schedule"
 			class="stack"
+			data-saved="Saved"
 			use:enhance={() =>
 				async ({ update }) =>
 					update({ reset: false })}
@@ -123,96 +226,7 @@
 		</form>
 	</section>
 
-	<section aria-labelledby="units">
-		<SectionLabel><span id="units">Units</span></SectionLabel>
-		<form
-			method="POST"
-			action="?/units"
-			class="stack"
-			use:enhance={() =>
-				async ({ update }) =>
-					update({ reset: false })}
-		>
-			<ChoiceField
-				label="Distance"
-				name="distance"
-				value={data.units.distance}
-				options={[
-					{ value: 'km', label: 'km' },
-					{ value: 'mi', label: 'miles' }
-				]}
-			/>
-			<ChoiceField
-				label="Pressure"
-				name="pressure"
-				value={data.units.pressure}
-				options={[
-					{ value: 'bar', label: 'bar' },
-					{ value: 'psi', label: 'psi' }
-				]}
-			/>
-			<ChoiceField
-				label="Torque"
-				name="torque"
-				value={data.units.torque}
-				options={[
-					{ value: 'Nm', label: 'Nm' },
-					{ value: 'lb-ft', label: 'lb-ft' }
-				]}
-			/>
-			<div class="grid">
-				<TextField
-					label="Currency"
-					name="currency"
-					maxlength={3}
-					autocapitalize="characters"
-					hint="Three-letter code, e.g. EUR, USD, GBP"
-					value={data.currency}
-				/>
-			</div>
-			<p class="muted note">
-				Everything is kept in km, bar and Nm and shown in your units. Notebook values in the other
-				unit show both, e.g. 110 Nm ≈ 81 lb-ft.
-			</p>
-			<FormMessage error={message('units')?.error} />
-			<Button type="submit" variant="primary" block>Save</Button>
-		</form>
-	</section>
-
-	<section aria-labelledby="format">
-		<SectionLabel><span id="format">Numbers and dates</span></SectionLabel>
-		<!-- No enhance: the whole page loads again, written the new way. -->
-		<form method="POST" action="?/format" class="stack">
-			<div class="grid">
-				<SelectField
-					label="Numbers"
-					name="numbers"
-					value={data.format.numbers}
-					options={[
-						{ value: 'comma-dot', label: '41,250.50' },
-						{ value: 'dot-comma', label: '41.250,50' },
-						{ value: 'space-comma', label: '41 250,50' }
-					]}
-				/>
-				<SelectField
-					label="Dates"
-					name="dates"
-					value={data.format.dates}
-					options={DATE_STYLES.map((style) => ({
-						value: style,
-						label: formatDateAs(data.today, style)
-					}))}
-				/>
-			</div>
-			<p class="muted note">
-				Numbers can be typed either way in any field. The words stay English.
-			</p>
-			<FormMessage error={message('format')?.error} />
-			<Button type="submit" variant="primary" block>Save</Button>
-		</form>
-	</section>
-
-	<section aria-labelledby="push">
+	<section class="card" aria-labelledby="push">
 		<SectionLabel><span id="push">Notifications</span></SectionLabel>
 		<p class="muted note">
 			Once a day from 9:00, one message per vehicle when a task becomes due soon and again when it
@@ -239,21 +253,7 @@
 		</form>
 	</section>
 
-	<section aria-labelledby="data">
-		<SectionLabel><span id="data">Your data</span></SectionLabel>
-		<p class="muted note">
-			One zip with a Wrenchlog file for every vehicle, archived ones too, with their pictures,
-			manuals and receipts, and these settings without the password. Keep it somewhere safe, or
-			import its vehicles in another Wrenchlog: its README says how.
-		</p>
-		<div>
-			<Button href="/settings/everything" download data-sveltekit-reload>
-				Download everything
-			</Button>
-		</div>
-	</section>
-
-	<section aria-labelledby="devices">
+	<section class="card" aria-labelledby="devices">
 		<SectionLabel><span id="devices">Logged-in devices</span></SectionLabel>
 		<ul class="list">
 			{#each data.devices as d (d.id)}
@@ -278,38 +278,31 @@
 		</div>
 	</section>
 
-	<section aria-labelledby="password">
-		<SectionLabel><span id="password">Password</span></SectionLabel>
-		<form method="POST" action="?/password" class="stack" use:enhance>
-			<TextField
-				label="Current password"
-				name="current"
-				type="password"
-				autocomplete="current-password"
-				required
-			/>
-			<TextField
-				label="New password"
-				name="password"
-				type="password"
-				autocomplete="new-password"
-				minlength={10}
-				required
-				hint="At least 10 characters."
-			/>
-			<TextField
-				label="Repeat new password"
-				name="confirm"
-				type="password"
-				autocomplete="new-password"
-				required
-			/>
-			<FormMessage error={message('password')?.error} />
-			<Button type="submit" variant="primary" block>Change password</Button>
-		</form>
+	<section class="card" aria-labelledby="data">
+		<SectionLabel><span id="data">Password and data</span></SectionLabel>
+		<ul class="list links">
+			<li>
+				<a href={resolve('/settings/password')}>
+					<span>Change password</span>
+					<Icon name="chevron" size={16} />
+				</a>
+			</li>
+			<li>
+				<a href={resolve('/settings/everything')} download data-sveltekit-reload>
+					<span class="what">
+						<span>Download everything</span>
+						<span class="muted small">
+							One zip: every vehicle, archived ones too, with pictures, manuals and receipts, and
+							these settings without the password. Its README says how to import it.
+						</span>
+					</span>
+					<Icon name="chevron" size={16} />
+				</a>
+			</li>
+		</ul>
 	</section>
 
-	<section aria-labelledby="clock">
+	<section class="card" aria-labelledby="clock">
 		<SectionLabel><span id="clock">Date and time</span></SectionLabel>
 		<p class="muted note">
 			The app works out “today” in the time zone <strong>{data.timeZone}</strong>, where it’s
@@ -325,16 +318,25 @@
 	.page {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-8);
+		gap: var(--space-4);
 		max-width: var(--content-max);
 		margin: 0 auto;
 		padding: var(--space-2) var(--space-4) var(--space-4);
 	}
 
+	/* Each section is one card with its label inside (U14). */
 	section {
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
+		padding: var(--space-4);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--line);
+		background: var(--surface);
+	}
+
+	section > :global(*) {
+		margin: 0;
 	}
 
 	.stack {
@@ -363,14 +365,25 @@
 		min-height: 64px;
 		padding: var(--space-3);
 		border-radius: var(--radius-md);
-		border: 1.5px solid var(--line);
-		background: var(--surface);
+		border: 1.5px solid var(--field-line);
+		background: var(--bg);
+		color: var(--text);
 		cursor: pointer;
 		text-align: left;
 	}
 
+	/* Chosen: the neutral selected look, with a tick. */
 	.theme[aria-pressed='true'] {
-		border-color: var(--accent);
+		background: var(--line);
+		border-color: var(--muted);
+	}
+
+	.theme-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+		align-self: stretch;
 	}
 
 	.theme-label {
@@ -389,7 +402,7 @@
 		list-style: none;
 		border: 1px solid var(--line);
 		border-radius: var(--radius-md);
-		background: var(--surface);
+		background: var(--bg);
 	}
 
 	.list li {
@@ -402,6 +415,32 @@
 
 	.list li + li {
 		border-top: 1px solid var(--line);
+	}
+
+	.links li {
+		padding: 0;
+	}
+
+	.links a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		width: 100%;
+		min-height: 48px;
+		padding: var(--space-3) var(--space-4);
+		color: var(--text);
+		text-decoration: none;
+	}
+
+	.links :global(svg) {
+		color: var(--muted);
+	}
+
+	.what {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
 
 	.row {

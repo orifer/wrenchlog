@@ -115,3 +115,17 @@ test('a form sent after the login ran out keeps what was typed and says why', as
 	await page.goto('/login?expired=1&next=%2Fgarage%2Fnew');
 	await expect(page.getByRole('alert')).toContainText('wasn’t saved');
 });
+
+test('the password is changed on its own page, and a wrong current one is refused', async ({
+	page
+}) => {
+	await page.goto('/settings');
+	await page.getByRole('link', { name: 'Change password' }).click();
+	await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
+	await page.getByLabel('Current password').fill('not the password');
+	await page.getByLabel('New password', { exact: true }).fill('a made-up new password');
+	await page.getByLabel('Repeat new password').fill('a made-up new password');
+	await page.getByRole('button', { name: 'Change password' }).click();
+	await expect(page.getByRole('alert')).toHaveText('The current password is wrong');
+	await expect(page).toHaveURL(/\/settings\/password$/);
+});
