@@ -172,3 +172,33 @@ test('export without private things: unticked parts stay out', async ({ page }, 
 	expect(full).toContain('SECRET-service-note');
 	expect(full).toContain('987.65');
 });
+
+test('download everything: one zip with every vehicle and the settings', async ({ page }, info) => {
+	const name = `Everything ${info.project.name} ${Date.now().toString(36)}`;
+	await page.goto('/garage/new');
+	await page.getByLabel('Name').fill(name);
+	await page.getByRole('button', { name: 'Add vehicle' }).click();
+	await expect(page).toHaveURL(/\/v\/[a-z0-9-]+$/);
+	const slug = new URL(page.url()).pathname.split('/')[2];
+
+	await page.goto('/settings');
+	const downloading = page.waitForEvent('download');
+	await page.getByRole('link', { name: 'Download everything' }).click();
+	const download = await downloading;
+	expect(download.suggestedFilename()).toMatch(/^wrenchlog-everything-\d{4}-\d{2}-\d{2}\.zip$/);
+	const zip = await readFile(await download.path());
+	expect(zip.subarray(0, 4).toString('latin1')).toBe('PK\u0003\u0004');
+	// Entries are stored as they are, so their names and text can be found in the bytes.
+	const bytes = zip.toString('utf8');
+	expect(bytes).toContain('README.txt');
+	expect(bytes).toContain('settings.json');
+	expect(bytes).toContain(`vehicles/${slug}.wrenchlog.json`);
+	expect(bytes).toContain(name);
+	expect(bytes).not.toContain('passwordHash');
+
+	// Importing the zip itself says what to do instead.
+	await page.goto('/garage/new');
+	await page.getByLabel('Wrenchlog file', { exact: true }).setInputFiles(await download.path());
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByText(/This is a zip file/)).toBeVisible();
+});

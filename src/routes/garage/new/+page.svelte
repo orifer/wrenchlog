@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Button, FormMessage, PageHeader, VehicleForm } from '#lib';
+	import { notAWrenchlogFile } from '#lib/transfer-messages.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -23,6 +24,14 @@
 		importError = undefined;
 		if (!file) {
 			importError = 'Choose a Wrenchlog file to import';
+			delete formElement.dataset.sending;
+			return;
+		}
+		// The server stops reading a file it can't use, which the browser reports
+		// as a failed upload; this says what's wrong instead.
+		const wrong = notAWrenchlogFile(new Uint8Array(await file.slice(0, 64).arrayBuffer()));
+		if (wrong) {
+			importError = wrong;
 			delete formElement.dataset.sending;
 			return;
 		}

@@ -6,6 +6,7 @@
 
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
 import { createHash } from 'node:crypto';
+import { A_ZIP, NOT_JSON } from '../transfer-messages';
 import { checkPdfHead, DocumentError } from './documents';
 import { checkImageHead, ImageError } from './images';
 import { AttachmentError, checkAttachmentHead } from './attachments';
@@ -106,6 +107,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
  * with a message for the person importing.
  */
 export function readImport(text: string): Import {
+	if (text.startsWith('PK')) throw new ImportError(A_ZIP);
 	let data: unknown;
 	try {
 		data = JSON.parse(text);
@@ -122,7 +124,7 @@ export function readImport(text: string): Import {
 	);
 }
 
-export const NOT_JSON = "This isn't a Wrenchlog file: it can't be read as JSON.";
+export { A_ZIP, NOT_JSON };
 
 /** The base64 files of a Wrenchlog file read whole. */
 function inMemory(raw: unknown): StagedFile[] {

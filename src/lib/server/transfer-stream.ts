@@ -10,11 +10,12 @@ import { mkdir, mkdtemp, open, rm, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { VehicleFile } from '../schemas/vehicle';
 import { MAX_ATTACHMENT_BYTES, MAX_DOCUMENT_BYTES, MAX_IMAGE_BYTES } from '../limits';
-import { dataDir } from './storage/paths';
+import { attachmentPath, dataDir, documentPath, imagePath } from './storage/paths';
 import {
 	attachFiles,
 	EXPORT_FORMAT,
 	EXPORT_VERSION,
+	A_ZIP,
 	ImportError,
 	NOT_JSON,
 	readVehicle,
@@ -33,10 +34,29 @@ export interface ExportSource {
 	path: string;
 }
 
+/** Where the vehicle's pictures, manuals and receipts are stored, to send with it. */
+export function exportSources(
+	slug: string,
+	file: VehicleFile,
+	opts: { documents?: boolean } = {}
+): { images: ExportSource[]; documents: ExportSource[]; attachments: ExportSource[] } {
+	return {
+		images: file.images.map((i) => ({ id: i.id, path: imagePath(slug, i.id) })),
+		documents:
+			opts.documents === false
+				? []
+				: file.documents.map((d) => ({ id: d.id, path: documentPath(slug, d.id) })),
+		attachments: file.services.flatMap((s) =>
+			s.attachments.map((a) => ({ id: a.id, path: attachmentPath(slug, a.id) }))
+		)
+	};
+}
+
 /** Text a stream sends, as bytes. */
 const encoder = new TextEncoder();
 
-async function* exportPieces(
+/** The pieces of a Wrenchlog file, as `exportStream` sends them. */
+export async function* exportPieces(
 	file: VehicleFile,
 	appVersion: string,
 	images: ExportSource[],
@@ -301,6 +321,7 @@ class ImportParser {
 		let role: Role = 'other';
 		let list: FileList | undefined;
 		if (!parent) {
+			if (c === 'P') throw new ImportError(A_ZIP);
 			if (c !== '{') this.fail();
 			role = 'root';
 		} else if (parent.role === 'root' && !this.keeping) {

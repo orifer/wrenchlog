@@ -204,6 +204,20 @@
 		</form>
 	</section>
 
+	<section aria-labelledby="data">
+		<SectionLabel><span id="data">Your data</span></SectionLabel>
+		<p class="muted note">
+			One zip with a Wrenchlog file for every vehicle, archived ones too, with their pictures,
+			manuals and receipts, and these settings without the password. Keep it somewhere safe, or
+			import its vehicles in another Wrenchlog: its README says how.
+		</p>
+		<div>
+			<Button href="/settings/everything" download data-sveltekit-reload>
+				Download everything
+			</Button>
+		</div>
+	</section>
+
 	<section aria-labelledby="devices">
 		<SectionLabel><span id="devices">Logged-in devices</span></SectionLabel>
 		<ul class="list">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type VehicleFile } from '../schemas/vehicle';
+import { A_ZIP, NOT_JSON, notAWrenchlogFile } from '../transfer-messages';
 import { EXPORT_FORMAT, exportVehicle, ImportError, readImport } from './transfer';
 
 // Made-up example data only.
@@ -334,5 +335,16 @@ describe('receipts and photos on service records', () => {
 		const { file, attachments } = readImport(text(old));
 		expect(file.services[0].attachments).toEqual([]);
 		expect(attachments).toEqual([]);
+	});
+});
+
+describe('a quick look before sending', () => {
+	const bytes = (text: string) => new TextEncoder().encode(text);
+	it('lets JSON through and names zips and other files', () => {
+		expect(notAWrenchlogFile(bytes('{"format"'))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes('\uFEFF\n  {'))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes(''))).toBeUndefined();
+		expect(notAWrenchlogFile(bytes('PK\u0003\u0004'))).toBe(A_ZIP);
+		expect(notAWrenchlogFile(bytes('%PDF-1.4'))).toBe(NOT_JSON);
 	});
 });
