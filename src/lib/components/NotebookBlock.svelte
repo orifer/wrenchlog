@@ -1,5 +1,7 @@
 <script lang="ts">
+	import Icon from './Icon.svelte';
 	import {
+		BLOCK_KINDS,
 		blockTitle,
 		hostOf,
 		kindName,
@@ -83,7 +85,8 @@
 
 <article class="block" class:card class:pinned={block.pinned && card}>
 	<p class="kind">
-		<span>
+		<span class="kind-name">
+			<Icon name={BLOCK_KINDS.find((k) => k.type === block.type)?.icon ?? 'note'} size={15} />
 			{sectionName ? `${kindName(block.type)}\u00a0· ${sectionName}` : kindName(block.type)}
 		</span>
 		{#if block.pinned}<span class="pin" aria-label="Pinned">Pinned</span>{/if}
@@ -282,8 +285,14 @@
 		color: var(--muted);
 	}
 
+	.kind-name {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
 	.pin {
-		color: var(--accent-text);
+		color: var(--text);
 		font-weight: 600;
 	}
 
@@ -343,7 +352,6 @@
 	.big {
 		font-size: var(--text-lg);
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	.values div {
@@ -359,7 +367,6 @@
 
 	.values dd {
 		font-weight: 700;
-		color: var(--accent-text);
 		text-align: right;
 	}
 
@@ -396,7 +403,6 @@
 
 	tbody td {
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	tbody tr + tr > * {
@@ -411,14 +417,18 @@
 		line-height: 1.45;
 	}
 
+	/* A value from another block: in the text colour like every value (U11); a linked
+	   one is underlined with dots so it still reads as a link. */
 	.ref {
 		font-weight: 700;
-		color: var(--accent-text);
 	}
 
 	a.ref {
 		position: relative;
 		z-index: 1;
+		color: inherit;
+		text-decoration: underline dotted;
+		text-underline-offset: 3px;
 	}
 
 	.missing {

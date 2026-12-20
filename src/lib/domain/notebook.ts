@@ -12,7 +12,8 @@ import { toolText } from './tools';
 export const BLOCK_KINDS: {
 	type: BlockType;
 	name: string;
-	glyph: string;
+	/** Its line icon (components/Icon.svelte). */
+	icon: 'value' | 'table' | 'steps' | 'note' | 'checklist' | 'link' | 'manual' | 'image';
 	hint: string;
 	/** Not offered yet: needs uploads (images, documents). */
 	later?: boolean;
@@ -20,21 +21,21 @@ export const BLOCK_KINDS: {
 	{
 		type: 'value',
 		name: 'Value',
-		glyph: '12 Nm',
+		icon: 'value',
 		hint: 'Torque, capacity, gap. With optional conditions'
 	},
-	{ type: 'table', name: 'Table', glyph: '▦', hint: 'Rows × columns, e.g. pressures by season' },
-	{ type: 'steps', name: 'Steps', glyph: '1·2·3', hint: 'A procedure, with linked values' },
-	{ type: 'note', name: 'Note', glyph: '¶', hint: 'Free text, reminders, observations' },
-	{ type: 'checklist', name: 'Checklist', glyph: '☐', hint: 'Things to bring or check' },
-	{ type: 'link', name: 'Link or video', glyph: '↗', hint: 'Shop page, how-to video' },
+	{ type: 'table', name: 'Table', icon: 'table', hint: 'Rows × columns, e.g. pressures by season' },
+	{ type: 'steps', name: 'Steps', icon: 'steps', hint: 'A procedure, with linked values' },
+	{ type: 'note', name: 'Note', icon: 'note', hint: 'Free text, reminders, observations' },
+	{ type: 'checklist', name: 'Checklist', icon: 'checklist', hint: 'Things to bring or check' },
+	{ type: 'link', name: 'Link or video', icon: 'link', hint: 'Shop page, how-to video' },
 	{
 		type: 'manualPage',
 		name: 'Manual page',
-		glyph: 'PDF',
+		icon: 'manual',
 		hint: 'Jump straight to a page of a manual'
 	},
-	{ type: 'image', name: 'Image', glyph: '◧', hint: 'Diagram or photo for reference' }
+	{ type: 'image', name: 'Image', icon: 'image', hint: 'Diagram or photo for reference' }
 ];
 
 export function kindName(type: BlockType): string {

@@ -10,7 +10,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 8;
+export const VEHICLE_SCHEMA_VERSION = 9;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -23,6 +23,10 @@ const km = z.number().int().min(0).max(10_000_000);
 const timestamp = z.iso.datetime();
 
 export const VEHICLE_TYPES = ['motorcycle', 'car', 'other'] as const;
+
+/** The colours a vehicle can be told apart by in the garage (U23), muted on purpose. */
+export const VEHICLE_COLOURS = ['teal', 'ochre', 'olive', 'plum', 'sand', 'graphite'] as const;
+export type VehicleColour = (typeof VEHICLE_COLOURS)[number];
 
 export const odometerReadingSchema = z.object({
 	id,
@@ -242,6 +246,8 @@ export const vehicleSchema = z.object({
 	id,
 	type: z.enum(VEHICLE_TYPES),
 	name: text(80).min(1),
+	/** Its colour on the garage tile and beside its name; none is the neutral tile. */
+	colour: z.enum(VEHICLE_COLOURS).optional(),
 	make: text(80).optional(),
 	model: text(80).optional(),
 	year: z.number().int().min(1885).max(2200).optional(),

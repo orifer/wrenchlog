@@ -14,7 +14,7 @@
 <PageHeader title="Vehicle details" back={resolve('/v/[slug]/(tabs)/more', { slug: data.slug })} />
 
 <main class="page">
-	<form method="POST" class="stack" use:enhance>
+	<form method="POST" class="stack" data-saved="Saved" use:enhance>
 		<VehicleForm
 			distance={data.units.distance}
 			mode="edit"

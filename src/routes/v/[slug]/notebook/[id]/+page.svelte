@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { Button, NotebookBlock, PageHeader } from '#lib';
+	import { Button, Icon, NotebookBlock, PageHeader } from '#lib';
 	import { blockTitle, referencedIds, sortBlocks } from '#lib/domain/notebook.js';
 	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
@@ -20,6 +20,10 @@
 		file.blocks.filter((b) => b.sectionId === block.sectionId).sort((a, b) => a.order - b.order)
 	);
 	const position = $derived(siblings.findIndex((b) => b.id === block.id));
+
+	let menu: HTMLDetailsElement | undefined = $state();
+	/** The ⋯ menu closes once a move is sent, so the block's new place shows. */
+	const closeMenuSoon = () => setTimeout(() => menu?.removeAttribute('open'));
 	// On a desktop the whole notebook is listed beside the block, by section.
 	const listed = $derived.by(() => {
 		const names = new Map(file.sections.map((s) => [s.id, s.name]));
@@ -69,12 +73,68 @@
 	<div class="detail">
 		<PageHeader back={resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })}>
 			{#snippet action()}
-				<Button
-					variant="quiet"
-					href={resolve('/v/[slug]/notebook/[id]/edit', { slug: data.slug, id: block.id })}
-				>
-					Edit
-				</Button>
+				<!-- The block's own actions (U17): pin as a toggle, Edit, and the rarer ones
+				     under ⋯ so Delete is not one tap away. -->
+				<div class="actions">
+					<form method="POST" action="?/pin" use:enhance={keep}>
+						<button
+							type="submit"
+							class="icon-button"
+							aria-pressed={block.pinned}
+							aria-label="Pinned to the top"
+							title={block.pinned ? 'Unpin' : 'Pin to the top of the notebook'}
+						>
+							<Icon name="pin" filled={block.pinned} />
+						</button>
+					</form>
+					<Button
+						variant="quiet"
+						href={resolve('/v/[slug]/notebook/[id]/edit', { slug: data.slug, id: block.id })}
+					>
+						Edit
+					</Button>
+					<details class="menu" bind:this={menu}>
+						<summary class="icon-button" aria-label="More actions"><Icon name="more" /></summary>
+						<div class="menu-list">
+							{#if siblings.length > 1}
+								<form method="POST" action="?/move" use:enhance={keep}>
+									<button
+										type="submit"
+										name="direction"
+										value="up"
+										disabled={position === 0}
+										onclick={closeMenuSoon}
+									>
+										Move up
+									</button>
+									<button
+										type="submit"
+										name="direction"
+										value="down"
+										disabled={position === siblings.length - 1}
+										onclick={closeMenuSoon}
+									>
+										Move down
+									</button>
+								</form>
+								<hr />
+							{/if}
+							<form
+								method="POST"
+								action="?/delete"
+								data-saved="Deleted"
+								use:enhance={({ cancel }) => {
+									const extra = usedIn.length
+										? ` ${usedIn.length === 1 ? 'One procedure shows' : `${usedIn.length} procedures show`} this value; its current value will be written into them.`
+										: '';
+									if (!confirm(`Delete “${blockTitle(block)}”?${extra}`)) cancel();
+								}}
+							>
+								<button type="submit" class="danger">Delete block</button>
+							</form>
+						</div>
+					</details>
+				</div>
 			{/snippet}
 		</PageHeader>
 
@@ -151,53 +211,12 @@
 				</section>
 			{/if}
 
-			<div class="tools">
-				<form method="POST" action="?/pin" use:enhance={keep}>
-					<Button type="submit">{block.pinned ? 'Unpin' : 'Pin'}</Button>
-				</form>
-				{#if siblings.length > 1}
-					<form method="POST" action="?/move" use:enhance={keep} class="move">
-						<Button
-							type="submit"
-							variant="quiet"
-							name="direction"
-							value="up"
-							disabled={position === 0}
-						>
-							↑ Move up
-						</Button>
-						<Button
-							type="submit"
-							variant="quiet"
-							name="direction"
-							value="down"
-							disabled={position === siblings.length - 1}
-						>
-							↓ Move down
-						</Button>
-					</form>
-				{/if}
-			</div>
-
 			<p class="muted small">
 				Added {formatDate(
 					block.createdAt.slice(0, 10)
 				)}{#if block.updatedAt.slice(0, 10) !== block.createdAt.slice(0, 10)}
 					· changed {formatDate(block.updatedAt.slice(0, 10))}{/if}
 			</p>
-
-			<form
-				method="POST"
-				action="?/delete"
-				use:enhance={({ cancel }) => {
-					const extra = usedIn.length
-						? ` ${usedIn.length === 1 ? 'One procedure shows' : `${usedIn.length} procedures show`} this value; its current value will be written into them.`
-						: '';
-					if (!confirm(`Delete “${blockTitle(block)}”?${extra}`)) cancel();
-				}}
-			>
-				<Button type="submit" variant="danger">Delete block</Button>
-			</form>
 		</main>
 	</div>
 </div>
@@ -305,7 +324,7 @@
 		width: 24px;
 		height: 24px;
 		border-radius: var(--radius-xs);
-		border: 2px solid var(--line);
+		border: 2px solid var(--field-line);
 		font-weight: 700;
 		color: var(--on-accent);
 	}
@@ -320,10 +339,87 @@
 		text-decoration: line-through;
 	}
 
-	.tools,
-	.move {
+	.actions {
 		display: flex;
-		flex-wrap: wrap;
+		align-items: center;
 		gap: var(--space-2);
+	}
+
+	.icon-button {
+		display: grid;
+		place-items: center;
+		width: var(--touch);
+		height: var(--touch);
+		border-radius: var(--radius-md);
+		border: 1.5px solid var(--line);
+		background: transparent;
+		color: var(--text);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.icon-button::-webkit-details-marker {
+		display: none;
+	}
+
+	.icon-button:active,
+	.menu[open] > .icon-button {
+		background: var(--press);
+	}
+
+	.icon-button[aria-pressed='true'] {
+		background: var(--line);
+		border-color: var(--muted);
+	}
+
+	.menu {
+		position: relative;
+	}
+
+	.menu-list {
+		position: absolute;
+		right: 0;
+		top: calc(100% + var(--space-1));
+		z-index: 4;
+		min-width: 12rem;
+		padding: var(--space-1);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--line);
+		background: var(--surface);
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+	}
+
+	.menu-list button {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		min-height: var(--touch);
+		padding: 0 var(--space-3);
+		border: 0;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+
+	.menu-list button:active:not(:disabled) {
+		background: var(--press);
+	}
+
+	.menu-list button:disabled {
+		color: var(--muted);
+		cursor: not-allowed;
+	}
+
+	.menu-list .danger {
+		color: var(--overdue-ink);
+	}
+
+	.menu-list hr {
+		margin: var(--space-1) 0;
+		border: 0;
+		border-top: 1px solid var(--line);
 	}
 </style>

@@ -30,7 +30,7 @@
 	let owned = $state(values.owned || 'yes');
 </script>
 
-<form method="POST" {action} class="stack" use:enhance>
+<form method="POST" {action} class="stack" data-saved="Saved" use:enhance>
 	<TextField
 		label="Name"
 		name="name"

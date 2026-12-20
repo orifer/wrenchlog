@@ -27,6 +27,7 @@
 	<form
 		method="POST"
 		action="?/delete"
+		data-saved="Deleted"
 		use:enhance={({ cancel }) => {
 			if (!confirm('Delete this cost? It goes from every year it counted in.')) cancel();
 		}}

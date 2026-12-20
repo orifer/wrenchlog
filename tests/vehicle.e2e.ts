@@ -252,3 +252,19 @@ test('moving between tabs shows changes made on another device', async ({
 	await expect(page).toHaveURL(new RegExp(`${base}$`));
 	await expect(page.getByRole('banner')).toContainText('10,321 km');
 });
+
+test('a colour tells the vehicle apart, in the garage and beside its name', async ({
+	page
+}, info) => {
+	await addVehicle(page, info, 'Colour');
+	const base = new URL(page.url()).pathname;
+	await page.goto(`${base}/edit`);
+	await expect(page.getByRole('radio', { name: 'No colour' })).toBeChecked();
+	await page.getByRole('radio', { name: 'Teal' }).check({ force: true });
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.locator('.toast')).toHaveText('Saved');
+	await page.goto(base);
+	await expect(page.getByRole('banner').locator('.colour')).toBeVisible();
+	await page.goto(`${base}/edit`);
+	await expect(page.getByRole('radio', { name: 'Teal' })).toBeChecked();
+});

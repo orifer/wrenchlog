@@ -324,8 +324,8 @@
 
 			<FormMessage error={form && 'error' in form ? form.error : undefined} />
 			<div class="actions">
-				<Button type="submit" variant="primary" disabled={busy || nothingNew}>
-					{busy ? 'Importing…' : 'Import'}
+				<Button type="submit" variant="primary" disabled={busy || nothingNew} busyLabel="Importing">
+					Import
 				</Button>
 				<Button type="submit" variant="quiet" formaction="?/cancel" formnovalidate>Cancel</Button>
 			</div>
@@ -346,7 +346,7 @@
 				<p class="message">A .wrenchlog-pack.json file</p>
 			</div>
 			<FormMessage error={form && 'error' in form ? form.error : undefined} />
-			<Button type="submit" variant="primary" block>Preview</Button>
+			<Button type="submit" variant="primary" block busyLabel="Reading">Preview</Button>
 		</form>
 	{/if}
 </main>

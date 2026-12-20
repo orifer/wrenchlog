@@ -2,7 +2,7 @@
 	import { replaceState } from '$app/navigation';
 	import { page as current } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { PdfViewer } from '#lib';
+	import { Icon, PdfViewer } from '#lib';
 	import { blockTitle } from '#lib/domain/notebook.js';
 	import { findPage, pageLabel } from '#lib/domain/page-labels.js';
 	import type { PageProps } from './$types';
@@ -100,18 +100,28 @@
 				<path d="m15 18-6-6 6-6" />
 			</svg>
 		</a>
-		<h1 class="title">{doc.title}</h1>
+		<!-- The title, where you are, and two icon buttons (U18). -->
+		<div class="heading">
+			<h1 class="title">{doc.title}</h1>
+			<p class="where-top muted small num">
+				p. {label}{label !== String(page) ? `\u00a0· ${page} of ${pageCount}` : ` of ${pageCount}`}
+			</p>
+		</div>
 		<a
-			class="text-link small"
+			class="icon"
 			href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?document={doc.id}&page={page}"
+			aria-label="Add to notebook"
+			title="Add to notebook"
 		>
-			Add to notebook
+			<Icon name="bookmark-plus" size={22} />
 		</a>
 		<a
-			class="text-link small"
+			class="icon"
 			href={resolve('/v/[slug]/documents/[id]/edit', { slug: data.slug, id: doc.id })}
+			aria-label="Document settings"
+			title="Document settings"
 		>
-			Settings
+			<Icon name="sliders" size={22} />
 		</a>
 	</header>
 
@@ -246,9 +256,17 @@
 		padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
 	}
 
-	.title {
+	.heading {
 		flex: 1;
 		min-width: 0;
+	}
+
+	.where-top {
+		margin: 0;
+	}
+
+	.title {
+		margin: 0;
 		font-family: var(--font-body);
 		font-size: var(--text-md);
 		font-weight: 600;
@@ -257,15 +275,6 @@
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-	}
-
-	.text-link {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		padding: 0 var(--space-2);
-		color: var(--accent-text);
-		font-weight: 600;
 	}
 
 	.icon {
@@ -319,7 +328,7 @@
 		min-height: 36px;
 		padding: 0 var(--space-2);
 		border-radius: var(--radius-sm);
-		border: 1.5px solid var(--line);
+		border: 1.5px solid var(--field-line);
 		background: var(--surface);
 		color: var(--text);
 		font: inherit;

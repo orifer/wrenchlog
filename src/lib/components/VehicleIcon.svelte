@@ -1,10 +1,20 @@
 <script lang="ts">
-	import type { VehicleType } from '../schemas/vehicle';
+	import type { VehicleColour, VehicleType } from '../schemas/vehicle';
 
-	let { type, active = true }: { type: VehicleType; active?: boolean } = $props();
+	let {
+		type,
+		active = true,
+		colour
+	}: { type: VehicleType; active?: boolean; colour?: VehicleColour } = $props();
 </script>
 
-<span class="icon" class:active aria-hidden="true">
+<span
+	class="icon"
+	class:active
+	style:background={colour ? `var(--vc-${colour}-bg)` : undefined}
+	style:color={colour ? `var(--vc-${colour}-ink)` : undefined}
+	aria-hidden="true"
+>
 	<svg
 		width="30"
 		height="30"
@@ -45,6 +55,6 @@
 	}
 
 	.active {
-		color: var(--accent-text);
+		color: var(--text);
 	}
 </style>

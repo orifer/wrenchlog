@@ -174,14 +174,39 @@ textarea {
 	border-top: 1px solid var(--line);
 }
 
+/* A pressed first or last row keeps the card's rounded corners. */
+.rows > li:first-child > a {
+	border-top-left-radius: calc(var(--radius-md) - 1px);
+	border-top-right-radius: calc(var(--radius-md) - 1px);
+}
+
+.rows > li:last-child > a {
+	border-bottom-left-radius: calc(var(--radius-md) - 1px);
+	border-bottom-right-radius: calc(var(--radius-md) - 1px);
+}
+
 .small {
 	font-size: var(--text-sm);
 }
 
-/* While a form is being sent its buttons look held, and another tap does nothing (src/lib/enhance.ts). */
+/* While a form is being sent another tap does nothing (src/lib/enhance.ts); the button
+   that sent it shows a spinner (Button), kept at full strength so it stays readable. */
 form[data-sending] button[type='submit'] {
-	opacity: 0.6;
 	cursor: progress;
+}
+
+/* A row or card that opens something takes the pressed colour under a finger, and on a
+   desktop the same colour under the pointer (U10). */
+:where(li) > a:not(.button):active,
+a.card:active {
+	background-color: var(--press);
+}
+
+@media (hover: hover) {
+	:where(li) > a:not(.button):hover,
+	a.card:hover {
+		background-color: var(--press);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -243,7 +268,7 @@ select {
 	padding: 0 var(--space-3);
 	border-radius: var(--radius-sm);
 	background: var(--surface);
-	border: 1.5px solid var(--line);
+	border: 1.5px solid var(--field-line);
 	font-size: var(--text-md);
 }
 

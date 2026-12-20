@@ -54,7 +54,9 @@
 			required
 		/>
 		<FormMessage error={form?.error} />
-		<Button type="submit" variant="primary" block disabled={busy}>Set password</Button>
+		<Button type="submit" variant="primary" block disabled={busy} busyLabel="Setting up">
+			Set password
+		</Button>
 	</form>
 </main>
 

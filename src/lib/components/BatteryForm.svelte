@@ -28,7 +28,7 @@
 	const limits = $derived(BATTERY_LIMITS[kind as keyof typeof BATTERY_LIMITS]);
 </script>
 
-<form method="POST" {action} class="stack" use:enhance>
+<form method="POST" {action} class="stack" data-saved="Saved" use:enhance>
 	<SelectField
 		label="Type"
 		name="kind"

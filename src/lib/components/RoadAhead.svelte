@@ -31,14 +31,21 @@
 	const bundleLists = $derived(o.bundles.map((b) => toBuy(b.items)));
 
 	const SHOWN_OVERDUE = 3;
-	/** px per km between entries, so close tasks sit close together. */
-	const PX_PER_KM = 0.08;
-
-	function gapBefore(index: number): number {
-		if (index === 0) return 0;
-		const diff = o.bundles[index].positionKm - o.bundles[index - 1].positionKm;
-		return Math.round(Math.min(96, Math.max(10, diff * PX_PER_KM)));
-	}
+	/**
+	 * Stops are spaced evenly; the longest empty stretch, from now or between two
+	 * stops, is drawn dotted with its length written on it (U19, option A). Only
+	 * when it stands out: at least half as long again as the next longest.
+	 */
+	const longest = $derived.by(() => {
+		const gaps = o.bundles.map((b, i) =>
+			Math.max(0, b.positionKm - (i === 0 ? 0 : o.bundles[i - 1].positionKm))
+		);
+		if (gaps.length < 2) return undefined;
+		const sorted = [...gaps].sort((a, b) => b - a);
+		if (sorted[0] <= 0 || sorted[0] < sorted[1] * 1.5) return undefined;
+		const index = gaps.indexOf(sorted[0]);
+		return { index, km: sorted[0] };
+	});
 
 	const taskHref = (item: ScheduledTask) =>
 		resolve('/v/[slug]/tasks/[id]', { slug, id: item.task.id });
@@ -111,7 +118,14 @@
 		<ol class="rail">
 			<li class="now"><span class="num">Now</span></li>
 			{#each o.bundles as bundle, i (bundle.items[0].task.id)}
-				<li class="stop" style:margin-top="{gapBefore(i)}px">
+				{#if longest?.index === i}
+					<li class="gap">
+						<span class="gap-text num">
+							{formatDistance(Math.round(longest.km), distance)} with nothing due
+						</span>
+					</li>
+				{/if}
+				<li class="stop">
 					<div class="where">
 						<span class="num">+{formatKm(Math.max(0, bundle.positionKm), distance)}</span>
 						{#if bundle.predictedDate}
@@ -269,7 +283,6 @@
 	.now {
 		position: relative;
 		height: 14px;
-		margin-bottom: var(--space-3);
 		color: var(--accent-text);
 		font-size: var(--text-xs);
 		font-weight: 700;
@@ -285,6 +298,38 @@
 		height: 14px;
 		border-radius: 50%;
 		background: var(--accent);
+	}
+
+	.rail {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+
+	/* The longest empty stretch: the road dotted, with its length on it. */
+	.gap {
+		position: relative;
+		display: grid;
+		grid-template-columns: var(--rail-label) 1fr;
+		column-gap: 30px;
+		align-items: center;
+		min-height: 56px;
+	}
+
+	.gap::before {
+		content: '';
+		position: absolute;
+		left: calc(var(--rail-label) + 7px);
+		top: calc(-1 * var(--space-3));
+		bottom: calc(-1 * var(--space-3));
+		width: 2px;
+		background: repeating-linear-gradient(to bottom, var(--muted) 0 3px, var(--bg) 3px 8px);
+	}
+
+	.gap-text {
+		grid-column: 2;
+		font-size: var(--text-xs);
+		color: var(--muted);
 	}
 
 	.stop {

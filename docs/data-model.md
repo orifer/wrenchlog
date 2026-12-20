@@ -54,6 +54,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `range` | Typical range on a full tank, for reference |
 | `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
 | `laidUpUntil` | Optional (schema version 8). Off the road until this day: no distance is expected before it, so a task due by distance is predicted that much later and a time limit that comes up during the lay-up sits where the odometer stands. Statuses don't change. The header shows it in place of the distance per month. Ignored once the day has passed |
+| `colour` | Optional (schema version 9): teal, ochre, olive, plum, sand or graphite. Tints its icon in the garage and on More, and a dot in its header, so vehicles of one type tell apart at a glance |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
 | `workshopPrice` | What a workshop charges for the usual service. Kept for your reference |
@@ -240,7 +241,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 4,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 8, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 9, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }],
   "attachments": [{ "id": "…", "data": "<base64>" }]

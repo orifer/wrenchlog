@@ -39,7 +39,7 @@
 	);
 </script>
 
-<form method="POST" {action} class="stack" use:enhance>
+<form method="POST" {action} class="stack" data-saved="Saved" use:enhance>
 	<TextField
 		label="What (optional)"
 		name="title"

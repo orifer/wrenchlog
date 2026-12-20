@@ -29,7 +29,7 @@
 		padding: var(--space-1);
 		border-radius: var(--radius-sm);
 		background: var(--surface);
-		border: 1px solid var(--line);
+		border: 1px solid var(--field-line);
 	}
 
 	button {

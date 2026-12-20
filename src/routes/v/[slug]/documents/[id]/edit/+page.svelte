@@ -40,6 +40,7 @@
 			method="POST"
 			action="?/save"
 			class="stack"
+			data-saved="Saved"
 			use:enhance={() =>
 				async ({ update }) =>
 					update({ reset: false })}
@@ -63,7 +64,6 @@
 				error={errors?.labels}
 			/>
 			<Button type="submit" variant="primary" block>Save</Button>
-			<FormMessage success={form && 'saved' in form ? 'Saved' : undefined} />
 		</form>
 	{/key}
 
@@ -74,6 +74,7 @@
 	<form
 		method="POST"
 		action="?/delete"
+		data-saved="Deleted"
 		use:enhance={({ cancel }) => {
 			const extra = data.used
 				? ` ${data.used} notebook block${data.used === 1 ? ' refers' : 's refer'} to it: they're kept, without the link.`

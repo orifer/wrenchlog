@@ -18,7 +18,7 @@
 <PageHeader {title} back={resolve('/v/[slug]/(tabs)', { slug: data.slug })} />
 
 <main class="page">
-	<form method="POST" class="stack" use:enhance>
+	<form method="POST" class="stack" data-saved="Km updated" use:enhance>
 		<TextField
 			label="Odometer"
 			name="km"

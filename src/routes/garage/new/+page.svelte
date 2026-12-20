@@ -75,7 +75,7 @@
 			Welcome. Start with the vehicle you want to look after; you can add more later.
 		</p>
 	{/if}
-	<form method="POST" action="?/create" class="stack" use:enhance>
+	<form method="POST" action="?/create" class="stack" data-saved="Vehicle added" use:enhance>
 		<VehicleForm distance={data.distance} mode="new" values={form?.values} errors={form?.errors} />
 		<Button type="submit" variant="primary" block>Add vehicle</Button>
 	</form>

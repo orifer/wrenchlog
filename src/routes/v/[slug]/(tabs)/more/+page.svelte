@@ -1,21 +1,141 @@
 <script lang="ts">
+	import { Button, Icon, VehicleIcon } from '#lib';
 	import { componentWarnings } from '#lib/domain/components.js';
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { yearCosts } from '#lib/domain/costs.js';
-	import { formatDate, formatMoney } from '#lib/format.js';
+	import { formatDate, formatDistance, formatMoney } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
+	const TYPE_NAMES = { motorcycle: 'Motorcycle', car: 'Car', other: 'Vehicle' } as const;
+	const DAYS_PER_YEAR = 365.25;
+
 	const v = $derived(data.file.vehicle);
-	const makeModel = $derived([v.make, v.model, v.year].filter(Boolean).join(' '));
-	const masked = (value?: string) => (value ? `•••• ${value.slice(-3)}` : '');
+	const model = $derived([v.make, v.model].filter(Boolean).join(' ') || v.name);
+	const kind = $derived([TYPE_NAMES[v.type], v.year].filter(Boolean).join('\u00a0· '));
+	const masked = (value: string | undefined, keep: number) =>
+		value ? `•••• ${value.slice(-keep)}` : undefined;
 	const year = $derived(Number(data.today.slice(0, 4)));
 	const spent = $derived(yearCosts(data.file, year, data.today).spent);
 	const wished = $derived(data.file.tools.filter((t) => !t.owned).length);
 	const toCheck = $derived(componentWarnings(data.file, data.today));
 	const edit = $derived(resolve('/v/[slug]/edit', { slug: data.slug }));
+	const perDay = $derived(data.overview.kmPerDay?.value);
+
+	/** The vehicle's facts on its card; an empty one shows a dash. */
+	const facts = $derived([
+		{ name: 'Plate', value: masked(v.licensePlate, 3) },
+		{ name: 'VIN', value: masked(v.vin, 4) },
+		{ name: 'Owned since', value: v.ownedSince ? formatDate(v.ownedSince) : undefined },
+		{
+			name: 'Yearly budget',
+			value:
+				v.maintenanceBudget !== undefined
+					? formatMoney(v.maintenanceBudget, data.currency)
+					: undefined
+		},
+		{
+			name: 'Workshop price',
+			value: v.workshopPrice !== undefined ? formatMoney(v.workshopPrice, data.currency) : undefined
+		},
+		{
+			name: data.units.distance === 'mi' ? 'Miles a year' : 'Km a year',
+			value:
+				perDay !== undefined
+					? formatDistance(Math.round(perDay * DAYS_PER_YEAR), data.units.distance)
+					: undefined
+		}
+	]);
+
+	type Row = { href: string; name: string; value?: string | number; warn?: boolean };
+	/** Places to go, in labelled groups (U13). */
+	const groups = $derived<{ label: string; rows: Row[] }[]>([
+		{
+			label: 'Maintenance',
+			rows: [
+				{
+					href: resolve('/v/[slug]/tasks', { slug: data.slug }),
+					name: 'Schedule & tasks',
+					value: `${data.file.tasks.length} task${data.file.tasks.length === 1 ? '' : 's'}`
+				},
+				{
+					href: resolve('/v/[slug]/parts', { slug: data.slug }),
+					name: 'Parts',
+					value: data.file.parts.length || undefined
+				},
+				{
+					href: resolve('/v/[slug]/tools', { slug: data.slug }),
+					name: 'Tools & wishlist',
+					value: wished ? `${wished} to buy` : data.file.tools.length || undefined
+				},
+				{
+					href: resolve('/v/[slug]/tyres', { slug: data.slug }),
+					name: 'Tyres & battery',
+					value: toCheck ? `${toCheck} to check` : undefined,
+					warn: toCheck > 0
+				}
+			]
+		},
+		{
+			label: 'Money and the year',
+			rows: [
+				{
+					href: resolve('/v/[slug]/costs', { slug: data.slug }),
+					name: 'Costs',
+					value: spent ? `${formatMoney(spent, data.currency)} in ${year}` : undefined
+				},
+				{
+					href: resolve('/v/[slug]/year', { slug: data.slug }),
+					name: 'Year in review',
+					value: year
+				}
+			]
+		},
+		{
+			label: 'Notebook',
+			rows: [
+				{
+					href: resolve('/v/[slug]/documents', { slug: data.slug }),
+					name: 'Manuals & documents',
+					value: data.file.documents.length || undefined
+				},
+				{
+					href: resolve('/v/[slug]/notebook/sections', { slug: data.slug }),
+					name: 'Sections',
+					value: data.file.sections.length
+				}
+			]
+		},
+		{
+			label: 'Hand-over',
+			rows: [
+				{
+					href: resolve('/v/[slug]/hand-over', { slug: data.slug }),
+					name: 'Export vehicle',
+					value: 'Wrenchlog file'
+				},
+				{
+					href: resolve('/v/[slug]/report', { slug: data.slug }),
+					name: 'Service history report',
+					value: 'For a buyer'
+				},
+				{
+					href: resolve('/v/[slug]/pack', { slug: data.slug }),
+					name: 'Make a pack',
+					value: 'For other owners'
+				}
+			]
+		},
+		{
+			label: 'App',
+			rows: [
+				{ href: resolve('/garage'), name: 'Garage' },
+				{ href: resolve('/settings'), name: 'Settings' }
+			]
+		}
+	]);
 </script>
 
 <svelte:head>
@@ -26,176 +146,79 @@
 	{#if v.status === 'archived'}
 		<div class="archived-note">
 			<p>This vehicle is archived: it's hidden from the start page and its history is kept.</p>
-			<form method="POST" action="?/restore" use:enhance>
+			<form method="POST" action="?/restore" data-saved="Restored" use:enhance>
 				<button class="link">Restore it</button>
 			</form>
 		</div>
 	{/if}
 
-	<section>
-		<h2 class="label">Details</h2>
-		<ul class="rows">
-			<li>
-				<a href={edit}>
-					<span>Make &amp; model</span><span class="value num">{makeModel || '›'}</span>
-				</a>
-			</li>
-			<li>
-				<a href={edit}>
-					<span>Plate&nbsp;· VIN</span><span class="value num">
-						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join('\u00a0· ') || '›'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={edit}>
-					<span>Owned since</span><span class="value num">
-						{v.ownedSince ? formatDate(v.ownedSince) : '›'}
-					</span>
-				</a>
-			</li>
-		</ul>
+	<section class="vehicle" aria-label="Vehicle">
+		<div class="who">
+			<VehicleIcon type={v.type} colour={v.colour} />
+			<div class="names">
+				<p class="model">{model}</p>
+				<p class="muted small">{kind}</p>
+			</div>
+			<Button href={edit} small>Edit</Button>
+		</div>
+		<dl class="facts">
+			{#each facts as f (f.name)}
+				<div>
+					<dt class="caption">{f.name}</dt>
+					<dd class="num" class:muted={!f.value}>{f.value ?? '—'}</dd>
+				</div>
+			{/each}
+		</dl>
 	</section>
 
-	<section>
-		<h2 class="label">Maintenance</h2>
-		<ul class="rows">
-			<li>
-				<a href={resolve('/v/[slug]/tasks', { slug: data.slug })}>
-					<span>Schedule &amp; tasks</span><span class="value num">
-						{data.file.tasks.length} task{data.file.tasks.length === 1 ? '' : 's'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/groups', { slug: data.slug })}>
-					<span>Groups</span><span class="value num">{data.file.groups.length}</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/parts', { slug: data.slug })}>
-					<span>Parts</span><span class="value num">{data.file.parts.length || '›'}</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/tools', { slug: data.slug })}>
-					<span>Tools &amp; wishlist</span><span class="value num">
-						{wished ? `${wished} to buy` : data.file.tools.length || '›'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/tyres', { slug: data.slug })}>
-					<span>Tyres &amp; battery</span><span class="value num" class:warn={toCheck > 0}>
-						{toCheck ? `${toCheck} to check` : '›'}
-					</span>
-				</a>
-			</li>
-		</ul>
-	</section>
+	{#each groups as g (g.label)}
+		<section>
+			<h2 class="label">{g.label}</h2>
+			<ul class="rows">
+				{#each g.rows as r (r.name)}
+					<li>
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
+						<a href={r.href}>
+							<span>{r.name}</span>
+							<span class="end">
+								{#if r.value !== undefined}<span class="value num" class:warn={r.warn}>
+										{r.value}
+									</span>{/if}
+								<span class="chevron"><Icon name="chevron" size={16} /></span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/each}
 
-	<section>
-		<h2 class="label">Money</h2>
-		<ul class="rows">
-			<li>
-				<a href={resolve('/v/[slug]/costs', { slug: data.slug })}>
-					<span>Costs</span><span class="value num">
-						{spent ? `${formatMoney(spent, data.currency)} in ${year}` : '›'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/year', { slug: data.slug })}>
-					<span>Year in review</span><span class="value num">{year}</span>
-				</a>
-			</li>
-			<li>
-				<a href={edit}>
-					<span>Yearly budget</span><span class="value num">
-						{v.maintenanceBudget !== undefined
-							? formatMoney(v.maintenanceBudget, data.currency)
-							: '›'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={edit}>
-					<span>Workshop price</span><span class="value num">
-						{v.workshopPrice !== undefined ? formatMoney(v.workshopPrice, data.currency) : '›'}
-					</span>
-				</a>
-			</li>
-		</ul>
-	</section>
-
-	<section>
-		<h2 class="label">Notebook</h2>
-		<ul class="rows">
-			<li>
-				<a href={resolve('/v/[slug]/documents', { slug: data.slug })}>
-					<span>Manuals &amp; documents</span><span class="value num">
-						{data.file.documents.length || '›'}
-					</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/notebook/sections', { slug: data.slug })}>
-					<span>Sections</span><span class="value num">{data.file.sections.length}</span>
-				</a>
-			</li>
-		</ul>
-	</section>
-
-	<section>
-		<h2 class="label">Data</h2>
-		<ul class="rows">
-			<li>
-				<a href={resolve('/v/[slug]/hand-over', { slug: data.slug })}>
-					<span>Export vehicle</span><span class="value">Wrenchlog file</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/report', { slug: data.slug })}>
-					<span>Service history report</span><span class="value">For a buyer</span>
-				</a>
-			</li>
-			<li>
-				<a href={resolve('/v/[slug]/pack', { slug: data.slug })}>
-					<span>Make a pack</span><span class="value">For other owners</span>
-				</a>
-			</li>
+	<section class="last" aria-label="Archive or delete">
+		<div class="last-buttons">
 			{#if v.status === 'active'}
-				<li>
-					<form
-						method="POST"
-						action="?/archive"
-						use:enhance={({ cancel }) => {
-							if (
-								!confirm(
-									`Archive ${v.name}? It's hidden from the start page; you can restore it from the garage.`
-								)
+				<form
+					method="POST"
+					action="?/archive"
+					data-saved="Archived"
+					use:enhance={({ cancel }) => {
+						if (
+							!confirm(
+								`Archive ${v.name}? It's hidden from the start page; you can restore it from the garage.`
 							)
-								cancel();
-						}}
-					>
-						<button><span>Archive vehicle</span><span class="value">›</span></button>
-					</form>
-				</li>
+						)
+							cancel();
+					}}
+				>
+					<Button type="submit" variant="quiet" block>Archive vehicle</Button>
+				</form>
 			{/if}
-			<li>
-				<a class="danger" href={resolve('/v/[slug]/delete', { slug: data.slug })}>
-					<span>Delete vehicle</span><span class="value">›</span>
-				</a>
-			</li>
-		</ul>
-	</section>
-
-	<section>
-		<h2 class="label">App</h2>
-		<ul class="rows">
-			<li><a href={resolve('/garage')}><span>Garage</span><span class="value">›</span></a></li>
-			<li><a href={resolve('/settings')}><span>Settings</span><span class="value">›</span></a></li>
-		</ul>
+			<Button href={resolve('/v/[slug]/delete', { slug: data.slug })} variant="danger" block>
+				Delete vehicle
+			</Button>
+		</div>
+		{#if v.status === 'active'}
+			<p class="muted small">Archive hides it from the garage and keeps every record.</p>
+		{/if}
 	</section>
 </main>
 
@@ -210,31 +233,80 @@
 		gap: var(--space-2);
 	}
 
-	.rows a,
-	.rows button {
+	/* The vehicle as a card: who it is, one Edit, and its facts in a grid. */
+	.vehicle {
+		gap: var(--space-4);
+		padding: var(--space-4);
+		border-radius: var(--radius-md);
+		border: 1px solid var(--line);
+		background: var(--surface);
+	}
+
+	.who {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.names {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.model {
+		margin: 0;
+		font-family: var(--font-head);
+		font-size: var(--text-lg);
+		font-weight: 700;
+		line-height: 1.15;
+		text-transform: uppercase;
+		overflow-wrap: anywhere;
+	}
+
+	.names p {
+		margin: 0;
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--space-3) var(--space-3);
+		margin: 0;
+		padding-top: var(--space-3);
+		border-top: 1px solid var(--line);
+	}
+
+	.facts dd {
+		margin: var(--space-1) 0 0;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.facts .muted {
+		font-weight: 400;
+	}
+
+	.rows a {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-3);
-		width: 100%;
 		min-height: 48px;
-		padding: 0 var(--space-4);
-		border: 0;
-		background: none;
+		padding: 0 var(--space-3) 0 var(--space-4);
 		color: var(--text);
 		font-size: var(--text-md);
-		text-align: left;
 		text-decoration: none;
-		cursor: pointer;
 	}
 
-	.value.warn {
-		color: var(--overdue-ink);
-		font-weight: 600;
+	.end {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0;
 	}
 
 	.value {
-		max-width: 55%;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -242,8 +314,30 @@
 		font-size: var(--text-sm);
 	}
 
-	.danger {
-		color: var(--overdue-ink) !important;
+	.value.warn {
+		color: var(--overdue-ink);
+		font-weight: 600;
+	}
+
+	.chevron {
+		color: var(--muted);
+	}
+
+	/* Archive and Delete, apart from the places to go. */
+	.last {
+		gap: var(--space-3);
+		padding-top: var(--space-5);
+		border-top: 1px dashed var(--line);
+	}
+
+	.last-buttons {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: var(--space-3);
+	}
+
+	.last p {
+		margin: 0;
 	}
 
 	.archived-note {
@@ -256,7 +350,13 @@
 		border: 1px solid var(--line);
 	}
 
+	.archived-note p {
+		margin: 0;
+	}
+
 	.link {
+		align-self: flex-start;
+		min-height: var(--touch);
 		padding: 0;
 		border: 0;
 		background: none;
@@ -265,17 +365,23 @@
 		cursor: pointer;
 	}
 
-	/* Desktop: the sections in two columns. */
+	/* Desktop: the card across the top, the groups in two columns below. */
 	@media (min-width: 64rem) {
 		.page {
-			display: block;
-			columns: 2;
-			column-gap: var(--space-6);
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: start;
+			gap: var(--space-5) var(--space-6);
 		}
 
-		.page > * {
-			break-inside: avoid;
-			margin-bottom: var(--space-5);
+		.vehicle,
+		.archived-note,
+		.last {
+			grid-column: 1 / -1;
+		}
+
+		.facts {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 </style>

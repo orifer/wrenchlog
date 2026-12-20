@@ -31,7 +31,7 @@
 	let position = $state(values.position || positions[0]);
 </script>
 
-<form method="POST" {action} class="stack" use:enhance>
+<form method="POST" {action} class="stack" data-saved="Saved" use:enhance>
 	<ChoiceField
 		label="Position"
 		name="position"

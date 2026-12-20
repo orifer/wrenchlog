@@ -1,9 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import '#lib/styles/base.css';
 	import { clearSending, guardSubmit } from '#lib/enhance.js';
 	import { setFormat } from '#lib/format.js';
+	import Toast from '#lib/components/Toast.svelte';
+	import { showToast } from '#lib/toast.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
@@ -27,6 +30,13 @@
 	]);
 	let hiddenAt = 0;
 
+	// A form sent without the app's script (one that reloads the page, such as
+	// Numbers and dates) arrives here with its answer: confirm it the same way.
+	onMount(() => {
+		const success = (page.form as { success?: unknown } | null)?.success;
+		if (typeof success === 'string') showToast(success);
+	});
+
 	function onVisibilityChange() {
 		if (document.visibilityState === 'hidden') {
 			hiddenAt = Date.now();
@@ -44,3 +54,5 @@
 <svelte:window onpageshow={clearSending} />
 
 {@render children()}
+
+<Toast />

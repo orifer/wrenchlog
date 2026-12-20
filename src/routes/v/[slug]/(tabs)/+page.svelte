@@ -51,7 +51,7 @@
 				{#each starters as kind (kind)}
 					<form method="POST" action="{importHref}?/starter" use:enhance>
 						<input type="hidden" name="kind" value={kind} />
-						<Button type="submit" variant="primary">
+						<Button type="submit" variant="primary" busyLabel="Opening">
 							{starters.length > 1 ? `${STARTER_NAMES[kind]} starter` : 'Use the starter schedule'}
 						</Button>
 					</form>

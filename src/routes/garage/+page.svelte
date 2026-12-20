@@ -51,7 +51,7 @@
 		<article class="vehicle">
 			<a class="vehicle-link" href={resolve('/v/[slug]/(tabs)', { slug: v.slug })}>
 				<div class="head">
-					<VehicleIcon type={v.type} />
+					<VehicleIcon type={v.type} colour={v.colour} />
 					<div class="title">
 						<h2>{v.name}</h2>
 						<p class="muted small">

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { toast } from './helpers';
 
 // Made-up example data only. Changes app-wide settings: runs after the other tests,
 // one at a time within this file.
@@ -26,8 +27,9 @@ test('units: miles, psi and lb-ft are shown and entered, then back to km', async
 	await units.getByRole('radio', { exact: true, name: 'miles' }).check();
 	await units.getByRole('radio', { exact: true, name: 'psi' }).check();
 	await units.getByRole('radio', { exact: true, name: 'lb-ft' }).check();
-	await units.getByRole('button', { name: 'Save' }).click();
-	await expect(units.getByText('Saved')).toBeVisible();
+	// Each tap saves; wait until the last one is in.
+	await expect(toast(page)).toHaveText('Saved');
+	await page.waitForLoadState('networkidle');
 
 	// The odometer reads in miles; an interval entered in miles is kept.
 	await page.goto(v);
@@ -52,8 +54,8 @@ test('units: miles, psi and lb-ft are shown and entered, then back to km', async
 	await units.getByRole('radio', { exact: true, name: 'km' }).check();
 	await units.getByRole('radio', { exact: true, name: 'bar' }).check();
 	await units.getByRole('radio', { exact: true, name: 'Nm' }).check();
-	await units.getByRole('button', { name: 'Save' }).click();
-	await expect(units.getByText('Saved')).toBeVisible();
+	await expect(toast(page)).toHaveText('Saved');
+	await page.waitForLoadState('networkidle');
 	await page.goto(`${v}/tasks`);
 	await expect(page.getByRole('main')).toContainText('805 km');
 	await page.goto(`${v}/notebook`);
@@ -62,13 +64,21 @@ test('units: miles, psi and lb-ft are shown and entered, then back to km', async
 
 async function setFormat(page: Page, numbers: string, dates: string) {
 	await page.goto('/settings');
-	const section = page.getByRole('region', { name: 'Numbers and dates' });
-	await section.getByLabel('Numbers').selectOption({ label: numbers });
-	await section.getByLabel('Dates').selectOption({ index: dates === 'iso' ? 4 : 0 });
-	await section.getByRole('button', { name: 'Save' }).click();
-	await expect(
-		page.getByRole('region', { name: 'Numbers and dates' }).getByText('Saved')
-	).toBeVisible();
+	await pickFormat(page, 'Numbers', (options) => options.filter({ hasText: numbers }));
+	await pickFormat(page, 'Dates', (options) => options.nth(dates === 'iso' ? 4 : 0));
+}
+
+/** Picking a format saves it at once and loads the page again, written the new way. */
+async function pickFormat(page: Page, label: string, which: (options: Locator) => Locator) {
+	const select = page.getByRole('region', { name: 'Numbers and dates' }).getByLabel(label);
+	const value = await which(select.locator('option')).getAttribute('value');
+	if (!value || (await select.inputValue()) === value) return;
+	await Promise.all([
+		page.waitForResponse((r) => r.request().method() === 'POST'),
+		select.selectOption(value)
+	]);
+	await page.waitForLoadState('load');
+	await expect(toast(page)).toHaveText('Saved');
 }
 
 test('numbers and dates: written the chosen way, typed either way, then back', async ({ page }) => {

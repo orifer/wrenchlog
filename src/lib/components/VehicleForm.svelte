@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { DistanceUnit } from '../units';
+	import { VEHICLE_COLOURS } from '../schemas/vehicle';
 	import ChoiceField from './ChoiceField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
@@ -37,6 +38,26 @@
 	error={errors.name}
 />
 <ChoiceField label="Type" name="type" options={types} value={values.type ?? 'motorcycle'} />
+<!-- A colour to tell it apart in the garage (U23): round swatches, real radio buttons. -->
+<fieldset class="colours">
+	<legend>Colour</legend>
+	<div class="swatches">
+		<label class="swatch none" title="No colour">
+			<input type="radio" name="colour" value="" checked={!values.colour} />
+			<span class="visually-hidden">No colour</span>
+		</label>
+		{#each VEHICLE_COLOURS as c (c)}
+			<label
+				class="swatch"
+				title={c[0].toUpperCase() + c.slice(1)}
+				style:--swatch="var(--vc-{c}-ink)"
+			>
+				<input type="radio" name="colour" value={c} checked={values.colour === c} />
+				<span class="visually-hidden">{c[0].toUpperCase() + c.slice(1)}</span>
+			</label>
+		{/each}
+	</div>
+</fieldset>
 <div class="fields">
 	<TextField
 		label="Make"
@@ -163,3 +184,67 @@
 		error={errors.notes}
 	/>
 {/if}
+
+<style>
+	.colours {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+
+	.colours legend {
+		padding: 0;
+		margin-bottom: var(--space-2);
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.swatches {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.swatch {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: var(--touch);
+		height: var(--touch);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+
+	/* The colour itself, ringed when chosen. */
+	.swatch::before {
+		content: '';
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		background: var(--swatch);
+	}
+
+	.swatch.none::before {
+		background: var(--nav);
+		border: 1.5px dashed var(--field-line);
+		box-sizing: border-box;
+	}
+
+	.swatch:has(input:checked)::before {
+		box-shadow:
+			0 0 0 2px var(--bg),
+			0 0 0 4px var(--text);
+	}
+
+	.swatch:has(input:focus-visible)::before {
+		outline: 3px solid var(--focus);
+		outline-offset: 4px;
+	}
+
+	.swatch input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+</style>

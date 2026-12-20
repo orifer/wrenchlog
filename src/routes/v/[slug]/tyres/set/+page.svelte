@@ -35,7 +35,7 @@
 
 <main class="page">
 	{#key form}
-		<form method="POST" class="stack" use:enhance>
+		<form method="POST" class="stack" data-saved="Saved" use:enhance>
 			<fieldset class="stack places">
 				<legend>Where they go</legend>
 				{#if errors.positions}<p class="message error small">{errors.positions}</p>{/if}

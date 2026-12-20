@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { toast } from './helpers';
 
 // Made-up data only. Phone and desktop run at once, so each test makes its own vehicle.
 
@@ -107,6 +108,7 @@ test('blocks: a value, steps that show it, a task link and search', async ({ pag
 	await page.goto(`${v}/notebook`);
 	await page.getByRole('link', { name: 'Rear spindle nut' }).click();
 	page.once('dialog', (d) => d.accept());
+	await page.getByLabel('More actions').click();
 	await page.getByRole('button', { name: 'Delete block' }).click();
 	await expect(page).toHaveURL(new RegExp(`${v}/notebook$`));
 	await page.getByRole('link', { name: 'Rear wheel – remove and refit' }).click();
@@ -167,7 +169,29 @@ test('sections: rename and delete keeps the blocks', async ({ page }, info) => {
 	await page.goto(`${v}/notebook/sections`);
 	page.once('dialog', (d) => d.accept());
 	await page.getByRole('button', { name: 'Delete Brakes' }).click();
-	await expect(page.getByText(/blocks are kept/)).toBeVisible();
+	await expect(toast(page)).toContainText('blocks are kept');
 	await page.goto(`${v}/notebook`);
 	await expect(page.getByRole('article')).toContainText('Front pads look thin');
+});
+
+test('a block page: pin as a toggle, moves under the ⋯ menu', async ({ page }, info) => {
+	const v = await newVehicle(page, 'Block menu', info.project.name);
+	for (const text of ['First made-up note', 'Second made-up note']) {
+		await page.goto(`${v}/notebook/new/note`);
+		await page.getByLabel('Note', { exact: true }).fill(text);
+		await page.getByRole('button', { name: 'Save' }).click();
+		// Saved: the new block's own page.
+		await expect(page).toHaveURL(new RegExp(`${v}/notebook/[0-9a-f-]+$`));
+	}
+
+	const pin = page.getByRole('button', { name: 'Pinned to the top' });
+	await expect(pin).toHaveAttribute('aria-pressed', 'false');
+	await pin.click();
+	await expect(pin).toHaveAttribute('aria-pressed', 'true');
+
+	await page.getByLabel('More actions').click();
+	await expect(page.getByRole('button', { name: 'Move down' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Move up' }).click();
+	await page.getByLabel('More actions').click();
+	await expect(page.getByRole('button', { name: 'Move up' })).toBeDisabled();
 });

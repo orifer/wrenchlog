@@ -128,8 +128,13 @@
 			hint="e.g. Service manual"
 		/>
 		<div>
-			<Button type="submit" variant="primary" disabled={busy || reading || !pageCount}>
-				{busy ? 'Uploading…' : 'Upload'}
+			<Button
+				type="submit"
+				variant="primary"
+				disabled={busy || reading || !pageCount}
+				busyLabel="Uploading"
+			>
+				Upload
 			</Button>
 		</div>
 	</form>
@@ -166,8 +171,8 @@
 		width: 40px;
 		height: 48px;
 		border-radius: var(--radius-xs);
-		background: var(--soon-bg);
-		color: var(--accent-text);
+		background: var(--nav);
+		color: var(--muted);
 		font-size: var(--text-xs);
 		font-weight: 700;
 	}

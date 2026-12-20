@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { Button, FormMessage, PageHeader, TextField } from '#lib';
+	import { Button, PageHeader, TextField } from '#lib';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -67,6 +67,7 @@
 						<form
 							method="POST"
 							action="?/delete"
+							data-saved="Deleted"
 							use:enhance={({ cancel }) => {
 								if (!confirm(`Delete the group “${g.name}”? Its tasks are kept, under Other.`))
 									cancel();
@@ -84,7 +85,7 @@
 		<p class="muted">No groups yet.</p>
 	{/if}
 
-	<form method="POST" action="?/add" class="add" use:enhance>
+	<form method="POST" action="?/add" class="add" data-saved="Group added" use:enhance>
 		<TextField
 			label="New group"
 			name="name"
@@ -93,7 +94,6 @@
 		/>
 		<Button type="submit">Add</Button>
 	</form>
-	<FormMessage success={form?.section === 'add' ? form?.success : undefined} />
 </main>
 
 <style>
