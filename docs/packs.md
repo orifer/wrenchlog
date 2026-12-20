@@ -77,6 +77,12 @@ imported, and what you've changed yourself:
   of your tasks is linked to it, keeping your interval unless you tick "Use
   the pack's interval". You can link it to another of your tasks, add it as
   a new task, or leave it out.
+- **Alike names count too.** When none has the same name, a pack task is
+  linked to the one task of yours whose name says the same thing apart from
+  words like "renew" or "check" ("Engine oil and filter" and "Engine oil and
+  filter – renew"). The preview marks it as a guess. Front and rear, or left
+  and right, never match, and when two of your tasks are equally close none
+  is picked.
 - **Sections and task groups** are matched by name, or created.
 - **Nothing is deleted.** Items missing from a newer pack stay, and a block
   you deleted is offered again as new.
@@ -104,3 +110,14 @@ import:
 
 A task linked to one of yours that kept your own interval counts as edited,
 so a later change in the pack asks first.
+
+## Starter schedules
+
+The app comes with two packs of its own, a motorcycle and a car, made of
+maintenance tasks with round, generic intervals and no notebook content. A
+vehicle with no tasks offers its starter on Status ("Use the starter
+schedule"; a vehicle of another kind gets both). It opens in the same
+preview, so each task can be taken, linked to one of yours or left out. Then
+set each interval from the owner's manual. The packs are in
+`src/lib/server/starters/` and keep their ids, so a later version updates
+the tasks taken from them like any other pack.

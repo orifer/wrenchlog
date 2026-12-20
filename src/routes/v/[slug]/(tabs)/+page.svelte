@@ -36,7 +36,7 @@
 		<div class="empty">
 			<h2>No tasks yet</h2>
 			<p class="muted">
-				Add the maintenance jobs you want to keep track of, such as an oil change every 10,000 {data
+				Add the maintenance jobs you want to keep track of, such as an oil change every 8,000 {data
 					.units.distance} or 12 months, whichever comes first. The intervals usually come from the owner's
 				manual.
 			</p>

@@ -107,12 +107,12 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [x] Small things (S13)
 
 ### M8 — Easier every day
-- [ ] Starter schedules for a motorcycle and a car (E1)
-- [ ] Tyre and battery warnings on Status and in the garage, in two colours (E2, E7)
-- [ ] Tyres for four wheels, and fitting a set (E3)
-- [ ] Pack import recognises near matches (E4)
-- [ ] Search from every tab (E5, with U16)
-- [ ] Larger tap targets (E6)
+- [x] Starter schedules for a motorcycle and a car (E1)
+- [x] Tyre and battery warnings on Status and in the garage, in two colours (E2, E7)
+- [x] Tyres for four wheels, and fitting a set (E3)
+- [x] Pack import recognises near matches (E4)
+- [x] Search from every tab (E5, with U16)
+- [x] Larger tap targets (E6)
 
 ### M9 — Hand-over and safety net
 - [ ] A fuller buyer's report: tasks per service, schedule with last done, tyres, battery (H1)
@@ -163,7 +163,7 @@ needs a mockup first.
 - [ ] More as a vehicle card and places to go (U13)
 - [ ] Settings in cards (U14)
 - [ ] History as the road behind (U15)
-- [ ] A shorter top for the Notebook, with search (U16, E5)
+- [x] A shorter top for the Notebook, with search (U16, E5): done in M8
 - [ ] A block's page and the viewer's header (U17, U18)
 - [ ] The road ahead: a largest gap, or a true km scale (U19, C2)
 - [ ] A photo or colour per vehicle (U23)

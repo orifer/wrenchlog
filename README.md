@@ -46,6 +46,8 @@ family car.
   are grouped, so one trip to the garage covers them.
 - Status is always **in words**, never a coloured dot alone: "Overdue by 610
   km", "Due in 6 days".
+- **A new vehicle** can start from a generic schedule for a motorcycle or a
+  car: pick the tasks you want, then set their intervals from your manual.
 - **Systems** shows the vehicle at a glance, and the next check on top.
 - The km a month comes from your odometer readings over the last year, so a
   winter in the garage doesn't throw the dates off.
@@ -87,8 +89,10 @@ family car.
 - **Costs** count insurance, tax and parking every month or year on their own,
   and add services from the log. You see the cost per km and what's left of
   your yearly maintenance budget.
-- **Tyres** with their age from the DOT code and the km on them. The
-  **battery** with its resting-voltage readings.
+- **Tyres** with their age from the DOT code and the km on them, a car's four
+  wheels and spare, fitted one at a time or as a set. The **battery** with its
+  resting-voltage readings. An old tyre or a low battery shows on Status and in
+  the garage.
 - Kilometres or miles, bar or psi, Nm or lb-ft, and your currency. Values are
   stored metric and shown your way.
 
