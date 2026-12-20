@@ -88,10 +88,10 @@ test('blocks: a value, steps that show it, a task link and search', async ({ pag
 
 	// Search from any tab: the header's button opens the notebook ready to type.
 	await page.goto(`${v}/history`);
-	await page.getByRole('link', { name: 'Search notes, tasks and history' }).click();
+	await page.getByRole('link', { name: 'Search', exact: true }).click();
 	await expect(page.getByRole('searchbox')).toBeFocused();
 	// The notebook has its own field, so no second one in the header.
-	await expect(page.getByRole('link', { name: 'Search notes, tasks and history' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Search', exact: true })).toHaveCount(0);
 	// Search and add share a row: the first block starts high on the screen.
 	const top = await cards.first().boundingBox();
 	expect(top!.y).toBeLessThan(260);

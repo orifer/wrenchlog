@@ -1,0 +1,152 @@
+{
+	"format": "wrenchlog-pack",
+	"formatVersion": 2,
+	"pack": {
+		"id": "wrenchlog-starter-car",
+		"name": "Starter schedule: car",
+		"version": "1",
+		"description": "Common jobs for a car with round, generic intervals. Take what fits, then set each interval from the service book."
+	},
+	"documents": [],
+	"groups": [
+		{
+			"id": "engine",
+			"name": "Engine"
+		},
+		{
+			"id": "brakes",
+			"name": "Brakes"
+		},
+		{
+			"id": "wheels",
+			"name": "Tyres"
+		},
+		{
+			"id": "body",
+			"name": "Body and cabin"
+		},
+		{
+			"id": "general",
+			"name": "General"
+		}
+	],
+	"tasks": [
+		{
+			"id": "oil",
+			"groupId": "engine",
+			"name": "Engine oil and filter",
+			"intervalKm": 15000,
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "oil-level",
+			"groupId": "engine",
+			"name": "Oil level",
+			"intervalKm": 2000,
+			"intervalMonths": 1,
+			"notes": "Engine off and cool, on level ground."
+		},
+		{
+			"id": "air-filter",
+			"groupId": "engine",
+			"name": "Air filter",
+			"intervalKm": 30000,
+			"intervalMonths": 24,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "plugs",
+			"groupId": "engine",
+			"name": "Spark plugs",
+			"intervalKm": 60000,
+			"intervalMonths": 60,
+			"notes": "Petrol engines only. A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "belt",
+			"groupId": "engine",
+			"name": "Timing belt",
+			"intervalKm": 120000,
+			"intervalMonths": 72,
+			"notes": "Only if the engine has a belt rather than a chain. A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "coolant",
+			"groupId": "engine",
+			"name": "Coolant",
+			"intervalMonths": 48,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "pads",
+			"groupId": "brakes",
+			"name": "Brake pads and discs",
+			"intervalKm": 20000,
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "brake-fluid",
+			"groupId": "brakes",
+			"name": "Brake fluid",
+			"intervalMonths": 24,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "tyres",
+			"groupId": "wheels",
+			"name": "Tyres: pressures and tread",
+			"intervalMonths": 1,
+			"notes": "Cold tyres, the spare too. Wrenchlog warns about tyre age under More → Tyres & battery."
+		},
+		{
+			"id": "rotation",
+			"groupId": "wheels",
+			"name": "Tyres: swap front and rear",
+			"intervalKm": 10000,
+			"notes": "Only where the tyres are the same size front and rear."
+		},
+		{
+			"id": "cabin-filter",
+			"groupId": "body",
+			"name": "Cabin filter",
+			"intervalKm": 15000,
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "wipers",
+			"groupId": "body",
+			"name": "Wiper blades",
+			"intervalMonths": 12,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "aircon",
+			"groupId": "body",
+			"name": "Air conditioning",
+			"intervalMonths": 24,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		},
+		{
+			"id": "battery",
+			"groupId": "general",
+			"name": "Battery voltage",
+			"intervalMonths": 6,
+			"notes": "Resting voltage, engine off overnight. Log it under More → Tyres & battery."
+		},
+		{
+			"id": "lights",
+			"groupId": "general",
+			"name": "Lights",
+			"intervalMonths": 3,
+			"notes": "A generic starting point. Your owner's manual has the right interval for this vehicle: change it to match."
+		}
+	],
+	"sections": [],
+	"blocks": [],
+	"parts": [],
+	"tools": [],
+	"images": []
+}

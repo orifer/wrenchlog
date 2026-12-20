@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button, ComponentAlerts, RoadAhead, SystemsBoard } from '#lib';
 	import { componentAlerts } from '#lib/domain/components.js';
+	import { enhance } from '#lib/enhance.js';
 	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
@@ -11,6 +12,15 @@
 	const view = $derived(page.url.searchParams.get('view') === 'systems' ? 'systems' : 'road');
 	const o = $derived(data.overview);
 	const alerts = $derived(componentAlerts(data.file, data.today));
+
+	/** The generic schedules that come with the app; both for an "other" vehicle. */
+	const STARTER_NAMES = { motorcycle: 'Motorcycle', car: 'Car' } as const;
+	const starters = $derived(
+		data.file.vehicle.type === 'other'
+			? (['motorcycle', 'car'] as const)
+			: ([data.file.vehicle.type] as const)
+	);
+	const importHref = $derived(resolve('/v/[slug]/notebook/import', { slug: data.slug }));
 	const here = $derived(resolve('/v/[slug]/(tabs)', { slug: data.slug }));
 	const title = $derived(
 		`${o.counts.overdue ? `(${o.counts.overdue}) ` : ''}${data.file.vehicle.name} · Wrenchlog`
@@ -26,13 +36,25 @@
 		<div class="empty">
 			<h2>No tasks yet</h2>
 			<p class="muted">
-				Add the maintenance jobs you want to keep track of, such as an oil change every 6,000 {data
+				Add the maintenance jobs you want to keep track of, such as an oil change every 10,000 {data
 					.units.distance} or 12 months, whichever comes first. The intervals usually come from the owner's
 				manual.
 			</p>
-			<Button variant="primary" href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>
-				Add first task
-			</Button>
+			<p class="muted">
+				Or start from a generic schedule: you choose which tasks to take, then set their intervals
+				from your manual.
+			</p>
+			<div class="starts">
+				{#each starters as kind (kind)}
+					<form method="POST" action="{importHref}?/starter" use:enhance>
+						<input type="hidden" name="kind" value={kind} />
+						<Button type="submit" variant="primary">
+							{starters.length > 1 ? `${STARTER_NAMES[kind]} starter` : 'Use the starter schedule'}
+						</Button>
+					</form>
+				{/each}
+				<Button href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>Add first task</Button>
+			</div>
 		</div>
 	{:else}
 		<nav class="views" aria-label="Status view">
@@ -111,6 +133,12 @@
 		border-radius: var(--radius-lg);
 		background: var(--surface);
 		border: 1px solid var(--line);
+	}
+
+	.starts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	.hint {

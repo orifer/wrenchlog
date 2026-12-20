@@ -48,7 +48,7 @@
 			</p>
 		</div>
 		{#if !onNotebook}
-			<a class="search" href="{notebook}?search" aria-label="Search notes, tasks and history">
+			<a class="search" href="{notebook}?search" aria-label="Search">
 				<svg
 					width="20"
 					height="20"

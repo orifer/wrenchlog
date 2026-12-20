@@ -84,8 +84,8 @@
 				{/if}
 			</a>
 			{#if v.taskCount === 0}
-				<Button block href={resolve('/v/[slug]/tasks/new', { slug: v.slug })}>
-					Add first task
+				<Button block href={resolve('/v/[slug]/(tabs)', { slug: v.slug })}>
+					Set up its schedule
 				</Button>
 			{/if}
 		</article>
