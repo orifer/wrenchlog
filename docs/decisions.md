@@ -451,15 +451,14 @@ Sources for the voltage limits:
 ### D25. Bigger ideas: a desktop layout, garage mode, a year page, shortcuts
 
 **Decision:**
-- The desktop layout starts at 64rem (1024 px) wide, and every rule for it sits
-  inside that one width check, so a phone is not touched. The tabs become a
+- The desktop layout starts at 64rem (1024 px) wide, and its rules sit inside
+  that one width check, in the styles only, so a phone is not touched and the
+  server sends the right layout without knowing the screen. The tabs become a
   side navigation with Log service on top; the header and content share one
   column beside it. Status shows the road ahead and the systems side by side
   instead of switching, More has two columns, the Notebook a grid of cards, and
   a block lists the whole notebook beside it. Forms and sub-pages keep their
   narrow column: a form isn't easier to fill in when it is wider.
-- The side-by-side views are switched on once the page runs in the browser:
-  the server can't know the screen width, so it sends the phone's view.
 - Sub-page headers sit in the same column as their content (U21).
 - Garage mode keeps the screen awake where the browser allows it, and says so
   when it can't; it shows one step at a time, the values it uses written out,

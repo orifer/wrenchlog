@@ -97,8 +97,8 @@ One set for both themes, served with the app (no requests to font services):
   wider column beside it. Status shows the road ahead and the systems side by
   side, More has two columns, the Notebook a grid of cards, and a block lists
   the whole notebook beside it. Forms and sub-pages keep the narrow column,
-  their header in line with their content. Every desktop rule sits inside the
-  one width check, so a phone looks the same.
+  their header in line with their content. The desktop rules sit inside the
+  one width check, in the styles only, so a phone looks the same.
 
 ## Screens
 

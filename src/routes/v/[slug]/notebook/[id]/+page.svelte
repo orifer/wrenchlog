@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
-	import { MediaQuery } from 'svelte/reactivity';
 	import { Button, NotebookBlock, PageHeader } from '#lib';
 	import { blockTitle, referencedIds, sortBlocks } from '#lib/domain/notebook.js';
 	import { formatDate } from '#lib/format.js';
@@ -22,7 +21,6 @@
 	);
 	const position = $derived(siblings.findIndex((b) => b.id === block.id));
 	// On a desktop the whole notebook is listed beside the block, by section.
-	const wide = new MediaQuery('min-width: 64rem', false);
 	const listed = $derived.by(() => {
 		const names = new Map(file.sections.map((s) => [s.id, s.name]));
 		const groups: { key: string; name: string; blocks: typeof file.blocks }[] = [];
@@ -52,23 +50,22 @@
 	<title>{blockTitle(block)} · {file.vehicle.name} · Wrenchlog</title>
 </svelte:head>
 
-<div class="split" class:wide={wide.current}>
-	{#if wide.current}
-		<nav class="block-list" aria-label="All blocks">
-			{#each listed as g (g.key)}
-				<h2 class="label">{g.name}</h2>
-				<ul>
-					{#each g.blocks as b (b.id)}
-						<li>
-							<a href={blockHref(b.id)} aria-current={b.id === block.id ? 'page' : undefined}>
-								{blockTitle(b)}
-							</a>
-						</li>
-					{/each}
-				</ul>
-			{/each}
-		</nav>
-	{/if}
+<div class="split">
+	<nav class="block-list" aria-label="All blocks">
+		{#each listed as g (g.key)}
+			<h2 class="label">{g.name}</h2>
+			<ul>
+				{#each g.blocks as b (b.id)}
+					<li>
+						<a href={blockHref(b.id)} aria-current={b.id === block.id ? 'page' : undefined}>
+							{blockTitle(b)}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/each}
+	</nav>
+
 	<div class="detail">
 		<PageHeader back={resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })}>
 			{#snippet action()}
@@ -210,17 +207,28 @@
 		gap: var(--space-5);
 	}
 
-	.split.wide {
-		display: grid;
-		grid-template-columns: 18rem minmax(0, 1fr);
-		align-items: start;
+	/* The list of blocks is for a desktop only. */
+	.block-list {
+		display: none;
+	}
+
+	@media (min-width: 64rem) {
+		.split {
+			display: grid;
+			grid-template-columns: 18rem minmax(0, 1fr);
+			align-items: start;
+		}
+
+		.block-list {
+			display: block;
+		}
 	}
 
 	.detail {
 		min-width: 0;
 	}
 
-	.block-list {
+	.split .block-list {
 		position: sticky;
 		top: 0;
 		max-height: 100dvh;
