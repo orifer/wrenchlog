@@ -1,6 +1,11 @@
 /** Reads the create and edit vehicle forms. */
 
-import { VEHICLE_TYPES, type Vehicle } from '../schemas/vehicle';
+import {
+	VEHICLE_COLOURS,
+	VEHICLE_TYPES,
+	type Vehicle,
+	type VehicleColour
+} from '../schemas/vehicle';
 import type { readForm } from './form';
 import { distanceInput, type DistanceUnit } from '../units';
 
@@ -12,6 +17,7 @@ export function readVehicleFields(f: Form): VehicleFields {
 	return {
 		name: f.text('name', { label: 'a name', required: true, max: 80 }) ?? '',
 		type: f.choice('type', VEHICLE_TYPES, 'motorcycle'),
+		colour: f.choice<VehicleColour | ''>('colour', [...VEHICLE_COLOURS, ''], '') || undefined,
 		make: f.text('make', { label: 'the make', max: 80 }),
 		model: f.text('model', { label: 'the model', max: 80 }),
 		year: f.whole('year', { label: 'the year', min: 1885, max: 2200 }),
@@ -37,6 +43,7 @@ export function vehicleValues(v: Vehicle, unit: DistanceUnit = 'km'): Record<str
 	return {
 		name: v.name,
 		type: v.type,
+		colour: s(v.colour),
 		make: s(v.make),
 		model: s(v.model),
 		year: s(v.year),

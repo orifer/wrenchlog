@@ -111,6 +111,7 @@ test('image blocks: upload made smaller, replace, carry in the export, delete', 
 	await page.goto(blockUrl);
 	const src = await page.getByRole('main').getByRole('img').getAttribute('src');
 	page.once('dialog', (d) => d.accept());
+	await page.getByLabel('More actions').click();
 	await page.getByRole('button', { name: 'Delete block' }).click();
 	await expect(page).toHaveURL(new RegExp(`${v}/notebook$`));
 	expect((await page.request.get(src!)).status()).toBe(404);

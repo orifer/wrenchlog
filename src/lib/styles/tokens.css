@@ -21,6 +21,19 @@
 	--on-accent: #ffffff;
 	--accent-press: #a3360a; /* the main button while pressed (U10) */
 	--press: #ece6da; /* a row, card or quiet button while pressed */
+	/* Vehicle colours (U23): a tint for the tile and an ink for its icon. */
+	--vc-teal-bg: #d3eae6;
+	--vc-teal-ink: #1f5e57;
+	--vc-ochre-bg: #f3e5c2;
+	--vc-ochre-ink: #7a5a0c;
+	--vc-olive-bg: #e2e8cf;
+	--vc-olive-ink: #4d5b1e;
+	--vc-plum-bg: #eadbea;
+	--vc-plum-ink: #6a3366;
+	--vc-sand-bg: #ede3d3;
+	--vc-sand-ink: #6b5636;
+	--vc-graphite-bg: #e2e0dc;
+	--vc-graphite-ink: #45413b;
 
 	--overdue-ink: #8e1f12;
 	--overdue-bg: #f8e1dc;
@@ -52,6 +65,18 @@
 	--on-accent: #121212;
 	--accent-press: #d98a0b;
 	--press: #2a2a2a;
+	--vc-teal-bg: #1e3633;
+	--vc-teal-ink: #8fd3c8;
+	--vc-ochre-bg: #3a3020;
+	--vc-ochre-ink: #e2c07a;
+	--vc-olive-bg: #2f3420;
+	--vc-olive-ink: #bfcb8e;
+	--vc-plum-bg: #3a2838;
+	--vc-plum-ink: #d9a9d4;
+	--vc-sand-bg: #37302a;
+	--vc-sand-ink: #d6c3a5;
+	--vc-graphite-bg: #2e2d2b;
+	--vc-graphite-ink: #c9c5be;
 
 	--overdue-ink: #ffb4a8;
 	--overdue-bg: #2a1614;
@@ -84,6 +109,18 @@
 		--on-accent: #121212;
 		--accent-press: #d98a0b;
 		--press: #2a2a2a;
+		--vc-teal-bg: #1e3633;
+		--vc-teal-ink: #8fd3c8;
+		--vc-ochre-bg: #3a3020;
+		--vc-ochre-ink: #e2c07a;
+		--vc-olive-bg: #2f3420;
+		--vc-olive-ink: #bfcb8e;
+		--vc-plum-bg: #3a2838;
+		--vc-plum-ink: #d9a9d4;
+		--vc-sand-bg: #37302a;
+		--vc-sand-ink: #d6c3a5;
+		--vc-graphite-bg: #2e2d2b;
+		--vc-graphite-ink: #c9c5be;
 
 		--overdue-ink: #ffb4a8;
 		--overdue-bg: #2a1614;

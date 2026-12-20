@@ -49,7 +49,11 @@
 				href={resolve('/garage')}
 				aria-label="{data.file.vehicle.name}, back to garage"
 			>
-				{data.file.vehicle.name}
+				{#if data.file.vehicle.colour}<span
+						class="colour"
+						style:background="var(--vc-{data.file.vehicle.colour}-ink)"
+						aria-hidden="true"
+					></span>{/if}{data.file.vehicle.name}
 			</a>
 			<p class="num muted small">
 				{#if o.currentKm !== undefined}{formatDistance(
@@ -115,6 +119,16 @@
 </div>
 
 <style>
+	/* The vehicle's colour beside its name (U23). */
+	.colour {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		margin-right: var(--space-2);
+		border-radius: 50%;
+		vertical-align: 0.1em;
+	}
+
 	.shell {
 		display: flex;
 		flex-direction: column;

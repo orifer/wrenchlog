@@ -45,7 +45,10 @@ export const conversions: Record<
 		// reminders. Each
 		// new field has a default in the schema, or is optional, and keeps
 		// what the app did before.
-		7: (data) => data
+		7: (data) => data,
+		// 8 → 9: a colour per vehicle. It is optional: a vehicle without one
+		// keeps the neutral tile.
+		8: (data) => data
 	},
 	sessions: {},
 	push: {}

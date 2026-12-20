@@ -154,7 +154,7 @@
 
 	<section class="vehicle" aria-label="Vehicle">
 		<div class="who">
-			<VehicleIcon type={v.type} />
+			<VehicleIcon type={v.type} colour={v.colour} />
 			<div class="names">
 				<p class="model">{model}</p>
 				<p class="muted small">{kind}</p>

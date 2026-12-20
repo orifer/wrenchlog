@@ -18,6 +18,7 @@ export const load: PageServerLoad = async () => {
 			slug,
 			name: file.vehicle.name,
 			type: file.vehicle.type,
+			colour: file.vehicle.colour,
 			status: file.vehicle.status,
 			ownedSince: file.vehicle.ownedSince,
 			laidUpUntil: o.laidUpUntil,
