@@ -154,6 +154,11 @@
 					<span>Service history report</span><span class="value">For a buyer</span>
 				</a>
 			</li>
+			<li>
+				<a href={resolve('/v/[slug]/pack', { slug: data.slug })}>
+					<span>Make a pack</span><span class="value">For other owners</span>
+				</a>
+			</li>
 			{#if v.status === 'active'}
 				<li>
 					<form
