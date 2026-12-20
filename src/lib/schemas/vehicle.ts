@@ -246,6 +246,8 @@ export const vehicleSchema = z.object({
 	vin: text(32).optional(),
 	rangeKm: z.number().int().min(0).max(100_000).optional(),
 	expectedKmPerYear: z.number().int().min(0).max(1_000_000).optional(),
+	/** Off the road until this day (a winter, a rebuild): no distance expected before it. */
+	laidUpUntil: isoDate.optional(),
 	notes: text(10_000).default(''),
 	maintenanceBudget: z.number().min(0).max(10_000_000).optional(),
 	workshopPrice: z.number().min(0).max(10_000_000).optional(),

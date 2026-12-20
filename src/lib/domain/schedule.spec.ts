@@ -6,6 +6,7 @@ import {
 	bundleUpcoming,
 	currentKm,
 	kmReadings,
+	laidUpDays,
 	lastDone,
 	scaleStep,
 	summariseGroups,
@@ -289,5 +290,60 @@ describe('summariseGroups', () => {
 			[null, 'unknown']
 		]);
 		expect(summary[0].counts).toEqual({ overdue: 1, soon: 0, ok: 1, unknown: 0 });
+	});
+});
+
+describe('laid up', () => {
+	// Back on the road on 1 Sep: 92 days from today.
+	const idle = laidUpDays('2027-09-01', TODAY);
+	const kmTask = task({ id: 'km', intervalKm: 400, baseline: { km: 19_800 } });
+	const timeTask = task({ id: 'time', intervalMonths: 12, baseline: { date: '2026-07-15' } });
+
+	it('counts the days to the end, and nothing once it has passed', () => {
+		expect(idle).toBe(92);
+		expect(laidUpDays('2027-05-01', TODAY)).toBe(0);
+		expect(laidUpDays(TODAY, TODAY)).toBe(0);
+		expect(laidUpDays(undefined, TODAY)).toBe(0);
+	});
+
+	it('starts the km after the lay-up, and leaves the status alone', () => {
+		const riding = taskSchedule(kmTask, ctx());
+		const stored = taskSchedule(kmTask, ctx({ laidUpDays: idle }));
+		expect(riding.predictedDate).toBe('2027-06-21');
+		expect(stored.predictedDate).toBe('2027-09-21');
+		expect(stored.positionKm).toBe(200);
+		expect(stored.status).toBe(riding.status);
+		expect(stored.remainingKm).toBe(riding.remainingKm);
+	});
+
+	it('puts a time limit that comes up during the lay-up where the odometer stands', () => {
+		const items = [kmTask, timeTask].map((t) => ({
+			task: t,
+			schedule: taskSchedule(t, ctx({ laidUpDays: idle }))
+		}));
+		expect(items[1].schedule).toMatchObject({ positionKm: 0, predictedDate: '2027-07-15' });
+		// One stop: the time task now, the km task 200 km later, after the lay-up.
+		const [bundle, ...rest] = bundleUpcoming(items);
+		expect(rest).toEqual([]);
+		expect(bundle.positionKm).toBe(0);
+		expect(bundle.predictedDate).toBe('2027-07-15');
+		expect(bundle.items.map((i) => [i.task.id, i.schedule.predictedDate])).toEqual([
+			['time', '2027-07-15'],
+			['km', '2027-09-21']
+		]);
+	});
+
+	it('can make the time limit come first', () => {
+		const both = task({
+			intervalKm: 1000,
+			intervalMonths: 6,
+			baseline: { km: 19_300, date: '2027-03-11' }
+		});
+		expect(taskSchedule(both, ctx()).comesFirst).toBe('km');
+		expect(taskSchedule(both, ctx({ laidUpDays: idle }))).toMatchObject({
+			comesFirst: 'time',
+			positionKm: 100,
+			predictedDate: '2027-09-11'
+		});
 	});
 });

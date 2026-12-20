@@ -71,6 +71,14 @@
 			</p>
 		{/if}
 
+		{#if o.laidUpUntil}
+			<p class="hint small">
+				Laid up until {formatDate(o.laidUpUntil)}: no riding is expected before then, so dates by
+				distance count from that day.
+				<a href={resolve('/v/[slug]/edit', { slug: data.slug })}>Change</a>
+			</p>
+		{/if}
+
 		{#if o.currentKmStale && o.currentKmDate}
 			<p class="hint small">
 				The last odometer reading is from {formatDate(o.currentKmDate)}, so tasks due by distance

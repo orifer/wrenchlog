@@ -53,6 +53,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `licensePlate`, `vin` | |
 | `range` | Typical range on a full tank, for reference |
 | `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
+| `laidUpUntil` | Optional (schema version 8). Off the road until this day: no distance is expected before it, so a task due by distance is predicted that much later and a time limit that comes up during the lay-up sits where the odometer stands. Statuses don't change. The header shows it in place of the distance per month. Ignored once the day has passed |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
 | `workshopPrice` | What a workshop charges for the usual service. Kept for your reference |

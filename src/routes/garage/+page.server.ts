@@ -20,6 +20,7 @@ export const load: PageServerLoad = async () => {
 			type: file.vehicle.type,
 			status: file.vehicle.status,
 			ownedSince: file.vehicle.ownedSince,
+			laidUpUntil: o.laidUpUntil,
 			currentKm: o.currentKm,
 			counts: o.counts,
 			taskCount: file.tasks.length,

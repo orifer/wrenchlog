@@ -125,6 +125,14 @@
 			error={errors.expectedKmPerYear}
 		/>
 		<TextField
+			label="Laid up until (optional)"
+			name="laidUpUntil"
+			type="date"
+			hint="Off the road for a winter or a rebuild: dates by distance start from this day. Clear it when you ride again."
+			value={values.laidUpUntil ?? ''}
+			error={errors.laidUpUntil}
+		/>
+		<TextField
 			label="Range on a full tank"
 			name="rangeKm"
 			inputmode="numeric"

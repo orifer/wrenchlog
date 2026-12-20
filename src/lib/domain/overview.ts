@@ -11,6 +11,7 @@ import {
 	bundleUpcoming,
 	currentKm,
 	kmReadings,
+	laidUpDays,
 	STATUS_RANK,
 	summariseGroups,
 	taskSchedule,
@@ -30,6 +31,8 @@ export interface Overview {
 	currentKmDate?: string;
 	currentKmStale: boolean;
 	kmPerDay: KmPerDay | null;
+	/** Off the road until this day, still to come: dates by distance start from it. */
+	laidUpUntil?: string;
 	/** Every task, most urgent first. */
 	items: ScheduledTask[];
 	/** Overdue tasks, the most overdue first. */
@@ -69,6 +72,7 @@ export function overview(file: VehicleFile, settings: ScheduleSettings, today: s
 		file.vehicle.expectedKmPerYear
 	);
 
+	const idle = laidUpDays(file.vehicle.laidUpUntil, today);
 	const items = file.tasks
 		.map((task) => ({
 			task,
@@ -77,7 +81,8 @@ export function overview(file: VehicleFile, settings: ScheduleSettings, today: s
 				currentKm: km,
 				today,
 				kmPerDay,
-				settings
+				settings,
+				laidUpDays: idle
 			})
 		}))
 		.sort(byUrgency);
@@ -91,6 +96,7 @@ export function overview(file: VehicleFile, settings: ScheduleSettings, today: s
 		currentKmDate: kmDate,
 		currentKmStale: kmDate !== undefined && daysBetween(kmDate, today) > STALE_READING_DAYS,
 		kmPerDay,
+		laidUpUntil: idle ? file.vehicle.laidUpUntil : undefined,
 		items,
 		overdue,
 		bundles,
