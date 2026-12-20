@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button, ComponentAlerts, RoadAhead, SystemsBoard } from '#lib';
 	import { componentAlerts } from '#lib/domain/components.js';
+	import { shoppingList } from '#lib/domain/parts.js';
 	import { enhance } from '#lib/enhance.js';
 	import { formatDate } from '#lib/format.js';
 	import type { PageProps } from './$types';
@@ -93,7 +94,14 @@
 			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
 				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
 			{/if}
-			<RoadAhead slug={data.slug} {o} today={data.today} distance={data.units.distance} />
+			<RoadAhead
+				slug={data.slug}
+				{o}
+				today={data.today}
+				distance={data.units.distance}
+				shopping={(ids: string[]) => shoppingList(data.file, ids)}
+				currency={data.currency}
+			/>
 		{/if}
 	{/if}
 

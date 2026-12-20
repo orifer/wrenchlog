@@ -3,7 +3,7 @@
  * their estimated total on a task.
  */
 
-import type { Part, Task, VehicleFile } from '../schemas/vehicle';
+import type { Part, Task, Tool, VehicleFile } from '../schemas/vehicle';
 
 export interface PartGroup {
 	/** The task group's id; null for parts not linked to a grouped task. */
@@ -72,6 +72,37 @@ export function taskParts(file: VehicleFile, taskId: string): TaskParts {
 		parts,
 		total: parts.reduce((sum, p) => sum + (p.price ?? 0), 0),
 		unpriced: parts.filter((p) => p.price === undefined).length
+	};
+}
+
+export interface ShoppingList {
+	parts: Part[];
+	/** Tools still on the wishlist. */
+	tools: Tool[];
+	/** The known prices added up. */
+	total: number;
+	/** Items without a price, left out of the total. */
+	unpriced: number;
+}
+
+/**
+ * What a job needs that may have to be bought: the parts of the tasks and the
+ * wishlist tools they use. A part or tool shared by two tasks comes once.
+ */
+export function shoppingList(
+	file: Pick<VehicleFile, 'parts' | 'tools'>,
+	taskIds: readonly string[]
+): ShoppingList {
+	const wanted = (item: { taskIds: string[] }) => item.taskIds.some((id) => taskIds.includes(id));
+	const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
+	const parts = file.parts.filter(wanted).sort(byName);
+	const tools = file.tools.filter((t) => !t.owned && wanted(t)).sort(byName);
+	const items = [...parts, ...tools];
+	return {
+		parts,
+		tools,
+		total: items.reduce((sum, i) => sum + (i.price ?? 0), 0),
+		unpriced: items.filter((i) => i.price === undefined).length
 	};
 }
 

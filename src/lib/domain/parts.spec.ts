@@ -5,7 +5,7 @@ import { knownTasks, partValues, readPartFields } from '../server/part-form';
 import { convert } from '../server/storage/conversions';
 import { removeTask } from '../server/task-form';
 import { search } from './notebook';
-import { partsByGroup, shopName, taskParts } from './parts';
+import { partsByGroup, shopName, shoppingList, taskParts } from './parts';
 
 // Made-up example data only.
 function file(partial: Partial<Record<keyof VehicleFile, unknown>> = {}): VehicleFile {
@@ -147,5 +147,85 @@ describe('format 3 files', () => {
 	it('get an empty list of parts', () => {
 		const old = { schemaVersion: 3, vehicle: {}, costs: [] };
 		expect(convert('vehicle', old, 4).data).toMatchObject({ schemaVersion: 4, parts: [] });
+	});
+});
+
+describe('a shopping list', () => {
+	// Made-up parts and tools.
+	const file = {
+		parts: [
+			{
+				id: 'f',
+				name: 'Oil filter',
+				partNumbers: [],
+				price: 9.5,
+				links: [],
+				notes: '',
+				taskIds: ['oil']
+			},
+			{
+				id: 'o',
+				name: 'Engine oil',
+				partNumbers: [],
+				quantity: '4 L',
+				price: 38,
+				links: [],
+				notes: '',
+				taskIds: ['oil']
+			},
+			{
+				id: 'w',
+				name: 'Crush washer',
+				partNumbers: [],
+				links: [],
+				notes: '',
+				taskIds: ['oil', 'coolant']
+			},
+			{
+				id: 'c',
+				name: 'Coolant',
+				partNumbers: [],
+				price: 14,
+				links: [],
+				notes: '',
+				taskIds: ['coolant']
+			}
+		],
+		tools: [
+			{
+				id: 'k',
+				name: 'Filter wrench',
+				owned: false,
+				price: 12,
+				links: [],
+				notes: '',
+				taskIds: ['oil']
+			},
+			{
+				id: 't',
+				name: 'Torque wrench',
+				owned: true,
+				price: 90,
+				links: [],
+				notes: '',
+				taskIds: ['oil']
+			},
+			{ id: 'z', name: 'Funnel', owned: false, links: [], notes: '', taskIds: ['coolant'] }
+		]
+	};
+
+	it('lists the parts and wishlist tools of the jobs, a shared one once', () => {
+		const list = shoppingList(file, ['oil', 'coolant']);
+		expect(list.parts.map((p) => p.id)).toEqual(['c', 'w', 'o', 'f']);
+		expect(list.tools.map((t) => t.id)).toEqual(['k', 'z']);
+		expect(list.total).toBe(73.5);
+		expect(list.unpriced).toBe(2);
+	});
+
+	it('leaves out tools you have and tasks not ticked', () => {
+		const list = shoppingList(file, ['coolant']);
+		expect(list.parts.map((p) => p.id)).toEqual(['c', 'w']);
+		expect(list.tools.map((t) => t.id)).toEqual(['z']);
+		expect(shoppingList(file, [])).toEqual({ parts: [], tools: [], total: 0, unpriced: 0 });
 	});
 });

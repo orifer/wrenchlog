@@ -29,6 +29,8 @@
 			confirmKm={form?.confirmKm}
 			today={data.today}
 			currency={data.currency}
+			parts={data.file.parts}
+			tools={data.file.tools}
 		/>
 	{/key}
 </main>
