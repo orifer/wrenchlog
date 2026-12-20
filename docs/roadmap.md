@@ -153,20 +153,21 @@ last in priority: most of it is small.
 
 ### M13 — Screens redrawn
 Changes to designs that were agreed, and screens that never had one. Each
-needs a mockup first.
+was drawn as a mockup first, and the choices are in
+[D27](decisions.md#d27-screens-redrawn).
 
-- [ ] Accent colour for actions only (U11)
-- [ ] The floating button says what it does (U12)
-- [ ] Line icons for block types (U6)
-- [ ] Stronger field borders (U8)
-- [ ] Pressed, hover and busy states, one confirmation after saving (U10)
-- [ ] More as a vehicle card and places to go (U13)
-- [ ] Settings in cards (U14)
-- [ ] History as the road behind (U15)
+- [x] Accent colour for actions only (U11)
+- [x] The floating button says what it does (U12)
+- [x] Line icons for block types (U6)
+- [x] Stronger field borders (U8)
+- [x] Pressed, hover and busy states, one confirmation after saving (U10)
+- [x] More as a vehicle card and places to go (U13)
+- [x] Settings in cards (U14)
+- [x] History as the road behind (U15)
 - [x] A shorter top for the Notebook, with search (U16, E5): done in M8
-- [ ] A block's page and the viewer's header (U17, U18)
-- [ ] The road ahead: a largest gap, or a true km scale (U19, C2)
-- [ ] A photo or colour per vehicle (U23)
+- [x] A block's page and the viewer's header (U17, U18)
+- [x] The road ahead: a largest gap (U19, C2): option A, the longest empty stretch drawn dotted
+- [x] A colour per vehicle (U23): six muted colours; no photo
 
 ## Backlog
 

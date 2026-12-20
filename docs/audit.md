@@ -6,8 +6,9 @@ awkward, and what would make it better. The proposed order of work is in the
 in milestone M6, security and robustness (S1 to S13, except S12) in M7,
 ease of use (E1 to E7, with U16) in M8, and hand-over and safety (H1 to H4, with
 S12) in M9, the functionality findings (F1 to F7) in M10, the bigger ideas
-(D1 to D4, with U21) in M11, and the interface slips (U1 to U5, U7, U9, U19
-to U22, U24 and U25) in M12.
+(D1 to D4, with U21) in M11, the interface slips (U1 to U5, U7, U9, U19
+to U22, U24 and U25) in M12, and the redrawn screens (U6, U8, U10 to U15,
+U17 to U19 with C2, and U23) in M13.
 
 ## How it was done
 

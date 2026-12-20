@@ -492,8 +492,8 @@ Sources for shortcut support:
   in `base.css` as plain classes (`.label`, `.caption`, `.detail-title`,
   `.notice`), so a page uses them rather than copying them.
 - A selected chip, segment or filter no longer uses the accent: it is marked
-  with the line colour and heavier text. The accent's other uses that aren't
-  actions, such as the current tab, are U11 in M13.
+  with the line colour and heavier text. Its other uses that aren't actions
+  are U11, in M13 ([D27](#d27-screens-redrawn)); the current tab keeps it.
 - The file button, the select and the tick boxes are drawn in the app's
   colours. The words on the file button still come from the browser.
 - Update km opens as a sheet over the page you are on and goes back to it
@@ -512,3 +512,61 @@ to screen, and each was fine on its own. Together they made the app feel
 assembled rather than designed. Settling on one way, and writing it down,
 costs little and keeps new screens in line. Taking the accent away from
 "selected" is a first step towards it meaning one thing: tap here.
+
+### D27. Screens redrawn
+
+**Decision:** each change below was drawn first, on the design canvas, and
+agreed before it was built.
+- **The accent means "act here".** It stays on buttons, links, the current
+  tab and the Log service button. Notebook values, part numbers, PDF badges,
+  the "Next check" banner and the limit that comes first no longer use it:
+  values are bold in the text colour, the banner is a card with an accent
+  edge, and the limit that comes first has a text-colour edge.
+- **Fields have their own edge colour** (`field-line`), dark enough to find
+  a field at a glance: 3.5:1 against the card in Paper and 3.3:1 in
+  Workshop. Cards keep the faint line.
+- **The floating button reads "Log service"** with a wrench, on a phone as
+  on a desktop. "+" only ever adds to the list in view, so "+ Add block" is
+  an outlined button.
+- **Block types have line icons**, one style for all eight, on Add a block
+  and before each block's caption.
+- **Everything tappable answers a touch.** Buttons darken while pressed;
+  rows and cards take a pressed colour; a desktop shows the same on hover.
+  The button that sent a form shows a spinner and "Saving", at full
+  strength so it stays readable. Every save ends with one short line above
+  the tabs for four seconds: the action's own words when it has them
+  ("Section deleted; its blocks are kept"), else the form's ("Service
+  logged" after a service). The line is announced to a screen reader.
+- **More starts with the vehicle**: a card with its facts and one Edit, then
+  the places to go in labelled groups, then Archive and Delete apart from
+  them. Groups are reached from the task list, where they're used.
+- **Settings save on tap, with one exception.** Theme, units, currency and
+  the number and date formats save as soon as one is picked; a pick made
+  while the last one is still saving is sent after it. This changes D26's
+  "one Save" rule for Settings only: these are single choices, seen to take
+  effect at once. "Due soon" is four numbers that only make sense together,
+  so it keeps its Save. The password moved to its own page.
+- **History is the road behind**: the same rail as the road ahead, with
+  today on top, a line per year with its services and what they cost,
+  services as cards and odometer readings as small marks. Deleting a
+  reading is inside the reading, out of the way of the list.
+- **A block's page** keeps Edit, makes Pin a toggle, and puts Move and
+  Delete under a ⋯ menu. **The viewer's header** shows where you are in the
+  document and uses icon buttons, so the title has room.
+- **The road ahead spaces its stops evenly** (option A of C2). When one
+  empty stretch is at least half as long again as any other, it is drawn
+  dotted with its length written on it, such as "2,895 km with nothing
+  due". A true km scale (option B) was dropped: it leaves most of the screen
+  empty when tasks are far apart.
+- **A colour per vehicle, not a photo.** Six muted colours, each with a
+  tint for the tile and an ink for its icon, chosen for both themes; the
+  tile in the garage and on More takes it, and a dot sits beside the name.
+  Optional, so the file format only gains a field (schema version 9, with
+  nothing to convert).
+
+**Why:** the audit found screens that worked but didn't read well: an accent
+on half the things on a screen, fields that disappeared on the card colour,
+a "+" that logged a service, and no answer to a tap or a save. Each fix is
+small; together they make the app quieter and clearer. A photo per vehicle
+would have meant storing, shrinking and exporting one more image for little
+gain over a colour.

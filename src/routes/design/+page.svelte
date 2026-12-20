@@ -3,6 +3,7 @@
 		AppFooter,
 		Button,
 		Card,
+		Icon,
 		SectionLabel,
 		SegmentedControl,
 		StatusTag,
@@ -77,7 +78,9 @@
 
 	<section class="group" aria-labelledby="actions-heading">
 		<SectionLabel><span id="actions-heading">Actions</span></SectionLabel>
-		<Button variant="primary" block>+ Log service</Button>
+		<Button variant="primary" block><Icon name="wrench" /> Log service</Button>
+		<!-- How a main button looks while its form is sent. -->
+		<Button variant="primary" block data-busy="">Save</Button>
 		<div class="row">
 			<Button>Update km</Button>
 			<Button variant="quiet">Cancel</Button>
@@ -86,6 +89,11 @@
 		<Button variant="secondary" block>Save and add another</Button>
 		<div class="row">
 			<Button small>+ Fit a battery</Button>
+		</div>
+		<div class="row icons" aria-label="Icons">
+			{#each ['value', 'table', 'steps', 'note', 'checklist', 'link', 'manual', 'image', 'wrench', 'pin', 'more', 'bookmark-plus', 'sliders'] as const as name (name)}
+				<Icon {name} size={22} />
+			{/each}
 		</div>
 	</section>
 
