@@ -182,7 +182,8 @@
 		<SectionLabel><span id="push">Notifications</span></SectionLabel>
 		<p class="muted note">
 			Once a day from 9:00, one message per vehicle when a task becomes due soon and again when it
-			becomes overdue. Each phone or computer is turned on separately.
+			becomes overdue, and ahead of a cost you asked to be reminded of. Each phone or computer is
+			turned on separately.
 		</p>
 		<PushSettings />
 		{#if data.pushDevices.length}

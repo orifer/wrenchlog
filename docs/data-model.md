@@ -118,6 +118,7 @@ Money spent outside the service log (schema version 3).
 | `recurrence` | once, monthly or yearly. A recurring cost counts on the same day every month or year |
 | `endDate` | Optional: the last day a recurring cost counts. A new price is a new cost, so past years keep their real amounts |
 | `vendor`, `notes` | |
+| `remindDays` | Optional (schema version 8): 1, 3, 7, 14 or 30. The daily notification check mentions the cost from that many days before each time it comes up, once for each time; never for a day gone by |
 
 Service records with a cost count as **Maintenance** without being entered
 twice, and the yearly budget is compared with that maintenance spending. Cost
@@ -344,6 +345,7 @@ its last use; changing the password or "log out all devices" removes entries.
 `push.json` holds the server's push keys (made on first use), one subscription
 per device that turned notifications on (the push service's https address, the
 device's public key and auth secret, and a device description), the tasks
-already notified (`"slug/taskId"` → status and due point), and the day of the
-last daily check. It's app-wide and never part of an export
+already notified (`"slug/taskId"` → status and due point) and the cost
+reminders sent (`"slug/cost:costId"` → the day it comes up), and the day of
+the last daily check. It's app-wide and never part of an export
 ([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later)).

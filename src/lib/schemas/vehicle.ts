@@ -110,8 +110,13 @@ export const costSchema = z.object({
 	/** The last day a recurring cost counts on. */
 	endDate: isoDate.optional(),
 	vendor: text(120).optional(),
-	notes: text(5000).default('')
+	notes: text(5000).default(''),
+	/** A notification this many days before each time it comes up. */
+	remindDays: z.number().int().min(1).max(60).optional()
 });
+
+/** How long before a cost its reminder can come. */
+export const REMIND_DAYS = [1, 3, 7, 14, 30] as const;
 
 /** Shop links: up to 10 web addresses. */
 const links = z

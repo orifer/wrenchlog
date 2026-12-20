@@ -53,8 +53,9 @@ family car.
 - The km a month comes from your odometer readings over the last year, so a
   winter in the garage doesn't throw the dates off.
 - **Notifications** on the phone or computer you choose: once a day, when a
-  task becomes due soon and again when it becomes overdue. No app store and
-  no account: plain web push.
+  task becomes due soon and again when it becomes overdue, and ahead of a
+  cost you asked to be reminded of. No app store and no account: plain web
+  push.
 
 ### Log a job in seconds
 

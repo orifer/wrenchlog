@@ -41,7 +41,8 @@ export const conversions: Record<
 		// 6 → 7: receipts and photos on service records. A record without
 		// `attachments` has none, which the schema fills in.
 		6: (data) => data,
-		// 7 → 8: battery type, tyre tread readings and a laid-up date. Each
+		// 7 → 8: battery type, tyre tread readings, a laid-up date and cost
+		// reminders. Each
 		// new field has a default in the schema, or is optional, and keeps
 		// what the app did before.
 		7: (data) => data

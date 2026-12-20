@@ -1,6 +1,6 @@
 /** Reading the cost form, shared by adding and editing a cost. */
 
-import { COST_RECURRENCES, type Cost } from '../schemas/vehicle';
+import { COST_RECURRENCES, REMIND_DAYS, type Cost } from '../schemas/vehicle';
 import type { readForm } from './form';
 
 type Form = ReturnType<typeof readForm>;
@@ -20,8 +20,10 @@ export function readCostFields(f: Form): CostFields | undefined {
 	if (date && endDate && endDate < date) f.fail('endDate', "It can't end before it starts");
 	const vendor = f.text('vendor', { label: 'who it was paid to', max: 120 });
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
+	const remind = f.choice('remindDays', ['', ...REMIND_DAYS.map(String)], '');
+	const remindDays = remind ? Number(remind) : undefined;
 	if (!f.ok() || !category || amount === undefined || !date) return undefined;
-	return { title, category, amount, date, recurrence, endDate, vendor, notes };
+	return { title, category, amount, date, recurrence, endDate, vendor, notes, remindDays };
 }
 
 /** A cost as form values, to fill the edit form. */
@@ -34,6 +36,7 @@ export function costValues(cost: Cost): Record<string, string> {
 		recurrence: cost.recurrence,
 		endDate: cost.endDate ?? '',
 		vendor: cost.vendor ?? '',
-		notes: cost.notes
+		notes: cost.notes,
+		remindDays: cost.remindDays ? String(cost.remindDays) : ''
 	};
 }

@@ -30,15 +30,17 @@
 		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}`;
 		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
 		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
-		return `${every} since ${formatMonth(l.firstDate)}${times}`;
+		const reminder = l.remindDays ? ' · with a reminder' : '';
+		return `${every} since ${formatMonth(l.firstDate)}${times}${reminder}`;
 	}
 
-	/** A cost still to come: when it next counts, and how often until the end of the year. */
+	/** A cost still to come: when it next counts, how often until the end of the year, a reminder. */
 	function upcomingLine(l: CostLine): string {
-		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}`;
+		const reminder = l.remindDays ? ' · with a reminder' : '';
+		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}${reminder}`;
 		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
 		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
-		return `${every}, next on ${formatDate(l.firstInPeriod)}${times}`;
+		return `${every}, next on ${formatDate(l.firstInPeriod)}${times}${reminder}`;
 	}
 
 	function href(l: CostLine): string {

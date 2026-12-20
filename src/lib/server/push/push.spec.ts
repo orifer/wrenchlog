@@ -166,6 +166,107 @@ describe('planning alerts', () => {
 	});
 });
 
+describe('cost reminders', () => {
+	// Made-up costs: one comes up in 4 days, one has passed, one is months away.
+	function withCosts(name: string, status: 'active' | 'archived' = 'active') {
+		const file = bike(name, status);
+		file.costs = [
+			{
+				id: 'ins',
+				title: 'Insurance',
+				category: 'Insurance',
+				amount: 310,
+				date: '2026-06-05',
+				recurrence: 'yearly',
+				notes: '',
+				remindDays: 7
+			},
+			{
+				id: 'gone',
+				title: '',
+				category: 'Road tax',
+				amount: 40,
+				date: '2027-05-20',
+				recurrence: 'once',
+				notes: '',
+				remindDays: 30
+			},
+			{
+				id: 'later',
+				title: 'Club fee',
+				category: 'Other',
+				amount: 25,
+				date: '2026-08-01',
+				recurrence: 'yearly',
+				notes: '',
+				remindDays: 7
+			},
+			{
+				id: 'quiet',
+				title: 'Parking',
+				category: 'Other',
+				amount: 60,
+				date: '2026-06-03',
+				recurrence: 'monthly',
+				notes: ''
+			}
+		];
+		return file;
+	}
+
+	it('adds a line for a cost coming up within its reminder, never one gone by', () => {
+		const { messages } = planAlerts(
+			[
+				{ slug: 'test-bike', file: withCosts('Test bike') },
+				{ slug: 'old-bike', file: withCosts('Old bike', 'archived') }
+			],
+			DEFAULT_SCHEDULE_SETTINGS,
+			TODAY,
+			'km',
+			{},
+			'EUR'
+		);
+		expect(messages).toHaveLength(1);
+		expect(messages[0].title).toBe('Test bike: 1 overdue, 1 due soon, 1 payment coming up');
+		expect(messages[0].body).toBe(
+			'Oil: overdue by 200 km\nChain: due in 50 km\nInsurance: €310.00 due in 4 days'
+		);
+		expect(messages[0].markers['test-bike/cost:ins']).toBe('2027-06-05');
+	});
+
+	it('reminds once for each time it comes up', () => {
+		const vehicles = [{ slug: 'test-bike', file: withCosts('Test bike') }];
+		const first = planAlerts(vehicles, DEFAULT_SCHEDULE_SETTINGS, TODAY, 'km', {}, 'EUR');
+		const sent = first.messages[0].markers;
+		const again = planAlerts(vehicles, DEFAULT_SCHEDULE_SETTINGS, '2027-06-04', 'km', sent, 'EUR');
+		expect(again.messages).toHaveLength(0);
+		expect(again.keep['test-bike/cost:ins']).toBe('2027-06-05');
+		// Gone by: the marker is dropped. A year on, it comes up again.
+		const after = planAlerts(vehicles, DEFAULT_SCHEDULE_SETTINGS, '2027-06-06', 'km', sent, 'EUR');
+		expect(after.keep).not.toHaveProperty('test-bike/cost:ins');
+		const next = planAlerts(vehicles, DEFAULT_SCHEDULE_SETTINGS, '2028-06-01', 'km', sent, 'EUR');
+		expect(next.messages[0].body).toContain('Insurance: €310.00 due in 4 days');
+	});
+
+	it('opens the costs when only a payment is coming up', () => {
+		const file = withCosts('Test bike');
+		file.tasks = [];
+		const { messages } = planAlerts(
+			[{ slug: 'test-bike', file }],
+			DEFAULT_SCHEDULE_SETTINGS,
+			'2027-06-05',
+			'km',
+			{},
+			'EUR'
+		);
+		expect(messages[0]).toMatchObject({
+			title: 'Test bike: 1 payment coming up',
+			body: 'Insurance: €310.00 due today',
+			url: '/v/test-bike/costs'
+		});
+	});
+});
+
 describe('the daily check', () => {
 	let dir: string;
 	beforeEach(async () => {
