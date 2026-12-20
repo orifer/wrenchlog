@@ -90,9 +90,7 @@
 			</p>
 		{/if}
 
-		{#if view === 'systems'}
-			<SystemsBoard slug={data.slug} {o} today={data.today} distance={data.units.distance} />
-		{:else}
+		{#snippet road()}
 			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
 				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
 			{/if}
@@ -104,7 +102,21 @@
 				shopping={(ids: string[]) => shoppingList(data.file, ids)}
 				currency={data.currency}
 			/>
-		{/if}
+		{/snippet}
+		{#snippet systems()}
+			<SystemsBoard slug={data.slug} {o} today={data.today} distance={data.units.distance} />
+		{/snippet}
+
+		<!-- A phone shows one view, chosen with the switch; a desktop shows both side by side. -->
+		<div class="side-by-side">
+			<div class="column" class:off={view === 'systems'}>
+				{@render road()}
+			</div>
+			<section class="column" class:off={view !== 'systems'} aria-labelledby="systems-heading">
+				<h2 id="systems-heading" class="systems-heading">Systems</h2>
+				{@render systems()}
+			</section>
+		</div>
 	{/if}
 
 	<ComponentAlerts slug={data.slug} {alerts} />
@@ -140,6 +152,43 @@
 	.views a[aria-current='page'] {
 		background: var(--line);
 		color: var(--text);
+	}
+
+	.side-by-side {
+		display: contents;
+	}
+
+	.column {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		min-width: 0;
+	}
+
+	.off,
+	.systems-heading {
+		display: none;
+	}
+
+	@media (min-width: 64rem) {
+		.views {
+			display: none;
+		}
+
+		.side-by-side {
+			display: grid;
+			grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+			gap: var(--space-6);
+			align-items: start;
+		}
+
+		.off {
+			display: flex;
+		}
+
+		.systems-heading {
+			display: block;
+		}
 	}
 
 	.empty {

@@ -6,7 +6,7 @@
 		tabs,
 		current,
 		label = 'Vehicle'
-	}: { tabs: Tab[]; current: string; label?: string } = $props();
+	}: { tabs: Tab[]; current: string | undefined; label?: string } = $props();
 </script>
 
 <nav class="tabbar" aria-label={label}>
@@ -60,5 +60,36 @@
 	a[aria-current='page'] {
 		color: var(--accent-text);
 		box-shadow: inset 0 3px 0 var(--accent);
+	}
+
+	/* Desktop: a column down the side, the current page marked on the left edge. */
+	@media (min-width: 64rem) {
+		.tabbar {
+			flex-direction: column;
+			justify-content: flex-start;
+			gap: 2px;
+			padding: 0 var(--space-3);
+			background: none;
+			border-top: 0;
+		}
+
+		a {
+			flex: none;
+			justify-content: space-between;
+			min-height: var(--touch);
+			padding: 0 var(--space-3);
+			border-radius: var(--radius-sm);
+			font-size: var(--text-sm);
+		}
+
+		a:hover {
+			color: var(--text);
+			background: var(--line);
+		}
+
+		a[aria-current='page'] {
+			background: var(--surface);
+			box-shadow: inset 3px 0 0 var(--accent);
+		}
 	}
 </style>

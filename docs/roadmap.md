@@ -131,10 +131,10 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [x] Number and date format setting (F7)
 
 ### M11 — Bigger ideas
-- [ ] Desktop layout (D1)
-- [ ] Garage mode for procedures (D2)
-- [ ] A year in review (D3)
-- [ ] Home-screen shortcuts (D4)
+- [x] Desktop layout (D1)
+- [x] Garage mode for procedures (D2)
+- [x] A year in review (D3)
+- [x] Home-screen shortcuts (D4)
 
 ### M12 — One consistent interface
 Slips against the design, fixed without new mockups. Numbered last, but not
@@ -146,7 +146,7 @@ last in priority: most of it is small.
 - [ ] A neutral notice, the app's own file button, select and checkboxes (U7, U9)
 - [ ] The road ahead: one date style, a wider rail label (U19)
 - [ ] The job card's tasks under their groups (U20)
-- [ ] Sub-page headers on a desktop (U21)
+- [x] Sub-page headers on a desktop (U21)
 - [ ] Update km as a sheet (U22)
 - [ ] Spacing and wrapping slips (U24)
 - [ ] Design document up to date (U25)

@@ -36,6 +36,15 @@ its values and how-to right where you need them.
 A Steps block links values instead of copying them: fix a torque value once and
 every procedure using it shows the new value.
 
+**Garage mode**, from a Steps block's page, shows the procedure one step at a
+time for working at the vehicle: the step in large type with big Back and Next
+buttons, every value it uses written out in full (each condition, and the other
+unit), its pictures, and the manual page the block comes from, which opens in
+the viewer and comes back to the same step. The step is in the address, so a
+reload or the back button keeps your place. Where the browser allows, the
+screen stays on while it's open; otherwise the page says it may dim. The arrow
+keys move between steps on a keyboard, and Escape closes it.
+
 ## Finding things fast
 
 - **One search box** looks through blocks, tasks, parts, tools and the

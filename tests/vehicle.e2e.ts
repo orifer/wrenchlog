@@ -57,7 +57,13 @@ test('tasks, the road ahead, a job card and the history', async ({ page }, info)
 	await expect(road.getByText('Chain – lube')).toBeVisible();
 	await expect(road.getByText('Coolant – renew')).toBeVisible();
 
-	await page.getByRole('link', { name: 'Systems' }).click();
+	// A phone switches between the two; a desktop shows the systems beside the road.
+	if (info.project.name === 'desktop') {
+		await expect(page.getByRole('heading', { name: 'Systems' })).toBeVisible();
+		await expect(page.getByRole('navigation', { name: 'Status view' })).toBeHidden();
+	} else {
+		await page.getByRole('link', { name: 'Systems' }).click();
+	}
 	await expect(page.getByRole('link', { name: /Engine.*Oil – renew overdue/ })).toBeVisible();
 
 	// The job card ticks the due tasks; saving clears them.

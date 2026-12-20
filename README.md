@@ -77,6 +77,9 @@ family car.
   checklists, links, pictures and **manual pages**.
 - **Steps show live values**: "tighten the drain plug to 32 Nm" updates when
   you change the value.
+- **Garage mode** opens a procedure full screen with gloves on: one step at a
+  time in large type, its values written out, the manual page a tap away, and
+  the screen kept on.
 - **Upload the PDF manual** once. Read it in the app with the printed page
   numbers, bookmark the pages you use, or crop part of a page into a picture.
 - **One search box** looks through the notebook, tasks, the service log, parts
@@ -92,6 +95,8 @@ family car.
 - **Costs** count insurance, tax and parking every month or year on their own,
   and add services from the log. You see the cost per km and what's left of
   your yearly maintenance budget.
+- **A year in review** puts each year on one page: the distance per month, the
+  money per category and per km, the work done and what the next year holds.
 - **Tyres** with their age from the DOT code and the km on them, a car's four
   wheels and spare, fitted one at a time or as a set. The **battery** with its
   resting-voltage readings. An old tyre or a low battery shows on Status and in
@@ -122,7 +127,9 @@ Vehicles you no longer have can be archived or deleted.
 **Paper**, the light default, is warm and calm, like a printed service
 booklet. **Workshop** is dark, with amber for the one thing to do next. Pick
 one per device, or let the device decide. Add the app to the home screen and
-it opens full screen, like an app.
+it opens full screen, like an app; on Android a long press on its icon goes
+straight to Update km or Log service. On a computer the tabs move to the side,
+and the road ahead and the systems sit side by side.
 
 ## Run it
 

@@ -105,6 +105,11 @@
 				</a>
 			</li>
 			<li>
+				<a href={resolve('/v/[slug]/year', { slug: data.slug })}>
+					<span>Year in review</span><span class="value num">{year}</span>
+				</a>
+			</li>
+			<li>
 				<a href={edit}>
 					<span>Yearly budget</span><span class="value num">
 						{v.maintenanceBudget !== undefined
@@ -266,5 +271,19 @@
 		color: var(--accent-text);
 		font-weight: 600;
 		cursor: pointer;
+	}
+
+	/* Desktop: the sections in two columns. */
+	@media (min-width: 64rem) {
+		.page {
+			display: block;
+			columns: 2;
+			column-gap: var(--space-6);
+		}
+
+		.page > * {
+			break-inside: avoid;
+			margin-bottom: var(--space-5);
+		}
 	}
 </style>

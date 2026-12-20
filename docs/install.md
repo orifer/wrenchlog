@@ -125,6 +125,12 @@ Open the public URL on the phone and log in, then:
 It opens full screen like an app and stays logged in for 90 days after your
 last visit. It still needs a connection; there's no offline mode.
 
+On Android, and in Chrome or Edge on a computer, a long press on the icon (a
+right-click on a computer) offers **Update km** and **Log service** for the
+vehicle you opened last on that device. A phone may take a day or so to pick
+them up after an update; installing the app again picks them up at once.
+iPhone and iPad don't offer shortcuts for web apps.
+
 ## Moving a vehicle
 
 **More → Export vehicle** downloads a Wrenchlog file (`.wrenchlog.json`) with the

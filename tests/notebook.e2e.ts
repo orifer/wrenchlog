@@ -60,7 +60,10 @@ test('blocks: a value, steps that show it, a task link and search', async ({ pag
 	await page.getByRole('link', { name: 'Edit' }).click();
 	await page.getByLabel('Value', { exact: true }).fill('115');
 	await page.getByRole('button', { name: 'Save' }).click();
-	await page.getByRole('link', { name: 'Rear wheel – remove and refit' }).click();
+	await page
+		.getByRole('region', { name: 'Used in' })
+		.getByRole('link', { name: 'Rear wheel – remove and refit' })
+		.click();
 	await expect(page.getByText('Tighten the spindle nut to 115 Nm')).toBeVisible();
 
 	// The task shows its block.

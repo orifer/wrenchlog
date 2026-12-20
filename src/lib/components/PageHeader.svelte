@@ -36,7 +36,10 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
+		width: 100%;
+		max-width: var(--content-max);
 		min-height: 56px;
+		margin: 0 auto;
 		padding: var(--space-3) var(--space-4) var(--space-2);
 	}
 

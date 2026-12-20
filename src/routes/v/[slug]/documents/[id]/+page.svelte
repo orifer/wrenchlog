@@ -23,9 +23,11 @@
 	const ZOOMS = [1, 1.5, 2, 3];
 	const label = $derived(pageLabel(page, doc.pageLabels));
 	const back = $derived(
-		data.block
-			? resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })
-			: resolve('/v/[slug]/documents', { slug: data.slug })
+		data.returnTo
+			? data.returnTo
+			: data.block
+				? resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug })
+				: resolve('/v/[slug]/documents', { slug: data.slug })
 	);
 
 	// Keep the page in the address, so reloading or sharing it opens the same page.
@@ -84,6 +86,7 @@
 
 <div class="reader">
 	<header class="bar top">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- back is resolved, or a checked notebook path -->
 		<a class="icon" href={back} aria-label="Back">
 			<svg
 				width="22"

@@ -92,6 +92,13 @@ One set for both themes, served with the app (no requests to font services):
     rough "km per year" entered when creating it, until enough readings
     exist.
   - **Systems**: one tile per task group, coloured by its worst task.
+- **On a desktop** (64rem wide and more) the bottom tabs become a side
+  navigation with "Log service" on top, and the header and content share one
+  wider column beside it. Status shows the road ahead and the systems side by
+  side, More has two columns, the Notebook a grid of cards, and a block lists
+  the whole notebook beside it. Forms and sub-pages keep the narrow column,
+  their header in line with their content. The desktop rules sit inside the
+  one width check, in the styles only, so a phone looks the same.
 
 ## Screens
 

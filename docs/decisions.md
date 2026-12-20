@@ -447,3 +447,37 @@ Sources for the voltage limits:
 [Renogy](https://www.renogy.com/blogs/buyers-guide/battery-voltage-chart),
 [Shop Solar Kits](https://shopsolarkits.com/blogs/learning-center/6-volt-battery-voltage-chart),
 [Modern Survival Blog](https://modernsurvivalblog.com/alternative-energy/battery-state-of-charge-chart).
+
+### D25. Bigger ideas: a desktop layout, garage mode, a year page, shortcuts
+
+**Decision:**
+- The desktop layout starts at 64rem (1024 px) wide, and its rules sit inside
+  that one width check, in the styles only, so a phone is not touched and the
+  server sends the right layout without knowing the screen. The tabs become a
+  side navigation with Log service on top; the header and content share one
+  column beside it. Status shows the road ahead and the systems side by side
+  instead of switching, More has two columns, the Notebook a grid of cards, and
+  a block lists the whole notebook beside it. Forms and sub-pages keep their
+  narrow column: a form isn't easier to fill in when it is wider.
+- Sub-page headers sit in the same column as their content (U21).
+- Garage mode keeps the screen awake where the browser allows it, and says so
+  when it can't; it shows one step at a time, the values it uses written out,
+  and the manual page it comes from. It is only for steps blocks.
+- A year in review works out the distance per month from the odometer
+  readings; a month without a reading inside it is shown as spread evenly and
+  marked so, and a month the readings don't reach is shown as unknown rather
+  than as zero. What's coming next year is listed only for the current year.
+- The home-screen shortcuts (Update km and Log service) go to the vehicle
+  opened last on that device, remembered in a cookie, or to the garage when
+  there is none. Only Android and desktop Chrome and Edge show them.
+
+**Why:** the phone was the design; the desktop only needed to use its width,
+not a second app. A month estimated from readings either side must not look
+measured, and an unknown month must not look like a month the vehicle stood
+still. A shortcut that asked which vehicle would be slower than opening the
+app.
+
+Sources for shortcut support:
+[caniuse](https://caniuse.com/mdn-manifests_webapp_shortcuts),
+[web.dev](https://web.dev/articles/app-shortcuts),
+[Web features explorer](https://web-platform-dx.github.io/web-features-explorer/features/app-shortcuts).

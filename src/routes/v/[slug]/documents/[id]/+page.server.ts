@@ -13,5 +13,12 @@ export const load: PageServerLoad = async ({ parent, params, url }) => {
 	// Back from adding a block taken from this page.
 	const addedId = url.searchParams.get('added');
 	const added = addedId ? file.blocks.find((b) => b.id === addedId) : undefined;
-	return { document, page, block, added };
+	// Opened from garage mode: back to the same step. Only a notebook page of this vehicle.
+	const askedBack = url.searchParams.get('return');
+	const notebook = `/v/${params.slug}/notebook/`;
+	const returnTo =
+		askedBack && askedBack.startsWith(notebook) && !/[\\]|\/\/|\.\./.test(askedBack)
+			? askedBack
+			: undefined;
+	return { document, page, block, added, returnTo };
 };
