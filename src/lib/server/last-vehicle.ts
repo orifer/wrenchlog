@@ -1,10 +1,10 @@
 import type { Cookies } from '@sveltejs/kit';
 import type { VehicleFile } from '../schemas/vehicle';
 import { isHttps } from './request-origin';
+import { LAST_VEHICLE_COOKIE, LAST_VEHICLE_MAX_AGE } from '../last-vehicle';
 import { getVehicle } from './vehicles';
 
-/** The vehicle this device opened last, for the home-screen shortcuts. */
-export const LAST_VEHICLE_COOKIE = 'wl-last-vehicle';
+export { LAST_VEHICLE_COOKIE };
 
 /** Where each home-screen shortcut goes on the last vehicle. */
 export const SHORTCUTS = { km: 'km', log: 'log' } as const;
@@ -17,13 +17,15 @@ export function rememberVehicle(
 	file: VehicleFile
 ): void {
 	if (file.vehicle.status === 'archived') return;
-	if (cookies.get(LAST_VEHICLE_COOKIE) === slug) return;
+	// Not httpOnly: the page sets it too once a vehicle is shown (#lib/last-vehicle.ts),
+	// and it holds only the slug. Set on every full page load, which also replaces the
+	// httpOnly cookie the first version of the shortcuts left.
 	cookies.set(LAST_VEHICLE_COOKIE, slug, {
 		path: '/',
-		httpOnly: true,
+		httpOnly: false,
 		secure: isHttps(request),
 		sameSite: 'lax',
-		maxAge: 60 * 60 * 24 * 365
+		maxAge: LAST_VEHICLE_MAX_AGE
 	});
 }
 

@@ -95,6 +95,42 @@ textarea {
 	border: 0;
 }
 
+/* The one section label (the SectionLabel component, or class="label" on a heading or
+   legend): condensed, bold, small capitals. */
+.label {
+	margin: 0;
+	font-family: var(--font-head);
+	font-size: var(--text-md);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.2;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* The name of the one thing a detail page is about: a task, a block, a pack. */
+.detail-title {
+	margin: 0;
+	font-family: var(--font-head);
+	font-size: var(--text-2xl);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	line-height: 1.05;
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+
+/* A caption inside a card, above the figure it names ("Spent so far"). */
+.caption {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
 /* Page layout shared by most screens */
 .page {
 	display: flex;
@@ -167,8 +203,70 @@ form[data-sending] button[type='submit'] {
 	border: 1px solid var(--overdue-line);
 }
 
-/* File pickers as tall as the other controls. */
+/* File pickers as tall as the other controls, their button in the app's outlined
+   style, with the chosen file's name beside it. */
 input[type='file'] {
 	min-height: var(--touch);
+	max-width: 100%;
 	font: inherit;
+	font-size: var(--text-sm);
+	color: var(--muted);
+}
+
+input[type='file']::file-selector-button {
+	min-height: var(--touch);
+	margin-right: var(--space-3);
+	padding: 0 var(--space-4);
+	border-radius: var(--radius-md);
+	border: 1.5px solid var(--accent);
+	background: transparent;
+	color: var(--accent-text);
+	font: inherit;
+	font-size: var(--text-md);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* Every tick box like the job card's: larger than the browser's, in the accent. */
+input[type='checkbox'] {
+	flex: none;
+	width: 22px;
+	height: 22px;
+	margin: 0;
+	accent-color: var(--accent);
+}
+
+/* Every drop-down like the app's fields (SelectField). */
+select {
+	min-height: var(--touch);
+	max-width: 100%;
+	padding: 0 var(--space-3);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	border: 1.5px solid var(--line);
+	font-size: var(--text-md);
+}
+
+select:focus-visible {
+	outline: none;
+	border-color: var(--focus);
+}
+
+/* A plain notice: something to know, neither due nor wrong. On the card colour with
+   the normal border, and an optional short label (.notice-label) on top. */
+.notice {
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	border: 1px solid var(--line);
+}
+
+.notice-label {
+	display: block;
+	margin-bottom: var(--space-1);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
 }

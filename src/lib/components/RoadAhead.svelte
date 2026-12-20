@@ -53,9 +53,31 @@
 	}
 </script>
 
+<!-- When a task is due, written the same way alone or in a group: a distance in the
+     number font, a date with a clock. -->
+{#snippet due(item: ScheduledTask)}
+	{@const f = figure(item)}
+	<span class="figure" class:num={!f.time}>
+		{#if f.time}
+			<svg
+				width="13"
+				height="13"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.2"
+				aria-label="by time"
+			>
+				<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+			</svg>
+		{/if}
+		{f.text}
+	</span>
+{/snippet}
+
 {#if o.overdue.length}
 	<section class="behind" aria-labelledby="behind-title">
-		<h2 id="behind-title">Behind you · {o.overdue.length}</h2>
+		<h2 id="behind-title">Behind you&nbsp;· {o.overdue.length}</h2>
 		<ul class="chips">
 			{#each o.overdue.slice(0, SHOWN_OVERDUE) as item (item.task.id)}
 				<li>
@@ -102,7 +124,7 @@
 							<p class="card-label">
 								<span>
 									{bundle.status === 'soon' ? 'Due soon' : 'Coming up'}{bundle.items.length > 1
-										? ' · together'
+										? '\u00a0· together'
 										: ''}
 								</span>
 								{#if bundle.items.length > 1}<span class="num">{bundle.items.length}</span>{/if}
@@ -111,7 +133,7 @@
 								{#each bundle.items as item (item.task.id)}
 									<li>
 										<a href={taskHref(item)}>{item.task.name}</a>
-										<span class="num figure">{figure(item).text}</span>
+										{@render due(item)}
 									</li>
 								{/each}
 							</ul>
@@ -119,25 +141,9 @@
 						</div>
 					{:else}
 						{@const item = bundle.items[0]}
-						{@const f = figure(item)}
 						<a class="card plain" href={taskHref(item)}>
 							<span class="task-name">{item.task.name}</span>
-							<span class="figure muted" class:num={!f.time}>
-								{#if f.time}
-									<svg
-										width="13"
-										height="13"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2.2"
-										aria-label="by time"
-									>
-										<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
-									</svg>
-								{/if}
-								{f.text}
-							</span>
+							{@render due(item)}
 						</a>
 					{/if}
 				</li>
@@ -167,7 +173,7 @@
 
 {#if o.unknown.length}
 	<section class="list-section" aria-labelledby="unknown-title">
-		<h2 id="unknown-title">Not placed yet · {o.unknown.length}</h2>
+		<h2 id="unknown-title">Not placed yet&nbsp;· {o.unknown.length}</h2>
 		<p class="muted small">
 			Say when these were last done{o.currentKm === undefined ? ', and enter the odometer' : ''}, or
 			log a service with them.
@@ -220,7 +226,7 @@
 		gap: 4px;
 		min-height: 32px;
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		background: var(--overdue-chip);
 		color: var(--overdue-ink);
 		font-size: var(--text-sm);
@@ -241,6 +247,8 @@
 	}
 
 	.rail {
+		/* The labels left of the road, wide enough for "Sept 2027", "+123,456" or "in 31 days" on one line. */
+		--rail-label: 60px;
 		position: relative;
 		margin: var(--space-2) 0 0;
 		padding: 0;
@@ -251,7 +259,7 @@
 	.rail::before {
 		content: '';
 		position: absolute;
-		left: 63px;
+		left: calc(var(--rail-label) + 7px);
 		top: 6px;
 		bottom: 12px;
 		width: 2px;
@@ -271,18 +279,18 @@
 	.now::after {
 		content: '';
 		position: absolute;
-		left: 57px;
+		left: calc(var(--rail-label) + 1px);
 		top: 0;
 		width: 14px;
 		height: 14px;
-		border-radius: 7px;
+		border-radius: 50%;
 		background: var(--accent);
 	}
 
 	.stop {
 		position: relative;
 		display: grid;
-		grid-template-columns: 56px 1fr;
+		grid-template-columns: var(--rail-label) 1fr;
 		column-gap: 30px;
 		align-items: start;
 	}
@@ -299,11 +307,11 @@
 
 	.dot {
 		position: absolute;
-		left: 59px;
+		left: calc(var(--rail-label) + 3px);
 		top: 12px;
 		width: 10px;
 		height: 10px;
-		border-radius: 5px;
+		border-radius: 50%;
 		background: var(--bg);
 		border: 2px solid var(--muted);
 	}
@@ -314,7 +322,7 @@
 
 	.card {
 		padding: var(--space-2) var(--space-3);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		background: var(--surface);
 		border: 1px solid var(--line);
 		margin-bottom: var(--space-2);
@@ -385,6 +393,7 @@
 		gap: 4px;
 		flex: none;
 		font-size: var(--text-sm);
+		color: var(--muted);
 	}
 
 	.row {

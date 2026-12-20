@@ -1,13 +1,22 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { TabBar } from '#lib';
+	import { KmSheet, TabBar } from '#lib';
 	import { formatDate, formatDistance, formatMonthly } from '#lib/format.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
 	const o = $derived(data.overview);
+	const kmHref = $derived(resolve('/v/[slug]/km', { slug: data.slug }));
+	let kmOpen = $state(false);
+
+	/** Update km opens as a sheet over the tab; a click meant for a new tab still opens the page. */
+	function openKm(e: MouseEvent) {
+		if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		e.preventDefault();
+		kmOpen = true;
+	}
 	const notebook = $derived(resolve('/v/[slug]/(tabs)/notebook', { slug: data.slug }));
 	// Tabs are matched by route, not by path: while the server renders, resolve() gives
 	// relative paths, so comparing those with the address marked no tab until the page ran.
@@ -48,11 +57,12 @@
 						data.units.distance
 					)}{#if o.currentKmStale && o.currentKmDate}<span class="stale">
 							on {formatDate(o.currentKmDate)}
-						</span>{/if}{:else}Odometer not set{/if}
-				{#if o.laidUpUntil}<span class="rate">
-						· laid up until {formatDate(o.laidUpUntil)}
-					</span>{:else if o.kmPerDay}<span class="rate">
-						· ≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
+						</span>{/if}{:else}Odometer not set{/if}{#if o.laidUpUntil}&nbsp;·
+					<span class="rate">
+						laid up until {formatDate(o.laidUpUntil)}
+					</span>{:else if o.kmPerDay}&nbsp;·
+					<span class="rate">
+						≈ {formatMonthly(o.kmPerDay.value, data.units.distance)}
 						{data.units.distance}/month
 					</span>{/if}
 			</p>
@@ -72,7 +82,7 @@
 				</svg>
 			</a>
 		{/if}
-		<a class="update-km" href={resolve('/v/[slug]/km', { slug: data.slug })}>
+		<a class="update-km" href={kmHref} onclick={openKm}>
 			{data.units.distance === 'mi' ? 'Update miles' : 'Update km'}
 		</a>
 	</header>
@@ -95,6 +105,15 @@
 		</svg>
 		<span class="fab-label" aria-hidden="true">Log service</span>
 	</a>
+
+	<KmSheet
+		bind:open={kmOpen}
+		action={kmHref}
+		slug={data.slug}
+		unit={data.units.distance}
+		currentKm={o.currentKm}
+		today={data.today}
+	/>
 
 	<div class="tabs">
 		<TabBar
@@ -193,7 +212,7 @@
 		place-items: center;
 		width: 60px;
 		height: 60px;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--accent);
 		color: var(--on-accent);
 		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);

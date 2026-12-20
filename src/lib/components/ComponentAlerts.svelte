@@ -10,7 +10,7 @@
 
 {#if alerts.length}
 	<section class="alerts" aria-labelledby="components-title">
-		<h2 id="components-title">Tyres & battery · {alerts.length}</h2>
+		<h2 id="components-title">Tyres & battery&nbsp;· {alerts.length}</h2>
 		<ul>
 			{#each alerts as alert (alert.id)}
 				<li>
@@ -51,7 +51,7 @@
 		gap: 2px;
 		min-height: var(--touch);
 		padding: var(--space-2) var(--space-3);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		border: 1px solid;
 		text-decoration: none;
 	}

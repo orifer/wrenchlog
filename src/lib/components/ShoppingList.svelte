@@ -17,7 +17,7 @@
 		...list.parts.map((p) => ({
 			id: p.id,
 			name: p.name,
-			detail: [p.quantity, p.partNumbers[0]].filter(Boolean).join(' · '),
+			detail: [p.quantity, p.partNumbers[0]].filter(Boolean).join('\u00a0· '),
 			price: p.price,
 			links: p.links
 		})),
@@ -36,7 +36,7 @@
 {#if count}
 	<details class="shopping" {open}>
 		<summary>
-			<span>To buy · {count}</span>
+			<span>To buy&nbsp;· {count}</span>
 			{#if list.total > 0}<span class="num">{money(list.total)}</span>{/if}
 		</summary>
 		<ul>
@@ -62,7 +62,9 @@
 		</ul>
 		<p class="total small">
 			<span>
-				Total{#if list.unpriced}<span class="muted"> · {list.unpriced} without a price</span>{/if}
+				Total{#if list.unpriced}&nbsp;<span class="muted">
+						· {list.unpriced} without a price
+					</span>{/if}
 			</span>
 			<b class="num">{money(list.total)}</b>
 		</p>

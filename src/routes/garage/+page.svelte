@@ -62,7 +62,7 @@
 								v.taskCount === 0 && 'no tasks yet'
 							]
 								.filter(Boolean)
-								.join(' · ')}
+								.join('\u00a0· ')}
 						</p>
 					</div>
 					{#if v.currentKm !== undefined}
@@ -96,14 +96,14 @@
 
 	{#if data.archived.length}
 		<section class="stack" aria-labelledby="archived">
-			<SectionLabel><span id="archived">Archived · {data.archived.length}</span></SectionLabel>
+			<SectionLabel><span id="archived">Archived&nbsp;· {data.archived.length}</span></SectionLabel>
 			{#each data.archived as v (v.slug)}
 				<div class="archived">
 					<div>
 						<a class="archived-name" href={resolve('/v/[slug]/(tabs)', { slug: v.slug })}>
 							{v.name}
 						</a>
-						<p class="muted small">Hidden from the start page · history kept</p>
+						<p class="muted small">Hidden from the start page&nbsp;· history kept</p>
 					</div>
 					<form method="POST" action="?/restore" use:enhance>
 						<input type="hidden" name="slug" value={v.slug} />

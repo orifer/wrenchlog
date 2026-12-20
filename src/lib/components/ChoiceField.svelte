@@ -78,7 +78,7 @@
 		justify-content: center;
 		min-height: 36px;
 		padding: 0 var(--space-3);
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--muted);

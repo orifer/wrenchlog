@@ -25,8 +25,9 @@
 			const item = first('soon');
 			return `${item.task.name} ${statusLine(item.schedule, today, distance).replace(/^Due /, '')}`;
 		}
-		const unplaced = g.counts.unknown ? ` · ${g.counts.unknown} not placed` : '';
-		if (g.counts.ok) return `OK · ${statusLine(first('ok').schedule, today, distance)}${unplaced}`;
+		const unplaced = g.counts.unknown ? `\u00a0· ${g.counts.unknown} not placed` : '';
+		if (g.counts.ok)
+			return `OK\u00a0· ${statusLine(first('ok').schedule, today, distance)}${unplaced}`;
 		if (g.counts.unknown) return `${g.counts.unknown} not placed yet`;
 		return g.items.length ? 'No intervals' : 'No tasks';
 	}
@@ -147,7 +148,7 @@
 	.tile-name {
 		font-family: var(--font-head);
 		font-weight: 700;
-		font-size: 1.0625rem;
+		font-size: var(--text-md);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 		line-height: 1.1;

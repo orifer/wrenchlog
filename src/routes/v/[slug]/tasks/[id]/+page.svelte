@@ -95,8 +95,8 @@
 
 <main class="page">
 	<div>
-		<p class="group muted small">{group?.name ?? 'No group'}</p>
-		<h1 class="task-title">{task.name}</h1>
+		<p class="caption">{group?.name ?? 'No group'}</p>
+		<h1 class="detail-title">{task.name}</h1>
 		<p class="status-line {s.status}">{statusLine(s, data.today, data.units.distance)}</p>
 	</div>
 
@@ -112,7 +112,8 @@
 					<p class="big num">{formatKm(Math.abs(s.remainingKm), u)}</p>
 					<p class="small">
 						{u}
-						{overdueKm ? 'over' : 'left'} · due at <span class="num">{formatKm(s.nextKm!, u)}</span>
+						{overdueKm ? 'over' : 'left'} ·
+						<span class="together">due at <span class="num">{formatKm(s.nextKm!, u)}</span></span>
 					</p>
 				{:else if s.nextKm !== undefined}
 					<p class="big num">—</p>
@@ -134,7 +135,8 @@
 				{#if s.remainingDays !== undefined && s.nextDate}
 					<p class="big num">{formatDays(s.remainingDays)}</p>
 					<p class="small">
-						{overdueTime ? 'over' : 'left'} · due {formatDate(s.nextDate)}
+						{overdueTime ? 'over' : 'left'} ·
+						<span class="together">due {formatDate(s.nextDate)}</span>
 					</p>
 				{:else}
 					<p class="big num">—</p>
@@ -175,7 +177,7 @@
 						<a href={resolve('/v/[slug]/parts/[id]', { slug: data.slug, id: p.id })}>
 							<span class="what">
 								<span>
-									{p.name}{#if p.quantity}<span class="muted">{` · ${p.quantity}`}</span>{/if}
+									{p.name}{#if p.quantity}<span class="muted">{`\u00a0· ${p.quantity}`}</span>{/if}
 								</span>
 								{#if p.partNumbers.length}
 									<span class="numbers num">{p.partNumbers.join(' or ')}</span>
@@ -200,7 +202,7 @@
 								<span class="muted small">In the garage</span>
 							{:else}
 								<span class="small buy">
-									To buy{#if t.price !== undefined}{` · ${formatMoney(t.price, data.currency)}`}{/if}
+									To buy{#if t.price !== undefined}{`\u00a0· ${formatMoney(t.price, data.currency)}`}{/if}
 								</span>
 							{/if}
 						</a>
@@ -242,7 +244,7 @@
 			<a href="{resolve('/v/[slug]/notebook/new', { slug: data.slug })}?task={task.id}">
 				+ Add a block for this task
 			</a>
-			{#if !blocks.length}<span class="muted">· values, steps or notes you need for it</span>{/if}
+			{#if !blocks.length}<span class="muted">for values, steps or notes</span>{/if}
 		</p>
 	</section>
 
@@ -421,17 +423,6 @@
 		list-style: none;
 	}
 
-	.group {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-	}
-
-	.task-title {
-		font-size: 1.875rem;
-		line-height: 1.05;
-		overflow-wrap: anywhere;
-	}
-
 	.status-line {
 		margin-top: var(--space-1);
 		font-weight: 600;
@@ -471,13 +462,19 @@
 
 	.limit-label {
 		display: flex;
+		flex-wrap: wrap;
 		justify-content: space-between;
-		gap: var(--space-1);
+		gap: 2px var(--space-2);
 		font-size: var(--text-xs);
 		font-weight: 700;
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		color: var(--muted);
+	}
+
+	.limit-label span,
+	.together {
+		white-space: nowrap;
 	}
 
 	.limit.first .limit-label span:last-child {
@@ -486,7 +483,7 @@
 
 	.big {
 		margin-top: var(--space-2);
-		font-size: 1.75rem;
+		font-size: var(--text-xl);
 		font-weight: 700;
 		line-height: 1.1;
 	}
@@ -509,13 +506,7 @@
 
 	.label {
 		margin-bottom: var(--space-2);
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
-
 	.notes {
 		white-space: pre-wrap;
 	}

@@ -27,7 +27,15 @@ test('home-screen shortcuts open the vehicle used last on this device', async ({
 	await page.goto('/last/log');
 	await expect(page).toHaveURL(`${second}/log`);
 
+	// Its data loaded without the page being shown, as when the pointer rests on a link
+	// and the browser preloads it, doesn't count.
+	await page.goto(first);
+	await page.request.get(`${second}/__data.json`);
+	await page.goto('/last/km');
+	await expect(page).toHaveURL(`${first}/km`);
+
 	// Deleted since: the garage instead.
+	await page.goto(second);
 	await page.goto(`${second}/delete`);
 	await page.getByLabel(/to confirm/).fill(`Shortcut two ${id}`);
 	await page.getByRole('button', { name: 'Delete for good' }).click();

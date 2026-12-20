@@ -110,7 +110,9 @@
 		{#if first && (data.tools.length || data.parts.length)}
 			<section class="need small">
 				<h2 class="label">You'll need</h2>
-				<p>{[...data.tools.map((t) => t.name), ...data.parts.map((p) => p.name)].join(' · ')}</p>
+				<p>
+					{[...data.tools.map((t) => t.name), ...data.parts.map((p) => p.name)].join('\u00a0· ')}
+				</p>
 			</section>
 		{/if}
 
@@ -126,7 +128,7 @@
 			<ul class="values">
 				{#each values as v (v.id)}
 					<li>
-						<p class="label">{blockTitle(v)}</p>
+						<p class="caption">{blockTitle(v)}</p>
 						{#each v.values as entry, i (i)}
 							<p class="value num">
 								{#if entry.conditions.length}<span class="muted when">
@@ -247,13 +249,7 @@
 
 	.label {
 		margin: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.need p {
 		margin: var(--space-1) 0 0;
 	}

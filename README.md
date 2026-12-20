@@ -186,7 +186,7 @@ personal details. Every example, test and screenshot uses made-up data.
 | [Install](docs/install.md) | Unraid, the Cloudflare tunnel, updates, releases and settings |
 | [Notebook and manuals](docs/notebook.md) | Sections and blocks, and how manuals are used |
 | [Packs](docs/packs.md) | Ready-made notebook content and tasks, and how to write one |
-| [Design](docs/design.md) | Principles, themes, typography and screens |
+| [Design](docs/design.md) | Principles, themes, typography, components and screens |
 | [Data model](docs/data-model.md) | Entities, fields and how files are stored |
 | [Decisions](docs/decisions.md) | What was decided and why |
 | [Roadmap](docs/roadmap.md) | Milestones done and coming |

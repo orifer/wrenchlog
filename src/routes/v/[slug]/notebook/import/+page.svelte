@@ -57,7 +57,7 @@
 			i.links ? `${i.links} link${i.links === 1 ? '' : 's'}` : ''
 		]
 			.filter(Boolean)
-			.join(' · ');
+			.join('\u00a0· ');
 	}
 </script>
 
@@ -111,17 +111,18 @@
 		>
 			<input type="hidden" name="token" value={data.token} />
 			<section class="pack">
-				<h2>{plan.pack.name}</h2>
+				<h2 class="detail-title">{plan.pack.name}</h2>
 				{#if plan.pack.version}<p class="muted small">Version {plan.pack.version}</p>{/if}
 				{#if plan.pack.description}<p class="small">{plan.pack.description}</p>{/if}
 			</section>
 
 			{#each plan.documents as d (d.itemId)}
-				<p class="note small" class:missing={!d.localId}>
+				<p class="notice small">
 					{#if d.localId}
 						Page links open your copy of <strong>{d.title}</strong>.
 						{#if d.addLabels}Its printed page numbers will be added too.{/if}
 					{:else}
+						<span class="notice-label">Manual not uploaded</span>
 						<strong>{d.title}</strong> isn't uploaded to this vehicle, so its manual pages are left out
 						and other blocks won't link to it. Upload the PDF, then import the pack again to add them.
 					{/if}
@@ -139,7 +140,9 @@
 						{#each tasksToShow as t (t.itemId)}
 							<li>
 								<p>
-									<strong>{t.name}</strong> <span class="muted small">· {interval(t.pack)}</span>
+									<strong>{t.name}</strong>&nbsp;<span class="muted small">
+										· {interval(t.pack)}
+									</span>
 								</p>
 								{#if t.status === 'new'}
 									<label class="small">
@@ -205,7 +208,9 @@
 								<label class="check">
 									<input type="checkbox" name="take" value="block:{b.itemId}" checked />
 									<span>
-										<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+										<strong>{b.title}</strong>&nbsp;<span class="muted small">
+											· {kindName(b.type)}
+										</span>
 									</span>
 								</label>
 							</li>
@@ -223,7 +228,9 @@
 								<label class="check">
 									<input type="checkbox" name="take" value="block:{b.itemId}" checked />
 									<span>
-										<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+										<strong>{b.title}</strong>&nbsp;<span class="muted small">
+											· {kindName(b.type)}
+										</span>
 									</span>
 								</label>
 								<p class="compare small"><span class="muted">Now:</span> {b.yours}</p>
@@ -242,7 +249,9 @@
 						{#each groups.conflict as b (b.itemId)}
 							<li>
 								<p>
-									<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+									<strong>{b.title}</strong>&nbsp;<span class="muted small">
+										· {kindName(b.type)}
+									</span>
 								</p>
 								<p class="compare small"><span class="muted">Yours:</span> {b.yours}</p>
 								<p class="compare small"><span class="muted">Pack:</span> {b.theirs}</p>
@@ -263,7 +272,9 @@
 						{#each groups.unavailable as b (b.itemId)}
 							<li>
 								<p>
-									<strong>{b.title}</strong> <span class="muted small">· {kindName(b.type)}</span>
+									<strong>{b.title}</strong>&nbsp;<span class="muted small">
+										· {kindName(b.type)}
+									</span>
 								</p>
 								<p class="small muted">{b.reason}</p>
 							</li>
@@ -283,14 +294,14 @@
 										<label class="check">
 											<input type="checkbox" name="take" value="{kind}:{i.itemId}" checked />
 											<span>
-												<strong>{i.name}</strong>
-												{#if itemDetail(i)}<span class="muted small">· {itemDetail(i)}</span>{/if}
+												<strong>{i.name}</strong>{#if itemDetail(i)}&nbsp;<span class="muted small">
+														· {itemDetail(i)}
+													</span>{/if}
 											</span>
 										</label>
 									{:else}
 										<p>
-											<strong>{i.name}</strong>
-											<span class="muted small">
+											<strong>{i.name}</strong>&nbsp;<span class="muted small">
 												· already here; the pack's task links are added
 											</span>
 										</p>
@@ -335,7 +346,7 @@
 				<p class="message">A .wrenchlog-pack.json file</p>
 			</div>
 			<FormMessage error={form && 'error' in form ? form.error : undefined} />
-			<div><Button type="submit" variant="primary">Preview</Button></div>
+			<Button type="submit" variant="primary" block>Preview</Button>
 		</form>
 	{/if}
 </main>
@@ -347,34 +358,6 @@
 
 	.page {
 		gap: var(--space-4);
-	}
-
-	.pack h2 {
-		font-family: var(--font-body);
-		text-transform: none;
-		letter-spacing: normal;
-		font-size: var(--text-lg);
-	}
-
-	.note {
-		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-sm);
-		background: var(--soon-bg);
-		color: var(--soon-ink);
-	}
-
-	.note.missing {
-		background: var(--overdue-bg);
-		color: var(--overdue-ink);
-	}
-
-	.label {
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 
 	.items {
@@ -431,5 +414,22 @@
 		border-radius: var(--radius-lg);
 		background: var(--surface);
 		border: 1px solid var(--line);
+	}
+
+	/* The pack file field, like the app's other fields. */
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.field label {
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.message {
+		font-size: var(--text-sm);
+		color: var(--muted);
 	}
 </style>

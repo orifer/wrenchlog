@@ -8,6 +8,8 @@
 		variant?: Variant;
 		/** Full width of its container. */
 		block?: boolean;
+		/** Smaller text, for an add button beside a section label. Still a full touch target. */
+		small?: boolean;
 		/** Renders a link styled as a button. */
 		href?: string;
 		children: Snippet;
@@ -17,6 +19,7 @@
 	let {
 		variant = 'secondary',
 		block = false,
+		small = false,
 		href,
 		type = 'button',
 		children,
@@ -26,11 +29,11 @@
 
 {#if href}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass a resolved path -->
-	<a {href} class="button {variant}" class:block {...rest as HTMLAnchorAttributes}>
+	<a {href} class="button {variant}" class:block class:small {...rest as HTMLAnchorAttributes}>
 		{@render children()}
 	</a>
 {:else}
-	<button {type} class="button {variant}" class:block {...rest as HTMLButtonAttributes}>
+	<button {type} class="button {variant}" class:block class:small {...rest as HTMLButtonAttributes}>
 		{@render children()}
 	</button>
 {/if}
@@ -55,6 +58,12 @@
 	.block {
 		display: flex;
 		width: 100%;
+	}
+
+	.small {
+		padding: 0 var(--space-3);
+		border-radius: var(--radius-sm);
+		font-size: var(--text-sm);
 	}
 
 	/* The one main action of a screen. */

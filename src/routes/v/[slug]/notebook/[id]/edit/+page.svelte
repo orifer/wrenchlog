@@ -38,9 +38,7 @@
 					? resolve('/v/[slug]/images/[id]', { slug: data.slug, id: data.block.imageId })
 					: undefined}
 			/>
-			<div class="actions">
-				<Button type="submit" variant="primary">Save</Button>
-			</div>
+			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	{/key}
 </main>

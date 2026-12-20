@@ -45,7 +45,9 @@
 							<span class="num volts {charge(r.volts, data.battery.kind)}">
 								{formatNumber(r.volts, 2)} V
 							</span>
-							<span class="muted small">{formatDate(r.date)}{r.note ? ` · ${r.note}` : ''}</span>
+							<span class="muted small">
+								{formatDate(r.date)}{r.note ? `\u00a0· ${r.note}` : ''}
+							</span>
 						</span>
 						<form method="POST" action="?/deleteReading" use:enhance>
 							<input type="hidden" name="reading" value={r.id} />
@@ -117,10 +119,5 @@
 
 	.label {
 		margin: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
 </style>

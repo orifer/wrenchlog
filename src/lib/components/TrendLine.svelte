@@ -183,7 +183,7 @@
 		transform: translate(-50%, -100%);
 		padding: 2px var(--space-2);
 		border: 1px solid var(--line);
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		background: var(--surface);
 		color: var(--text);
 		white-space: nowrap;

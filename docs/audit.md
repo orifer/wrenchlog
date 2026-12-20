@@ -5,8 +5,9 @@ awkward, and what would make it better. The proposed order of work is in the
 [roadmap](roadmap.md#proposed-after-the-audit). The bugs (B1 to B21) are fixed
 in milestone M6, security and robustness (S1 to S13, except S12) in M7,
 ease of use (E1 to E7, with U16) in M8, and hand-over and safety (H1 to H4, with
-S12) in M9, the functionality findings (F1 to F7) in M10, and the bigger ideas
-(D1 to D4, with U21) in M11.
+S12) in M9, the functionality findings (F1 to F7) in M10, the bigger ideas
+(D1 to D4, with U21) in M11, and the interface slips (U1 to U5, U7, U9, U19
+to U22, U24 and U25) in M12.
 
 ## How it was done
 

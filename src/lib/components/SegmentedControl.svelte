@@ -37,7 +37,7 @@
 		min-height: 36px;
 		padding: 0 var(--space-3);
 		border: 0;
-		border-radius: 7px;
+		border-radius: var(--radius-xs);
 		background: transparent;
 		color: var(--muted);
 		font-size: var(--text-sm);

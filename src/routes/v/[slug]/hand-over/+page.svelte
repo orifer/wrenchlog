@@ -91,7 +91,8 @@
 			</label>
 		</fieldset>
 		{#if bytes > data.tunnelLimit}
-			<p class="warning small" role="status">
+			<p class="notice small" role="status">
+				<span class="notice-label">A large file</span>
 				This file is about {formatBytes(bytes)}. Through a Cloudflare tunnel on the free plan,
 				uploads over 100 MB are refused: import it at the server's local address, or leave the
 				manuals out and upload them again.
@@ -127,12 +128,5 @@
 
 	.hint {
 		display: block;
-	}
-
-	.warning {
-		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-sm);
-		background: var(--overdue-bg);
-		color: var(--overdue-ink);
 	}
 </style>

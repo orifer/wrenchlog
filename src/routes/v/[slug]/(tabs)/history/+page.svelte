@@ -78,7 +78,7 @@
 	<ol class="timeline">
 		{#each entries as e, i (e.kind + e.id)}
 			{#if i === 0 || year(entries[i - 1].date) !== year(e.date)}
-				<li class="year"><h2>{year(e.date)}</h2></li>
+				<li class="year"><h2 class="label">{year(e.date)}</h2></li>
 			{/if}
 			{#if e.kind === 'service'}
 				{@const s = services.get(e.id)!}
@@ -96,7 +96,7 @@
 						<span class="what">
 							<span class="title">{serviceTitle(s, data.file.tasks)}</span>
 							{#if details(s).length}
-								<span class="muted small">{details(s).join(' · ')}</span>
+								<span class="muted small">{details(s).join('\u00a0· ')}</span>
 							{/if}
 						</span>
 					</a>
@@ -139,7 +139,7 @@
 		display: flex;
 		gap: var(--space-1);
 		padding: var(--space-1);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: var(--nav);
 		border: 1px solid var(--line);
 	}
@@ -150,7 +150,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 36px;
-		border-radius: 7px;
+		border-radius: var(--radius-xs);
 		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--muted);
@@ -170,12 +170,6 @@
 
 	.year {
 		padding: var(--space-4) 0 var(--space-1);
-	}
-
-	.year h2 {
-		font-size: var(--text-md);
-		color: var(--muted);
-		letter-spacing: 0.08em;
 	}
 
 	.entry {

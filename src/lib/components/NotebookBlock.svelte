@@ -83,7 +83,9 @@
 
 <article class="block" class:card class:pinned={block.pinned && card}>
 	<p class="kind">
-		<span>{sectionName ? `${kindName(block.type)} · ${sectionName}` : kindName(block.type)}</span>
+		<span>
+			{sectionName ? `${kindName(block.type)}\u00a0· ${sectionName}` : kindName(block.type)}
+		</span>
 		{#if block.pinned}<span class="pin" aria-label="Pinned">Pinned</span>{/if}
 	</p>
 
@@ -295,8 +297,14 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* On the block's own page the title is the page's: the detail title. */
 	.block:not(.card) .title {
-		font-size: var(--text-lg);
+		font-family: var(--font-head);
+		font-size: var(--text-2xl);
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 1.05;
+		text-transform: uppercase;
 	}
 
 	/* The whole card is the link; links inside stay clickable above it. */

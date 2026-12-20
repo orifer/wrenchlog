@@ -20,7 +20,7 @@
 				: names[0]
 			: '';
 		const shops = [...new Set(part.links.map(shopName))].join(', ');
-		return [tasks, shops].filter(Boolean).join(' · ');
+		return [tasks, shops].filter(Boolean).join('\u00a0· ');
 	}
 </script>
 
@@ -50,7 +50,7 @@
 						<a href={resolve('/v/[slug]/parts/[id]', { slug: data.slug, id: p.id })}>
 							<span class="what">
 								<span class="name">
-									{p.name}{#if p.quantity}<span class="muted">{` · ${p.quantity}`}</span>{/if}
+									{p.name}{#if p.quantity}<span class="muted">{`\u00a0· ${p.quantity}`}</span>{/if}
 								</span>
 								{#if p.partNumbers.length}
 									<span class="numbers num">{p.partNumbers.join(' or ')}</span>
@@ -86,14 +86,7 @@
 
 	.label {
 		margin: 0;
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.parts {
 		margin: 0;
 		padding: 0;

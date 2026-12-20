@@ -42,8 +42,8 @@
 			</li>
 			<li>
 				<a href={edit}>
-					<span>Plate · VIN</span><span class="value num">
-						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join(' · ') || '›'}
+					<span>Plate&nbsp;· VIN</span><span class="value num">
+						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join('\u00a0· ') || '›'}
 					</span>
 				</a>
 			</li>
@@ -208,14 +208,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
-	}
-
-	.label {
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
 
 	.rows a,

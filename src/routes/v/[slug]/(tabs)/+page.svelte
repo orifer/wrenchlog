@@ -68,14 +68,14 @@
 		</nav>
 
 		{#if o.currentKm === undefined}
-			<p class="hint small">
+			<p class="notice small">
 				The odometer isn't set yet, so tasks due by distance can't be placed.
 				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Enter it now</a>
 			</p>
 		{/if}
 
 		{#if o.laidUpUntil}
-			<p class="hint small">
+			<p class="notice small">
 				Laid up until {formatDate(o.laidUpUntil)}: no riding is expected before then, so dates by
 				distance count from that day.
 				<a href={resolve('/v/[slug]/edit', { slug: data.slug })}>Change</a>
@@ -83,7 +83,7 @@
 		{/if}
 
 		{#if o.currentKmStale && o.currentKmDate}
-			<p class="hint small">
+			<p class="notice small">
 				The last odometer reading is from {formatDate(o.currentKmDate)}, so tasks due by distance
 				may be closer than they look.
 				<a href={resolve('/v/[slug]/km', { slug: data.slug })}>Update it</a>
@@ -131,7 +131,7 @@
 		display: flex;
 		gap: var(--space-1);
 		padding: var(--space-1);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: var(--nav);
 		border: 1px solid var(--line);
 	}
@@ -142,7 +142,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 36px;
-		border-radius: 7px;
+		border-radius: var(--radius-xs);
 		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--muted);
@@ -206,12 +206,5 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-2);
-	}
-
-	.hint {
-		padding: var(--space-2) var(--space-3);
-		border-radius: var(--radius-sm);
-		background: var(--surface);
-		border: 1px solid var(--line);
 	}
 </style>

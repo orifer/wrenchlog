@@ -140,16 +140,16 @@ Goal: no wrong value is saved without a word, and no page crashes.
 Slips against the design, fixed without new mockups. Numbered last, but not
 last in priority: most of it is small.
 
-- [ ] One look for Save and for adding (U1)
-- [ ] One section label, one "selected" style, sizes from the tokens (U2, U3, U4)
-- [ ] One style for detail page titles (U5)
-- [ ] A neutral notice, the app's own file button, select and checkboxes (U7, U9)
-- [ ] The road ahead: one date style, a wider rail label (U19)
-- [ ] The job card's tasks under their groups (U20)
+- [x] One look for Save and for adding (U1)
+- [x] One section label, one "selected" style, sizes from the tokens (U2, U3, U4)
+- [x] One style for detail page titles (U5)
+- [x] A neutral notice, the app's own file button, select and checkboxes (U7, U9)
+- [x] The road ahead: one date style, a wider rail label (U19)
+- [x] The job card's tasks under their groups (U20)
 - [x] Sub-page headers on a desktop (U21)
-- [ ] Update km as a sheet (U22)
-- [ ] Spacing and wrapping slips (U24)
-- [ ] Design document up to date (U25)
+- [x] Update km as a sheet (U22)
+- [x] Spacing and wrapping slips (U24)
+- [x] Design document up to date (U25)
 
 ### M13 — Screens redrawn
 Changes to designs that were agreed, and screens that never had one. Each

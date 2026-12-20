@@ -481,3 +481,34 @@ Sources for shortcut support:
 [caniuse](https://caniuse.com/mdn-manifests_webapp_shortcuts),
 [web.dev](https://web.dev/articles/app-shortcuts),
 [Web features explorer](https://web-platform-dx.github.io/web-features-explorer/features/app-shortcuts).
+
+### D26. One consistent interface
+
+**Decision:**
+- One look per job, written down in the design document's components list:
+  a full-width filled Save, the list's "+ Add" in the page header, one section
+  label, one "selected" style, one style for a detail page's title, a neutral
+  notice, and corners and sizes from the tokens only. The shared styles live
+  in `base.css` as plain classes (`.label`, `.caption`, `.detail-title`,
+  `.notice`), so a page uses them rather than copying them.
+- A selected chip, segment or filter no longer uses the accent: it is marked
+  with the line colour and heavier text. The accent's other uses that aren't
+  actions, such as the current tab, are U11 in M13.
+- The file button, the select and the tick boxes are drawn in the app's
+  colours. The words on the file button still come from the browser.
+- Update km opens as a sheet over the page you are on and goes back to it
+  when saved. A modified click, or a browser without scripts, still opens
+  the /km page, which stays for the home-screen shortcut.
+- The job card lists the tasks that aren't due under their groups, in the
+  same order as the task list.
+- A dot between two parts of a line keeps to the word before it. Svelte drops
+  the space at the start of an element, so that space goes before the element.
+- The home-screen shortcuts now remember a vehicle only when its page is
+  shown. Before, a desktop link that loaded a vehicle in advance, on hover,
+  also changed the vehicle the shortcuts opened.
+
+**Why:** the audit found the same job done in two or three ways from screen
+to screen, and each was fine on its own. Together they made the app feel
+assembled rather than designed. Settling on one way, and writing it down,
+costs little and keeps new screens in line. Taking the accent away from
+"selected" is a first step towards it meaning one thing: tap here.

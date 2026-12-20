@@ -119,7 +119,7 @@
 				/>
 			</div>
 			<FormMessage error={message('schedule')?.error} success={message('schedule')?.success} />
-			<div><Button type="submit">Save</Button></div>
+			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
 
@@ -175,7 +175,7 @@
 				unit show both, e.g. 110 Nm ≈ 81 lb-ft.
 			</p>
 			<FormMessage error={message('units')?.error} success={message('units')?.success} />
-			<div><Button type="submit">Save</Button></div>
+			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
 
@@ -208,7 +208,7 @@
 				Numbers can be typed either way in any field. The words stay English.
 			</p>
 			<FormMessage error={message('format')?.error} success={message('format')?.success} />
-			<div><Button type="submit">Save</Button></div>
+			<Button type="submit" variant="primary" block>Save</Button>
 		</form>
 	</section>
 
@@ -259,7 +259,7 @@
 			{#each data.devices as d (d.id)}
 				<li>
 					<span>
-						{d.device}{#if d.current}<span class="muted"> · this device</span>{/if}
+						{d.device}{#if d.current}&nbsp;<span class="muted">· this device</span>{/if}
 					</span>
 					<span class="muted small">Last used {lastSeen(d.lastSeenAt)}</span>
 				</li>
@@ -306,7 +306,7 @@
 				required
 			/>
 			<FormMessage error={message('password')?.error} success={message('password')?.success} />
-			<div><Button type="submit">Change password</Button></div>
+			<Button type="submit" variant="primary" block>Change password</Button>
 		</form>
 	</section>
 

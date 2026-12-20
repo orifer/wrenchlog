@@ -112,6 +112,7 @@
 	--space-6: 1.5rem;
 	--space-8: 2rem;
 
+	--radius-xs: 6px; /* tags, chips and tick boxes */
 	--radius-sm: 8px;
 	--radius-md: 12px;
 	--radius-lg: 14px;

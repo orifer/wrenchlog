@@ -48,7 +48,7 @@
 		margin-left: 6px;
 		min-width: 20px;
 		padding: 1px 6px;
-		border-radius: 10px;
+		border-radius: 999px;
 		background: var(--overdue-chip);
 		color: var(--overdue-ink);
 		font-size: var(--text-xs);

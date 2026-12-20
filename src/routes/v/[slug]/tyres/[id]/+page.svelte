@@ -68,7 +68,9 @@
 					<li>
 						<span>
 							<span class="num depth">{formatNumber(r.mm, 1)} mm</span>
-							<span class="muted small">{formatDate(r.date)}{r.note ? ` · ${r.note}` : ''}</span>
+							<span class="muted small">
+								{formatDate(r.date)}{r.note ? `\u00a0· ${r.note}` : ''}
+							</span>
 						</span>
 						<form method="POST" action="?/deleteTread" use:enhance>
 							<input type="hidden" name="reading" value={r.id} />
@@ -113,13 +115,7 @@
 <style>
 	.label {
 		margin: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.reading {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
