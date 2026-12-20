@@ -42,7 +42,7 @@
 </script>
 
 <div class="shell">
-	<header class="vehicle-header">
+	<header class="vehicle-header" class:no-search={onNotebook}>
 		<div class="who">
 			<a
 				class="name"
@@ -55,7 +55,7 @@
 						aria-hidden="true"
 					></span>{/if}{data.file.vehicle.name}
 			</a>
-			<p class="num muted small">
+			<p class="num muted small reading">
 				{#if o.currentKm !== undefined}{formatDistance(
 						o.currentKm,
 						data.units.distance
@@ -144,23 +144,56 @@
 		color: var(--soon-ink);
 	}
 
+	/* On a phone the buttons leave the name too little room for the odometer line, so
+	   that line gets the full width below them. Wider, the buttons sit beside both. */
 	.vehicle-header {
-		display: flex;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			'name search km'
+			'reading reading reading';
 		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
+		column-gap: var(--space-3);
+		row-gap: var(--space-1);
 		width: 100%;
 		max-width: var(--content-max);
 		margin: 0 auto;
 		padding: var(--space-4) var(--space-4) var(--space-2);
 	}
 
+	.vehicle-header.no-search {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'name km'
+			'reading reading';
+	}
+
+	@media (min-width: 30rem) {
+		.vehicle-header {
+			grid-template-areas:
+				'name search km'
+				'reading search km';
+			row-gap: 0;
+		}
+
+		.vehicle-header.no-search {
+			grid-template-areas:
+				'name km'
+				'reading km';
+		}
+	}
+
 	.who {
-		flex: 1;
-		min-width: 0;
+		display: contents;
+	}
+
+	.reading {
+		grid-area: reading;
+		margin: 0;
 	}
 
 	.search {
+		grid-area: search;
 		display: grid;
 		place-items: center;
 		flex: none;
@@ -173,6 +206,7 @@
 	}
 
 	.name {
+		grid-area: name;
 		display: block;
 		font-family: var(--font-head);
 		font-weight: 700;
@@ -189,6 +223,7 @@
 	}
 
 	.update-km {
+		grid-area: km;
 		display: inline-flex;
 		align-items: center;
 		flex: none;

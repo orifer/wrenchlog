@@ -125,6 +125,10 @@ Sizes come from the type scale only: 12, 14, 16, 20, 24 and 32 px
     rough "km per year" entered when creating it, until enough readings
     exist.
   - **Systems**: one tile per task group, coloured by its worst task.
+- **The vehicle header** has the name, then the odometer and the km a month,
+  with Search and Update km on the right. On a phone the odometer line runs
+  the full width under the buttons, so it stays on one line; from 30rem the
+  buttons sit beside both lines.
 - **On a desktop** (64rem wide and more) the bottom tabs become a side
   navigation with "Log service" on top, and the header and content share one
   wider column beside it. Status shows the road ahead and the systems side by
