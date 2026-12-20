@@ -30,3 +30,4 @@ export { default as PushSettings } from './components/PushSettings.svelte';
 export { default as TyreForm } from './components/TyreForm.svelte';
 export { default as BatteryForm } from './components/BatteryForm.svelte';
 export { default as TrendLine } from './components/TrendLine.svelte';
+export { default as MonthBars } from './components/MonthBars.svelte';

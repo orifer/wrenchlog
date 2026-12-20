@@ -92,6 +92,8 @@ family car.
 - **Costs** count insurance, tax and parking every month or year on their own,
   and add services from the log. You see the cost per km and what's left of
   your yearly maintenance budget.
+- **A year in review** puts each year on one page: the distance per month, the
+  money per category and per km, the work done and what the next year holds.
 - **Tyres** with their age from the DOT code and the km on them, a car's four
   wheels and spare, fitted one at a time or as a set. The **battery** with its
   resting-voltage readings. An old tyre or a low battery shows on Status and in

@@ -323,6 +323,21 @@ outside requests), so it opens in any browser and prints to PDF. The notebook,
 pictures, receipts themselves and documents stay out. It is made from the vehicle file each time and
 not stored.
 
+## Year in review
+
+More → Year in review shows one calendar year, worked out each time from the
+vehicle file and not stored:
+
+- The distance per month comes from the odometer readings and the km on
+  services. A month the readings don't reach on both ends is unknown (a dash),
+  never zero. A month with no reading of its own gets its share of the distance
+  between readings further apart, by its number of days, and is striped.
+- The money, per category and per km, is the same as on Costs for that year.
+- The services of the year, and each task with how many times it was done.
+- For the current year only: the tasks expected to fall due next year (by the
+  same prediction as Status), how many are still due this year, and the costs
+  already known for next year.
+
 ## Settings
 App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
