@@ -122,7 +122,8 @@ Vehicles you no longer have can be archived or deleted.
 **Paper**, the light default, is warm and calm, like a printed service
 booklet. **Workshop** is dark, with amber for the one thing to do next. Pick
 one per device, or let the device decide. Add the app to the home screen and
-it opens full screen, like an app.
+it opens full screen, like an app; on Android a long press on its icon goes
+straight to Update km or Log service.
 
 ## Run it
 
