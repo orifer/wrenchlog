@@ -53,6 +53,28 @@
 	}
 </script>
 
+<!-- When a task is due, written the same way alone or in a group: a distance in the
+     number font, a date with a clock. -->
+{#snippet due(item: ScheduledTask)}
+	{@const f = figure(item)}
+	<span class="figure" class:num={!f.time}>
+		{#if f.time}
+			<svg
+				width="13"
+				height="13"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.2"
+				aria-label="by time"
+			>
+				<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+			</svg>
+		{/if}
+		{f.text}
+	</span>
+{/snippet}
+
 {#if o.overdue.length}
 	<section class="behind" aria-labelledby="behind-title">
 		<h2 id="behind-title">Behind you · {o.overdue.length}</h2>
@@ -111,7 +133,7 @@
 								{#each bundle.items as item (item.task.id)}
 									<li>
 										<a href={taskHref(item)}>{item.task.name}</a>
-										<span class="num figure">{figure(item).text}</span>
+										{@render due(item)}
 									</li>
 								{/each}
 							</ul>
@@ -119,25 +141,9 @@
 						</div>
 					{:else}
 						{@const item = bundle.items[0]}
-						{@const f = figure(item)}
 						<a class="card plain" href={taskHref(item)}>
 							<span class="task-name">{item.task.name}</span>
-							<span class="figure muted" class:num={!f.time}>
-								{#if f.time}
-									<svg
-										width="13"
-										height="13"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2.2"
-										aria-label="by time"
-									>
-										<circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
-									</svg>
-								{/if}
-								{f.text}
-							</span>
+							{@render due(item)}
 						</a>
 					{/if}
 				</li>
@@ -241,6 +247,8 @@
 	}
 
 	.rail {
+		/* The labels left of the road, wide enough for "Sept 2027", "+123,456" or "in 31 days" on one line. */
+		--rail-label: 60px;
 		position: relative;
 		margin: var(--space-2) 0 0;
 		padding: 0;
@@ -251,7 +259,7 @@
 	.rail::before {
 		content: '';
 		position: absolute;
-		left: 63px;
+		left: calc(var(--rail-label) + 7px);
 		top: 6px;
 		bottom: 12px;
 		width: 2px;
@@ -271,7 +279,7 @@
 	.now::after {
 		content: '';
 		position: absolute;
-		left: 57px;
+		left: calc(var(--rail-label) + 1px);
 		top: 0;
 		width: 14px;
 		height: 14px;
@@ -282,7 +290,7 @@
 	.stop {
 		position: relative;
 		display: grid;
-		grid-template-columns: 56px 1fr;
+		grid-template-columns: var(--rail-label) 1fr;
 		column-gap: 30px;
 		align-items: start;
 	}
@@ -299,7 +307,7 @@
 
 	.dot {
 		position: absolute;
-		left: 59px;
+		left: calc(var(--rail-label) + 3px);
 		top: 12px;
 		width: 10px;
 		height: 10px;
@@ -385,6 +393,7 @@
 		gap: 4px;
 		flex: none;
 		font-size: var(--text-sm);
+		color: var(--muted);
 	}
 
 	.row {
