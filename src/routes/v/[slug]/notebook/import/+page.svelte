@@ -117,11 +117,12 @@
 			</section>
 
 			{#each plan.documents as d (d.itemId)}
-				<p class="note small" class:missing={!d.localId}>
+				<p class="notice small">
 					{#if d.localId}
 						Page links open your copy of <strong>{d.title}</strong>.
 						{#if d.addLabels}Its printed page numbers will be added too.{/if}
 					{:else}
+						<span class="notice-label">Manual not uploaded</span>
 						<strong>{d.title}</strong> isn't uploaded to this vehicle, so its manual pages are left out
 						and other blocks won't link to it. Upload the PDF, then import the pack again to add them.
 					{/if}
@@ -335,7 +336,7 @@
 				<p class="message">A .wrenchlog-pack.json file</p>
 			</div>
 			<FormMessage error={form && 'error' in form ? form.error : undefined} />
-			<div><Button type="submit" variant="primary">Preview</Button></div>
+			<Button type="submit" variant="primary" block>Preview</Button>
 		</form>
 	{/if}
 </main>
@@ -347,18 +348,6 @@
 
 	.page {
 		gap: var(--space-4);
-	}
-
-	.note {
-		padding: var(--space-3) var(--space-4);
-		border-radius: var(--radius-sm);
-		background: var(--soon-bg);
-		color: var(--soon-ink);
-	}
-
-	.note.missing {
-		background: var(--overdue-bg);
-		color: var(--overdue-ink);
 	}
 
 	.items {
@@ -415,5 +404,22 @@
 		border-radius: var(--radius-lg);
 		background: var(--surface);
 		border: 1px solid var(--line);
+	}
+
+	/* The pack file field, like the app's other fields. */
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+
+	.field label {
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	.message {
+		font-size: var(--text-sm);
+		color: var(--muted);
 	}
 </style>
