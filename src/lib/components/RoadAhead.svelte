@@ -77,7 +77,7 @@
 
 {#if o.overdue.length}
 	<section class="behind" aria-labelledby="behind-title">
-		<h2 id="behind-title">Behind you · {o.overdue.length}</h2>
+		<h2 id="behind-title">Behind you&nbsp;· {o.overdue.length}</h2>
 		<ul class="chips">
 			{#each o.overdue.slice(0, SHOWN_OVERDUE) as item (item.task.id)}
 				<li>
@@ -124,7 +124,7 @@
 							<p class="card-label">
 								<span>
 									{bundle.status === 'soon' ? 'Due soon' : 'Coming up'}{bundle.items.length > 1
-										? ' · together'
+										? '\u00a0· together'
 										: ''}
 								</span>
 								{#if bundle.items.length > 1}<span class="num">{bundle.items.length}</span>{/if}
@@ -173,7 +173,7 @@
 
 {#if o.unknown.length}
 	<section class="list-section" aria-labelledby="unknown-title">
-		<h2 id="unknown-title">Not placed yet · {o.unknown.length}</h2>
+		<h2 id="unknown-title">Not placed yet&nbsp;· {o.unknown.length}</h2>
 		<p class="muted small">
 			Say when these were last done{o.currentKm === undefined ? ', and enter the odometer' : ''}, or
 			log a service with them.

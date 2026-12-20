@@ -68,7 +68,7 @@
 						<span class="what">
 							<span class="title">{d.title}</span>
 							<span class="muted small num">
-								{d.pageCount} pages · {size(data.sizes[d.id] ?? 0)}
+								{d.pageCount} pages&nbsp;· {size(data.sizes[d.id] ?? 0)}
 							</span>
 						</span>
 					</a>

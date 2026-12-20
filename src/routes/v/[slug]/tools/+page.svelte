@@ -23,7 +23,7 @@
 				? `${names[0]} and ${names.length - 1} more`
 				: (names[0] ?? 'No task linked');
 		const shops = tool.owned ? '' : [...new Set(tool.links.map(shopName))].join(', ');
-		return [tasks, shops].filter(Boolean).join(' · ');
+		return [tasks, shops].filter(Boolean).join('\u00a0· ');
 	}
 </script>
 
@@ -70,7 +70,7 @@
 
 	{#if lists.owned.length}
 		<section aria-label="In the garage">
-			<h2 class="label"><span>In the garage · {lists.owned.length}</span></h2>
+			<h2 class="label"><span>In the garage&nbsp;· {lists.owned.length}</span></h2>
 			<ul class="tools">
 				{#each lists.owned as t (t.id)}
 					<li>

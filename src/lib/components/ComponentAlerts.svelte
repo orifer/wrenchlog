@@ -10,7 +10,7 @@
 
 {#if alerts.length}
 	<section class="alerts" aria-labelledby="components-title">
-		<h2 id="components-title">Tyres & battery · {alerts.length}</h2>
+		<h2 id="components-title">Tyres & battery&nbsp;· {alerts.length}</h2>
 		<ul>
 			{#each alerts as alert (alert.id)}
 				<li>

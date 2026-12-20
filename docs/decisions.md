@@ -491,8 +491,9 @@ Sources for shortcut support:
   notice, and corners and sizes from the tokens only. The shared styles live
   in `base.css` as plain classes (`.label`, `.caption`, `.detail-title`,
   `.notice`), so a page uses them rather than copying them.
-- The accent stays for actions. A selected chip or segment is marked with
-  the line colour and heavier text instead.
+- A selected chip, segment or filter no longer uses the accent: it is marked
+  with the line colour and heavier text. The accent's other uses that aren't
+  actions, such as the current tab, are U11 in M13.
 - The file button, the select and the tick boxes are drawn in the app's
   colours. The words on the file button still come from the browser.
 - Update km opens as a sheet over the page you are on and goes back to it
@@ -510,4 +511,4 @@ Sources for shortcut support:
 to screen, and each was fine on its own. Together they made the app feel
 assembled rather than designed. Settling on one way, and writing it down,
 costs little and keeps new screens in line. Taking the accent away from
-"selected" leaves it to mean one thing: tap here.
+"selected" is a first step towards it meaning one thing: tap here.

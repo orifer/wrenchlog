@@ -157,7 +157,7 @@ test('sections: rename and delete keeps the blocks', async ({ page }, info) => {
 	await page.goto(`${v}/notebook/sections`);
 	await page.getByLabel('New section').fill('Brakes');
 	await page.getByRole('button', { name: 'Add' }).click();
-	await expect(page.getByLabel(/^Name · 0 blocks/)).toHaveValue('Brakes');
+	await expect(page.getByLabel(/^Name\s·\s0 blocks/)).toHaveValue('Brakes');
 
 	await page.goto(`${v}/notebook/new/note`);
 	await page.getByLabel('Note', { exact: true }).fill('Front pads look thin');

@@ -375,7 +375,7 @@
 
 {#if tasks.length}
 	<details class="links" open={linked.size > 0}>
-		<summary>Linked tasks · {linked.size}</summary>
+		<summary>Linked tasks&nbsp;· {linked.size}</summary>
 		<p class="muted small">The block shows on these tasks, where you need it.</p>
 		{#each taskGroups as g (g.name)}
 			<fieldset>

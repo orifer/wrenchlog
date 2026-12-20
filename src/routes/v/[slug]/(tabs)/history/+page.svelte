@@ -96,7 +96,7 @@
 						<span class="what">
 							<span class="title">{serviceTitle(s, data.file.tasks)}</span>
 							{#if details(s).length}
-								<span class="muted small">{details(s).join(' · ')}</span>
+								<span class="muted small">{details(s).join('\u00a0· ')}</span>
 							{/if}
 						</span>
 					</a>

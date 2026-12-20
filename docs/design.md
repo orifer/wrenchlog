@@ -108,7 +108,8 @@ Sizes come from the type scale only: 12, 14, 16, 20, 24 and 32 px
 ## Components
 
 The rules that keep one screen looking like the next. The shared styles are in
-`src/lib/styles/base.css`, and the `/design` page shows them in both themes.
+`src/lib/styles/base.css`, and the `/design` page shows them in both themes
+(in a development build only).
 
 - **Saving.** A form ends with one full-width, filled Save. A second way to
   save, such as "Save and add another", is outlined and sits below it.
@@ -120,8 +121,9 @@ The rules that keep one screen looking like the next. The shared styles are in
 - **Section labels** have one style everywhere: Barlow Condensed, 16 px, bold,
   uppercase, muted (`.label`). Small captions inside a card use `.caption`.
 - **Selected** chips, segments and filters have one look: a `line`
-  background, a darker border and semibold text. The accent is for actions,
-  so it doesn't mark what is selected.
+  background, a darker border and semibold text, never the accent. The
+  accent still marks the current tab and the limit that comes first; making
+  it mean only "tap here" is U11, in M13.
 - **Corners.** 6 px for tags, chips and tick boxes; 8 px for fields, switches
   and small buttons; 12 px for buttons and cards; 14 px for sheets and the
   floating Log service button.
@@ -136,7 +138,8 @@ The rules that keep one screen looking like the next. The shared styles are in
 - **Dates and distances** in the road ahead are muted; a date has a small
   clock in front of it, so it can't be read as a distance.
 - **Separators.** Parts of a line are joined with " · ". The dot keeps to the
-  word before it, so a line can break after a dot but never starts with one.
+  word before it, so a line can break after a dot but never starts with one:
+  `&nbsp;·` in markup, `'\u00a0· '` in code.
 - **Short words in tight places.** A list says "Not placed" where the task's
   page has room for "Last time not known".
 
@@ -144,7 +147,8 @@ The rules that keep one screen looking like the next. The shared styles are in
 
 Screens marked "designed" were drawn as mockups first; the others were built
 from the rules above. The audit after M5 ([audit](audit.md)) reviewed every
-screen against them, and M12 brought them in line.
+screen against them. M12 fixed the slips it found; the screens that need a
+new drawing are in M13.
 
 | Screen | State |
 |---|---|

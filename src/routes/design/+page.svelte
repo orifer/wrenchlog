@@ -83,6 +83,10 @@
 			<Button variant="quiet">Cancel</Button>
 			<Button variant="quiet" disabled>Disabled</Button>
 		</div>
+		<Button variant="secondary" block>Save and add another</Button>
+		<div class="row">
+			<Button small>+ Fit a battery</Button>
+		</div>
 	</section>
 
 	<section class="group" aria-labelledby="inputs-heading">
@@ -103,11 +107,27 @@
 			hint="Last reading 12,210 km"
 		/>
 		<TextField label="Task name" value="" error="Give the task a name" />
+		<label class="check">
+			<input type="checkbox" checked />
+			Yes, 12,450 km is right
+		</label>
+		<select aria-label="Group">
+			<option>Engine</option>
+			<option>Brakes</option>
+		</select>
+		<input type="file" aria-label="Receipt" />
+		<p class="notice small">
+			<span class="notice-label">Manual not uploaded</span>
+			A neutral notice informs; red and blue are kept for overdue and due soon.
+		</p>
 	</section>
 
 	<section class="group" aria-labelledby="type-heading">
 		<SectionLabel><span id="type-heading">Type</span></SectionLabel>
 		<h2>Screen title</h2>
+		<p class="caption">Card caption</p>
+		<p class="detail-title">Detail title</p>
+		<p class="label">Section label</p>
 		<p>Body text in Inter, for descriptions and notes.</p>
 		<p class="num">12,450 km · 25 Nm · 2.5 bar · 14 Mar 2027</p>
 	</section>
@@ -126,6 +146,13 @@
 </div>
 
 <style>
+	.check {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--touch);
+	}
+
 	.page {
 		display: flex;
 		flex-direction: column;

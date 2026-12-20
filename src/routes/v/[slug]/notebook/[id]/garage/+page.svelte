@@ -110,7 +110,9 @@
 		{#if first && (data.tools.length || data.parts.length)}
 			<section class="need small">
 				<h2 class="label">You'll need</h2>
-				<p>{[...data.tools.map((t) => t.name), ...data.parts.map((p) => p.name)].join(' · ')}</p>
+				<p>
+					{[...data.tools.map((t) => t.name), ...data.parts.map((p) => p.name)].join('\u00a0· ')}
+				</p>
 			</section>
 		{/if}
 

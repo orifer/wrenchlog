@@ -25,7 +25,7 @@
 
 {#if tasks.length}
 	<details class="links" open>
-		<summary>Used for · {linked.size} task{linked.size === 1 ? '' : 's'}</summary>
+		<summary>Used for&nbsp;· {linked.size} task{linked.size === 1 ? '' : 's'}</summary>
 		<p class="muted small">{hint}</p>
 		{#each taskGroups as g (g.name)}
 			<fieldset>

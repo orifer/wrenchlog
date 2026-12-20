@@ -26,20 +26,21 @@
 		`${resolve('/v/[slug]/costs', { slug: data.slug })}?year=${year}`;
 
 	function line(l: CostLine): string {
-		if (l.kind === 'service') return `${formatDate(l.date)} · ${l.category} · from the service log`;
-		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}`;
+		if (l.kind === 'service')
+			return `${formatDate(l.date)}\u00a0· ${l.category}\u00a0· from the service log`;
+		if (l.recurrence === 'once') return `${formatDate(l.date)}\u00a0· ${l.category}`;
 		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
-		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
-		const reminder = l.remindDays ? ' · with a reminder' : '';
+		const times = l.times > 1 ? `\u00a0· ${l.times} × ${money(l.each)}` : '';
+		const reminder = l.remindDays ? '\u00a0· with a reminder' : '';
 		return `${every} since ${formatMonth(l.firstDate)}${times}${reminder}`;
 	}
 
 	/** A cost still to come: when it next counts, how often until the end of the year, a reminder. */
 	function upcomingLine(l: CostLine): string {
-		const reminder = l.remindDays ? ' · with a reminder' : '';
-		if (l.recurrence === 'once') return `${formatDate(l.date)} · ${l.category}${reminder}`;
+		const reminder = l.remindDays ? '\u00a0· with a reminder' : '';
+		if (l.recurrence === 'once') return `${formatDate(l.date)}\u00a0· ${l.category}${reminder}`;
 		const every = l.recurrence === 'monthly' ? 'Every month' : 'Every year';
-		const times = l.times > 1 ? ` · ${l.times} × ${money(l.each)}` : '';
+		const times = l.times > 1 ? `\u00a0· ${l.times} × ${money(l.each)}` : '';
 		return `${every}, next on ${formatDate(l.firstInPeriod)}${times}${reminder}`;
 	}
 

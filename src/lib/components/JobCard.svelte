@@ -186,7 +186,7 @@
 	</label>
 
 	<fieldset class="work">
-		<legend class="label">Work done · {selected.length} ticked</legend>
+		<legend class="label">Work done&nbsp;· {selected.length} ticked</legend>
 		{#if errors.task}<p class="error small" role="alert">{errors.task}</p>{/if}
 		{#if items.length === 0}
 			<p class="muted small">This vehicle has no tasks yet. Describe the job with a title below.</p>
@@ -198,7 +198,7 @@
 		{/if}
 		{#if others.length}
 			<details open={othersOpen}>
-				<summary>{due.length ? 'Other tasks' : 'Tasks'} · {others.length}</summary>
+				<summary>{due.length ? 'Other tasks' : 'Tasks'}&nbsp;· {others.length}</summary>
 				{#each otherGroups as g (g.name)}
 					{#if groups.length}<h3 class="label group">{g.name}</h3>{/if}
 					<ul class="tasks">
@@ -251,7 +251,7 @@
 
 	<fieldset class="files">
 		<legend class="label">
-			Receipts and photos{attachments.length ? ` · ${attachments.length}` : ''}
+			Receipts and photos{attachments.length ? `\u00a0· ${attachments.length}` : ''}
 		</legend>
 		{#if attachments.length}
 			<ul class="attached">
@@ -264,7 +264,7 @@
 							rel="noopener"
 						>
 							<span class="file-name">{a.name}</span>
-							<span class="muted small">{kind(a)} · {formatBytes(a.bytes)}</span>
+							<span class="muted small">{kind(a)}&nbsp;· {formatBytes(a.bytes)}</span>
 						</a>
 						<label class="remove-file">
 							<input
@@ -306,7 +306,7 @@
 
 	<Button type="submit" variant="primary" block>
 		{submitLabel}{selected.length
-			? ` · updates ${selected.length} task${selected.length === 1 ? '' : 's'}`
+			? `\u00a0· updates ${selected.length} task${selected.length === 1 ? '' : 's'}`
 			: ''}
 	</Button>
 </form>

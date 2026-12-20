@@ -83,7 +83,9 @@
 
 <article class="block" class:card class:pinned={block.pinned && card}>
 	<p class="kind">
-		<span>{sectionName ? `${kindName(block.type)} · ${sectionName}` : kindName(block.type)}</span>
+		<span>
+			{sectionName ? `${kindName(block.type)}\u00a0· ${sectionName}` : kindName(block.type)}
+		</span>
 		{#if block.pinned}<span class="pin" aria-label="Pinned">Pinned</span>{/if}
 	</p>
 

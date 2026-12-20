@@ -34,7 +34,7 @@
 					<form method="POST" action="?/rename" class="rename" use:enhance={keep}>
 						<input type="hidden" name="id" value={g.id} />
 						<TextField
-							label="Name · {counts.get(g.id)} task{counts.get(g.id) === 1 ? '' : 's'}"
+							label="Name&nbsp;· {counts.get(g.id)} task{counts.get(g.id) === 1 ? '' : 's'}"
 							name="name"
 							maxlength={80}
 							value={g.name}

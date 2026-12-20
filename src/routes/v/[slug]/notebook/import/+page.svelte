@@ -57,7 +57,7 @@
 			i.links ? `${i.links} link${i.links === 1 ? '' : 's'}` : ''
 		]
 			.filter(Boolean)
-			.join(' · ');
+			.join('\u00a0· ');
 	}
 </script>
 

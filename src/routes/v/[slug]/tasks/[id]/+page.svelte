@@ -177,7 +177,7 @@
 						<a href={resolve('/v/[slug]/parts/[id]', { slug: data.slug, id: p.id })}>
 							<span class="what">
 								<span>
-									{p.name}{#if p.quantity}<span class="muted">{` · ${p.quantity}`}</span>{/if}
+									{p.name}{#if p.quantity}<span class="muted">{`\u00a0· ${p.quantity}`}</span>{/if}
 								</span>
 								{#if p.partNumbers.length}
 									<span class="numbers num">{p.partNumbers.join(' or ')}</span>
@@ -202,7 +202,7 @@
 								<span class="muted small">In the garage</span>
 							{:else}
 								<span class="small buy">
-									To buy{#if t.price !== undefined}{` · ${formatMoney(t.price, data.currency)}`}{/if}
+									To buy{#if t.price !== undefined}{`\u00a0· ${formatMoney(t.price, data.currency)}`}{/if}
 								</span>
 							{/if}
 						</a>

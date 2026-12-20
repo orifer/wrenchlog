@@ -36,7 +36,7 @@
 			km !== undefined && `${formatDistance(km, u)} on it`
 		]
 			.filter(Boolean)
-			.join(' · ');
+			.join('\u00a0· ');
 	}
 
 	const readingFor = (id: string) =>
@@ -74,7 +74,7 @@
 						</span>
 					{/if}
 				</span>
-				<span class="name">{name(t)}{t.size ? ` · ${t.size}` : ''}</span>
+				<span class="name">{name(t)}{t.size ? `\u00a0· ${t.size}` : ''}</span>
 				{#if fitted(t)}<span class="muted small">{fitted(t)}</span>{/if}
 				{#if t.dot}<span class="muted small">DOT {t.dot}</span>{/if}
 				{#if tread}
@@ -122,7 +122,7 @@
 				<span class="muted small">
 					{[BATTERY_KIND_LABELS[b.kind], b.fittedDate && `Fitted ${formatDate(b.fittedDate)}`]
 						.filter(Boolean)
-						.join(' · ')}
+						.join('\u00a0· ')}
 				</span>
 				{#if readings.length > 1}
 					<TrendLine
@@ -190,10 +190,10 @@
 					{@const km = tyreKm(t, data.overview.currentKm)}
 					<li>
 						<a href={tyreHref(t.id)}>
-							<span>{t.position} · {name(t)}</span>
+							<span>{t.position}&nbsp;· {name(t)}</span>
 							<span class="muted small">
 								Off {formatDate(t.removedDate!)}{km !== undefined
-									? ` · ${formatDistance(km, u)} on it`
+									? `\u00a0· ${formatDistance(km, u)} on it`
 									: ''}
 							</span>
 						</a>
@@ -202,7 +202,7 @@
 				{#each batteries.removed as b (b.id)}
 					<li>
 						<a href={batteryHref(b.id)}>
-							<span>Battery · {b.model || 'no model'}</span>
+							<span>Battery&nbsp;· {b.model || 'no model'}</span>
 							<span class="muted small">Out {formatDate(b.removedDate!)}</span>
 						</a>
 					</li>

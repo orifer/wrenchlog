@@ -96,7 +96,7 @@
 
 	<section>
 		<h2 class="label">
-			Work done{#if r.services.length}{` · ${plural(r.services.length, 'service')}`}{/if}
+			Work done{#if r.services.length}{`\u00a0· ${plural(r.services.length, 'service')}`}{/if}
 		</h2>
 		{#if r.work.length}
 			<ul class="work">
@@ -115,7 +115,9 @@
 						<a href={resolve('/v/[slug]/log/[id]', { slug: data.slug, id: s.id })}>
 							<span class="title">{s.title}</span>
 							<span class="muted small num">
-								{formatDate(s.date)}{#if s.km !== undefined}{` · ${formatDistance(s.km, u)}`}{/if}
+								{formatDate(
+									s.date
+								)}{#if s.km !== undefined}{`\u00a0· ${formatDistance(s.km, u)}`}{/if}
 							</span>
 						</a>
 					</li>

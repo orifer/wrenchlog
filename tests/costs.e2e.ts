@@ -34,7 +34,7 @@ test('costs: add, see the year, edit and delete', async ({ page }, info) => {
 	await expect(page.getByText('€98.50').first()).toBeVisible();
 	// Next year's list says it comes with a reminder; the form keeps it.
 	await page.goto(`${v}/costs?year=${year + 1}`);
-	await expect(page.getByText(/Every year since .* · with a reminder/)).toBeVisible();
+	await expect(page.getByText(/Every year since .*\s·\swith a reminder/)).toBeVisible();
 	await page.getByRole('link', { name: /Road tax/ }).click();
 	await expect(page.getByLabel('Remind me')).toHaveValue('14');
 	await page.goto(`${v}/costs`);

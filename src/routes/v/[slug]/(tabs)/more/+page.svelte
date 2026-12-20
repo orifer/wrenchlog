@@ -42,8 +42,8 @@
 			</li>
 			<li>
 				<a href={edit}>
-					<span>Plate · VIN</span><span class="value num">
-						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join(' · ') || '›'}
+					<span>Plate&nbsp;· VIN</span><span class="value num">
+						{[masked(v.licensePlate), masked(v.vin)].filter(Boolean).join('\u00a0· ') || '›'}
 					</span>
 				</a>
 			</li>
