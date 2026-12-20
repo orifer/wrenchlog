@@ -63,7 +63,7 @@
 </div>
 
 <fieldset class="group-box">
-	<legend>Interval</legend>
+	<legend class="label">Interval</legend>
 	<p class="muted small">Fill in one or both. With both, whichever comes first.</p>
 	<div class="fields">
 		<TextField
@@ -87,7 +87,7 @@
 </fieldset>
 
 <fieldset class="group-box">
-	<legend>Last done</legend>
+	<legend class="label">Last done</legend>
 	<p class="muted small">
 		{edit
 			? 'Before the services logged here. Logged services count on top of this.'
@@ -146,11 +146,6 @@
 	legend {
 		padding: 0;
 		margin-bottom: var(--space-1);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
 
 	.check {

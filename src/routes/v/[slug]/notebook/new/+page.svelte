@@ -147,14 +147,7 @@
 
 	.label {
 		margin-top: var(--space-2);
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.glyph {
 		font-weight: 700;
 		font-size: var(--text-md);

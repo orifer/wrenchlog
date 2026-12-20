@@ -147,7 +147,7 @@
 	.tile-name {
 		font-family: var(--font-head);
 		font-weight: 700;
-		font-size: 1.0625rem;
+		font-size: var(--text-md);
 		text-transform: uppercase;
 		letter-spacing: 0.03em;
 		line-height: 1.1;

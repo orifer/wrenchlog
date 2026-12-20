@@ -169,7 +169,7 @@
 	</label>
 
 	<fieldset class="work">
-		<legend>Work done · {selected.length} ticked</legend>
+		<legend class="label">Work done · {selected.length} ticked</legend>
 		{#if errors.task}<p class="error small" role="alert">{errors.task}</p>{/if}
 		{#if items.length === 0}
 			<p class="muted small">This vehicle has no tasks yet. Describe the job with a title below.</p>
@@ -230,7 +230,9 @@
 	/>
 
 	<fieldset class="files">
-		<legend>Receipts and photos{attachments.length ? ` · ${attachments.length}` : ''}</legend>
+		<legend class="label">
+			Receipts and photos{attachments.length ? ` · ${attachments.length}` : ''}
+		</legend>
 		{#if attachments.length}
 			<ul class="attached">
 				{#each attachments as a (a.id)}
@@ -312,11 +314,6 @@
 	legend {
 		padding: 0;
 		margin-bottom: var(--space-1);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
 
 	.tasks {

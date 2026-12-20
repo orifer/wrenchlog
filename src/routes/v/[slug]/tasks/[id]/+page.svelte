@@ -486,7 +486,7 @@
 
 	.big {
 		margin-top: var(--space-2);
-		font-size: 1.75rem;
+		font-size: var(--text-xl);
 		font-weight: 700;
 		line-height: 1.1;
 	}
@@ -509,13 +509,7 @@
 
 	.label {
 		margin-bottom: var(--space-2);
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
-
 	.notes {
 		white-space: pre-wrap;
 	}

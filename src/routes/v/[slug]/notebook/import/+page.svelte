@@ -368,15 +368,6 @@
 		color: var(--overdue-ink);
 	}
 
-	.label {
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-
 	.items {
 		display: flex;
 		flex-direction: column;

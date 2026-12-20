@@ -51,7 +51,7 @@
 		gap: 2px;
 		min-height: var(--touch);
 		padding: var(--space-2) var(--space-3);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		border: 1px solid;
 		text-decoration: none;
 	}

@@ -131,7 +131,7 @@
 		display: flex;
 		gap: var(--space-1);
 		padding: var(--space-1);
-		border-radius: 10px;
+		border-radius: var(--radius-sm);
 		background: var(--nav);
 		border: 1px solid var(--line);
 	}
@@ -142,7 +142,7 @@
 		align-items: center;
 		justify-content: center;
 		min-height: 36px;
-		border-radius: 7px;
+		border-radius: var(--radius-xs);
 		font-size: var(--text-sm);
 		font-weight: 600;
 		color: var(--muted);

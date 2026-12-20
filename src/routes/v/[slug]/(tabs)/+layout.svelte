@@ -193,7 +193,7 @@
 		place-items: center;
 		width: 60px;
 		height: 60px;
-		border-radius: 16px;
+		border-radius: var(--radius-lg);
 		background: var(--accent);
 		color: var(--on-accent);
 		box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);

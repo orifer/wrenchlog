@@ -108,14 +108,7 @@
 		justify-content: space-between;
 		gap: var(--space-2);
 		margin: 0;
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.label .num {
 		letter-spacing: 0;
 		text-transform: none;

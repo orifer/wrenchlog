@@ -49,7 +49,7 @@
 
 	{#each sections as section (section.group?.id ?? 'none')}
 		<section id="group-{section.group?.id ?? 'none'}" class="stack">
-			<h2 class="section-title">{section.group?.name ?? 'Other'}</h2>
+			<h2 class="label">{section.group?.name ?? 'Other'}</h2>
 			{#if section.items.length}
 				<ul class="rows">
 					{#each section.items as item (item.task.id)}
@@ -89,12 +89,6 @@
 </main>
 
 <style>
-	.section-title {
-		font-size: var(--text-md);
-		letter-spacing: 0.08em;
-		color: var(--muted);
-	}
-
 	section {
 		gap: var(--space-2);
 		scroll-margin-top: var(--space-4);

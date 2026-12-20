@@ -165,7 +165,7 @@
 		flex: none;
 		width: 40px;
 		height: 48px;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		background: var(--soon-bg);
 		color: var(--accent-text);
 		font-size: var(--text-xs);
@@ -190,15 +190,6 @@
 		min-height: var(--touch);
 		padding: 0 var(--space-2);
 		color: var(--accent-text);
-	}
-
-	.label {
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
 
 	.field {

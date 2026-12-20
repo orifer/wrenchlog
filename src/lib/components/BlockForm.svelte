@@ -379,7 +379,7 @@
 		<p class="muted small">The block shows on these tasks, where you need it.</p>
 		{#each taskGroups as g (g.name)}
 			<fieldset>
-				<legend>{g.name}</legend>
+				<legend class="label">{g.name}</legend>
 				{#each g.tasks as t (t.id)}
 					<label class="check task">
 						<input type="checkbox" name="tasks" value={t.id} checked={linked.has(t.id)} />
@@ -509,11 +509,6 @@
 
 	legend {
 		padding: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 	}
 
 	.task {

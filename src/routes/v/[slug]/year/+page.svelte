@@ -53,12 +53,12 @@
 
 	<section class="tiles" aria-label="The year in numbers">
 		<div class="tile">
-			<p class="label">{u === 'mi' ? 'Miles' : 'Distance'}</p>
+			<p class="caption">{u === 'mi' ? 'Miles' : 'Distance'}</p>
 			<p class="big num">{c.km !== undefined ? formatDistance(c.km, u) : '–'}</p>
 			{#if c.kmSince}<p class="muted small">since {formatDate(c.kmSince)}</p>{/if}
 		</div>
 		<div class="tile">
-			<p class="label">Spent</p>
+			<p class="caption">Spent</p>
 			<p class="big num">{money(c.spent)}</p>
 			{#if perDistance !== undefined}
 				<p class="muted small"><span class="num">{money(perDistance)}</span> per {u}</p>
@@ -174,14 +174,7 @@
 
 	.label {
 		margin: 0;
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.years {
 		display: flex;
 		align-items: center;

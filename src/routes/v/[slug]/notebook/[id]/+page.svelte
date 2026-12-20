@@ -272,14 +272,8 @@
 	}
 
 	.label {
-		font-size: var(--text-xs);
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--muted);
 		margin-bottom: var(--space-2);
 	}
-
 	.row {
 		display: flex;
 		align-items: center;
@@ -310,7 +304,7 @@
 		flex: none;
 		width: 24px;
 		height: 24px;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		border: 2px solid var(--line);
 		font-weight: 700;
 		color: var(--on-accent);

@@ -113,13 +113,7 @@
 <style>
 	.label {
 		margin: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.reading {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

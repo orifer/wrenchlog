@@ -126,7 +126,7 @@
 			<ul class="values">
 				{#each values as v (v.id)}
 					<li>
-						<p class="label">{blockTitle(v)}</p>
+						<p class="caption">{blockTitle(v)}</p>
 						{#each v.values as entry, i (i)}
 							<p class="value num">
 								{#if entry.conditions.length}<span class="muted when">
@@ -247,13 +247,7 @@
 
 	.label {
 		margin: 0;
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.need p {
 		margin: var(--space-1) 0 0;
 	}

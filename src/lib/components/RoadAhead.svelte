@@ -220,7 +220,7 @@
 		gap: 4px;
 		min-height: 32px;
 		padding: 4px 10px;
-		border-radius: 6px;
+		border-radius: var(--radius-xs);
 		background: var(--overdue-chip);
 		color: var(--overdue-ink);
 		font-size: var(--text-sm);
@@ -275,7 +275,7 @@
 		top: 0;
 		width: 14px;
 		height: 14px;
-		border-radius: 7px;
+		border-radius: 50%;
 		background: var(--accent);
 	}
 
@@ -303,7 +303,7 @@
 		top: 12px;
 		width: 10px;
 		height: 10px;
-		border-radius: 5px;
+		border-radius: 50%;
 		background: var(--bg);
 		border: 2px solid var(--muted);
 	}
@@ -314,7 +314,7 @@
 
 	.card {
 		padding: var(--space-2) var(--space-3);
-		border-radius: 10px;
+		border-radius: var(--radius-md);
 		background: var(--surface);
 		border: 1px solid var(--line);
 		margin-bottom: var(--space-2);

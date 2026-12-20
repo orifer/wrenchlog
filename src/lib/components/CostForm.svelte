@@ -206,9 +206,11 @@
 	}
 
 	.chip input:checked + span {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
+		/* Chosen: the neutral fill every switch and filter uses; the accent is for actions. */
+		background: var(--line);
+		border-color: var(--muted);
+		color: var(--text);
+		font-weight: 600;
 	}
 
 	.chip input:focus-visible + span {

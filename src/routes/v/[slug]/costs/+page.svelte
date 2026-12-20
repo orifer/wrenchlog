@@ -80,7 +80,7 @@
 	</nav>
 
 	<section class="card total">
-		<p class="label">{current ? 'Spent so far' : 'Spent'}</p>
+		<p class="caption">{current ? 'Spent so far' : 'Spent'}</p>
 		<p class="big num">{money(c.spent)}</p>
 		<p class="facts muted small">
 			{#if perDistance !== undefined}<span>
@@ -182,14 +182,7 @@
 
 	.label {
 		margin: 0;
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		color: var(--muted);
 	}
-
 	.years {
 		display: flex;
 		align-items: center;

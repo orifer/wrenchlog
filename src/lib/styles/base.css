@@ -95,6 +95,30 @@ textarea {
 	border: 0;
 }
 
+/* The one section label (the SectionLabel component, or class="label" on a heading or
+   legend): condensed, bold, small capitals. */
+.label {
+	margin: 0;
+	font-family: var(--font-head);
+	font-size: var(--text-md);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	line-height: 1.2;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+/* A caption inside a card, above the figure it names ("Spent so far"). */
+.caption {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
 /* Page layout shared by most screens */
 .page {
 	display: flex;

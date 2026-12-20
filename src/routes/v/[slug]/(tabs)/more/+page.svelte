@@ -210,14 +210,6 @@
 		gap: var(--space-2);
 	}
 
-	.label {
-		font-family: var(--font-body);
-		font-size: var(--text-xs);
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		color: var(--muted);
-	}
-
 	.rows a,
 	.rows button {
 		display: flex;
