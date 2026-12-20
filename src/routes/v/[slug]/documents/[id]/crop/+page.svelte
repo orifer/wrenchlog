@@ -82,8 +82,8 @@
 				groups={data.file.groups}
 				documents={data.file.documents}
 			/>
+			<Button type="submit" variant="primary" block>Save</Button>
 			<div class="actions">
-				<Button type="submit" variant="primary">Save</Button>
 				<Button variant="quiet" onclick={() => (picture = undefined)}>Change the crop</Button>
 			</div>
 		</form>

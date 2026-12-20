@@ -57,10 +57,10 @@
 
 <main class="page">
 	<section aria-label="Tyres" class="stack">
-		<h2 class="label">
-			<span>Tyres</span>
-			<a href={resolve('/v/[slug]/tyres/set', { slug: data.slug })}>Fit a set</a>
-		</h2>
+		<div class="section-head">
+			<h2 class="label">Tyres</h2>
+			<Button small href={resolve('/v/[slug]/tyres/set', { slug: data.slug })}>Fit a set</Button>
+		</div>
 		{#each tyres.fitted as t (t.id)}
 			{@const age = tyreAge(t, data.today)}
 			{@const tread = sortedTread(t).at(-1)}
@@ -99,10 +99,12 @@
 	</section>
 
 	<section aria-label="Battery" class="stack">
-		<h2 class="label">
-			<span>Battery</span>
-			<a href={resolve('/v/[slug]/batteries/new', { slug: data.slug })}>+ Fit a battery</a>
-		</h2>
+		<div class="section-head">
+			<h2 class="label">Battery</h2>
+			<Button small href={resolve('/v/[slug]/batteries/new', { slug: data.slug })}>
+				+ Fit a battery
+			</Button>
+		</div>
 		{#each batteries.fitted as b (b.id)}
 			{@const readings = sortedReadings(b)}
 			{@const last = readings.at(-1)}
@@ -215,31 +217,20 @@
 		gap: var(--space-5);
 	}
 
-	.label {
+	.section-head {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-2);
+	}
+
+	.label {
 		margin: 0;
 		font-size: var(--text-xs);
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--muted);
-	}
-
-	.label a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--touch);
-		margin: calc((var(--touch) - 1.4em) / -2) 0;
-		padding: 0 var(--space-2);
-		margin-right: calc(var(--space-2) * -1);
-		font-family: var(--font-body);
-		letter-spacing: 0;
-		text-transform: none;
-		font-size: var(--text-sm);
-		color: var(--accent-text);
 	}
 
 	.card {

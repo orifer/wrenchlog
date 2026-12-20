@@ -31,10 +31,8 @@
 				{errors}
 				today={data.today}
 			/>
-			<div class="actions">
-				<Button type="submit" variant="primary" name="next" value="list">Save</Button>
-				<Button type="submit" name="next" value="another">Save and add another</Button>
-			</div>
+			<Button type="submit" variant="primary" block name="next" value="list">Save</Button>
+			<Button type="submit" block name="next" value="another">Save and add another</Button>
 		</form>
 	{/key}
 </main>

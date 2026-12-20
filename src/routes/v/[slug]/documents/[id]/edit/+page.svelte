@@ -62,9 +62,7 @@
 				value={values.labels ?? ''}
 				error={errors?.labels}
 			/>
-			<div class="actions">
-				<Button type="submit" variant="primary">Save</Button>
-			</div>
+			<Button type="submit" variant="primary" block>Save</Button>
 			<FormMessage success={form && 'saved' in form ? 'Saved' : undefined} />
 		</form>
 	{/key}

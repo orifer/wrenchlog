@@ -31,16 +31,15 @@
 	<title>Tasks · {data.file.vehicle.name} · Wrenchlog</title>
 </svelte:head>
 
-<PageHeader title="Schedule & tasks" back={resolve('/v/[slug]/(tabs)/more', { slug: data.slug })} />
+<PageHeader title="Schedule & tasks" back={resolve('/v/[slug]/(tabs)/more', { slug: data.slug })}>
+	{#snippet action()}
+		<Button variant="primary" href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>
+			+ Add task
+		</Button>
+	{/snippet}
+</PageHeader>
 
 <main class="page">
-	<div class="actions">
-		<Button variant="primary" href={resolve('/v/[slug]/tasks/new', { slug: data.slug })}>
-			Add task
-		</Button>
-		<Button variant="quiet" href={resolve('/v/[slug]/groups', { slug: data.slug })}>Groups</Button>
-	</div>
-
 	{#if data.file.tasks.length === 0}
 		<p class="muted">
 			No tasks yet. A task is a job that comes back: an interval in {data.units.distance}, in
@@ -83,6 +82,10 @@
 			{/if}
 		</section>
 	{/each}
+
+	<div class="actions">
+		<Button variant="quiet" href={resolve('/v/[slug]/groups', { slug: data.slug })}>Groups</Button>
+	</div>
 </main>
 
 <style>
