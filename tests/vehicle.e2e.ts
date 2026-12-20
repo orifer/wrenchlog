@@ -89,7 +89,11 @@ test('odometer readings only go up', async ({ page }, info) => {
 	await addVehicle(page, info, 'Km');
 	const base = new URL(page.url()).pathname;
 
+	// Update km opens as a sheet over the tab, which stays where it is.
+	await page.waitForLoadState('networkidle');
 	await page.getByRole('link', { name: 'Update km' }).click();
+	await expect(page.getByRole('dialog', { name: 'Update km' })).toBeVisible();
+	await expect(page).toHaveURL(new RegExp(`${base}$`));
 	await page.getByLabel('Odometer').fill('9000');
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText(/lower than 10,000 km/)).toBeVisible();
@@ -114,6 +118,14 @@ test('odometer readings only go up', async ({ page }, info) => {
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page).toHaveURL(new RegExp(`${base}$`));
 	await expect(page.getByText('102,500 km')).toBeVisible();
+	await expect(page.getByRole('dialog')).toBeHidden();
+
+	// Escape closes it without saving; the page of its own still works.
+	await page.getByRole('link', { name: 'Update km' }).click();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await page.goto(`${base}/km`);
+	await expect(page.getByRole('heading', { name: 'Update km' })).toBeVisible();
 });
 
 test('a task shows both limits and which comes first', async ({ page }, info) => {
