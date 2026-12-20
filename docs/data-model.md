@@ -10,7 +10,7 @@ All data lives in the container's appdata volume (on Unraid, by default
 
 ```
 data/
-├── settings.json               # password hash, "due soon" thresholds, units, currency
+├── settings.json               # password hash, "due soon" thresholds, units, currency, number and date format
 ├── sessions.json               # logged-in devices (only a hash of each token)
 ├── push.json                   # push keys, devices with notifications on, what was sent
 ├── backups/
@@ -53,6 +53,7 @@ Every entity has a stable `id` and `createdAt` / `updatedAt` timestamps.
 | `licensePlate`, `vin` | |
 | `range` | Typical range on a full tank, for reference |
 | `expectedKmPerYear` | Rough estimate entered when creating the vehicle. Used for predictions until there are enough odometer readings |
+| `laidUpUntil` | Optional (schema version 8). Off the road until this day: no distance is expected before it, so a task due by distance is predicted that much later and a time limit that comes up during the lay-up sits where the odometer stands. Statuses don't change. The header shows it in place of the distance per month. Ignored once the day has passed |
 | `notes` | Free text, e.g. pending work |
 | `maintenanceBudget` | Expected yearly maintenance spending, for comparisons |
 | `workshopPrice` | What a workshop charges for the usual service. Kept for your reference |
@@ -117,6 +118,7 @@ Money spent outside the service log (schema version 3).
 | `recurrence` | once, monthly or yearly. A recurring cost counts on the same day every month or year |
 | `endDate` | Optional: the last day a recurring cost counts. A new price is a new cost, so past years keep their real amounts |
 | `vendor`, `notes` | |
+| `remindDays` | Optional (schema version 8): 1, 3, 7, 14 or 30. The daily notification check mentions the cost from that many days before each time it comes up, once for each time; never for a day gone by |
 
 Service records with a cost count as **Maintenance** without being entered
 twice, and the yearly budget is compared with that maintenance spending. Cost
@@ -166,20 +168,22 @@ Shown in More → Tyres & battery.
 | `fittedDate`, `fittedKm` | Optional. The km on it are counted from `fittedKm` |
 | `removedDate`, `removedKm` | Set when it came off. Fitting a new tyre in the same position fills them in for the old one |
 | `notes` | Wear notes |
+| `tread` | Tread depths measured over its life (schema version 8): `id`, `date`, `mm`, `note`, at most 1,000. The tyre's page draws them as a trend line; the card and the report show the last one. No warning comes from them |
 
 ### Battery
 A battery in the vehicle, or taken out (schema version 6).
 
 | Field | Notes |
 |---|---|
+| `kind` | `lead-12` (12 V lead-acid), `lithium-12` (12 V lithium) or `lead-6` (6 V lead-acid); sets the limits below. Batteries from before schema version 8 are `lead-12` |
 | `model` | Optional |
 | `fittedDate`, `removedDate` | Optional. Fitting a new battery marks the one in use as taken out |
-| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`. Below 12.4 V is low, below 12.0 V flat |
+| `readings` | Measured resting voltages: `id`, `date`, `volts`, `note`, drawn as a trend line with the low and flat limits. Low and flat by type: below 12.4 and 12.0 V for 12 V lead-acid, 13.2 and 13.0 V for 12 V lithium, 6.2 and 6.0 V for 6 V lead-acid |
 | `notes` | |
 
 Old tyres and low batteries are listed on Status under the road and counted
-in the garage, in the due-soon colour to check them (5 years old, below
-12.4 V) and red to act (10 years old, below 12.0 V). More shows how many need
+in the garage, in the due-soon colour to check them (5 years old, a low
+battery) and red to act (10 years old, a flat battery). More shows how many need
 a look ("2 to check").
 
 ### Notebook section
@@ -236,7 +240,7 @@ One vehicle, to move it to another installation or give it to a new owner:
   "formatVersion": 4,
   "exportedAt": "2027-03-14T10:00:00.000Z",
   "appVersion": "2027.3.0",
-  "vehicle": { "schemaVersion": 7, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
+  "vehicle": { "schemaVersion": 8, "vehicle": {}, "odometer": [], "groups": [], "tasks": [], "services": [], "costs": [], "parts": [], "tools": [], "tyres": [], "batteries": [], "sections": [], "blocks": [], "documents": [], "images": [] },
   "images": [{ "id": "…", "data": "<base64>" }],
   "documents": [{ "id": "…", "data": "<base64>" }],
   "attachments": [{ "id": "…", "data": "<base64>" }]
@@ -324,7 +328,13 @@ App-wide only. Anything that differs between vehicles is stored on the vehicle.
 
 - Push notifications, once they exist: the server's Web push keys and one subscription per device.
 - Currency used to show costs (default EUR).
-- Later: units (distance, pressure, torque, volume) and date format.
+- Units: distance (km or miles), pressure (bar or psi), torque (Nm or lb-ft).
+  Stored values stay in km, bar and Nm.
+- Number and date format (`format`): numbers as 41,250.50 (default), 41.250,50
+  or 41 250,50; dates as 19 Dec 2026 (default), Dec 19, 2026, 19/12/2026,
+  12/19/2026 or 2026-12-19. Only how things are shown and prefilled changes: the
+  words stay English, and number fields read either way of writing a number
+  whatever the setting.
 - "Due soon" threshold: share of the interval (default 10%), capped at 500 km and 30 days.
 - Period used for the average km per day (default 365 days). The average needs
   readings at least 30 days apart and at least 1 km a month; until then the
@@ -341,6 +351,7 @@ its last use; changing the password or "log out all devices" removes entries.
 `push.json` holds the server's push keys (made on first use), one subscription
 per device that turned notifications on (the push service's https address, the
 device's public key and auth secret, and a device description), the tasks
-already notified (`"slug/taskId"` → status and due point), and the day of the
-last daily check. It's app-wide and never part of an export
+already notified (`"slug/taskId"` → status and due point) and the cost
+reminders sent (`"slug/cost:costId"` → the day it comes up), and the day of
+the last daily check. It's app-wide and never part of an export
 ([D14](decisions.md#d14-notifications-in-app-alerts-first-push-later)).

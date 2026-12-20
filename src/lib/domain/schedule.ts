@@ -107,6 +107,14 @@ export function averageKmPerDay(
 	return null;
 }
 
+/**
+ * Days until a laid-up vehicle is back on the road: no distance is expected
+ * before then. 0 when it isn't laid up, or the date has passed.
+ */
+export function laidUpDays(laidUpUntil: string | undefined, today: string): number {
+	return laidUpUntil && laidUpUntil > today ? daysBetween(today, laidUpUntil) : 0;
+}
+
 /** When the task was last done: the latest of its baseline and the service records that include it. */
 export function lastDone(task: Task, services: ServiceRecord[]): LastDone {
 	const done = services.filter((s) => s.taskIds.includes(task.id));
@@ -157,6 +165,8 @@ export function taskSchedule(
 		today: string;
 		kmPerDay: KmPerDay | null;
 		settings: ScheduleSettings;
+		/** Days the vehicle stays laid up: the km only start to count after them. */
+		laidUpDays?: number;
 	}
 ): TaskSchedule {
 	const done = lastDone(task, ctx.services);
@@ -186,10 +196,20 @@ export function taskSchedule(
 		(hasTime && result.remainingDays! <= soonWindowDays(task.intervalMonths!, s));
 	result.status = overdue ? 'overdue' : soon ? 'soon' : 'ok';
 
-	// Where on the road ahead, and roughly when.
-	const kmFromTime = hasTime && rate !== undefined ? result.remainingDays! * rate : undefined;
+	// Where on the road ahead, and roughly when. While laid up nothing is
+	// ridden: a time limit that comes up before the end is due right where the
+	// odometer stands, and the km left only start to go down after it.
+	const idle = ctx.laidUpDays ?? 0;
+	const ridingDays = hasTime
+		? idle
+			? Math.max(0, result.remainingDays! - idle)
+			: result.remainingDays!
+		: undefined;
+	const kmFromTime = ridingDays !== undefined && rate !== undefined ? ridingDays * rate : undefined;
 	const daysFromKm =
-		kmKnown && rate !== undefined && rate > 0 ? result.remainingKm! / rate : undefined;
+		kmKnown && rate !== undefined && rate > 0
+			? (idle ? Math.max(0, result.remainingKm!) : result.remainingKm!) / rate + idle
+			: undefined;
 
 	const positions = [kmKnown ? result.remainingKm : undefined, kmFromTime].filter(
 		(v): v is number => v !== undefined

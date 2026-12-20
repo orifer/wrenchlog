@@ -4,10 +4,16 @@
  * to PDF from any browser. Everything the owner typed is escaped.
  */
 
-import { batteryLists, sortedReadings, tyreAge, tyreLists } from './domain/components.js';
+import {
+	batteryLists,
+	sortedReadings,
+	sortedTread,
+	tyreAge,
+	tyreLists
+} from './domain/components.js';
 import { serviceTitle, type Overview } from './domain/overview.js';
-import { formatDate, formatDistance, formatMoney, formatMonths } from './format.js';
-import type { ServiceRecord, VehicleFile } from './schemas/vehicle.js';
+import { formatDate, formatDistance, formatMoney, formatMonths, formatNumber } from './format.js';
+import { BATTERY_KIND_LABELS, type ServiceRecord, type VehicleFile } from './schemas/vehicle.js';
 import { statusLine } from './status.js';
 import type { Units } from './units.js';
 
@@ -127,7 +133,14 @@ ${scheduled.map((i) => `<tr><td>${e(i.task.name)}</td><td class="nowrap">${e(eve
 ${tyres
 	.map((t) => {
 		const age = tyreAge(t, today);
-		const name = [[t.brand, t.model].filter(Boolean).join(' '), t.size].filter(Boolean).join(' · ');
+		const tread = sortedTread(t).at(-1);
+		const name = [
+			[t.brand, t.model].filter(Boolean).join(' '),
+			t.size,
+			tread && `tread ${formatNumber(tread.mm, 1)} mm on ${formatDate(tread.date)}`
+		]
+			.filter(Boolean)
+			.join(' · ');
 		const made = t.dot
 			? `DOT ${t.dot}${age ? ` · ${age.years} ${age.years === 1 ? 'year' : 'years'} old` : ''}`
 			: '';
@@ -147,8 +160,9 @@ ${tyres
 					const last = sortedReadings(b).at(-1);
 					const parts = [
 						b.model || 'Battery',
+						BATTERY_KIND_LABELS[b.kind],
 						b.fittedDate && `fitted ${formatDate(b.fittedDate)}`,
-						last && `${last.volts.toFixed(2)} V resting on ${formatDate(last.date)}`
+						last && `${formatNumber(last.volts, 2)} V resting on ${formatDate(last.date)}`
 					].filter(Boolean);
 					const notes = options.notes && b.notes ? `<div class="notes">${e(b.notes)}</div>` : '';
 					return `<li>${e(parts.join(' · '))}${notes}</li>`;

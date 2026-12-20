@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatNumber } from '../format';
 	/**
 	 * Shown under an odometer field the server questioned: a link to the
 	 * reading or service the value clashes with, or a box to confirm a value
@@ -20,7 +21,7 @@
 	// The value as typed, with thousands separators: "414800" → "414,800".
 	const shown = $derived.by(() => {
 		const digits = value.replace(/[.,\s]/g, '');
-		return /^\d+$/.test(digits) ? new Intl.NumberFormat('en-GB').format(Number(digits)) : value;
+		return /^\d+$/.test(digits) ? formatNumber(Number(digits)) : value;
 	});
 </script>
 

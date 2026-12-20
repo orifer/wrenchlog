@@ -3,6 +3,7 @@ import { convert } from '../server/storage/conversions';
 import { VEHICLE_SCHEMA_VERSION, vehicleFileSchema, type Tyre } from '../schemas/vehicle';
 import {
 	charge,
+	chargeAdvice,
 	componentAlerts,
 	componentWarnings,
 	dotDate,
@@ -16,7 +17,13 @@ import {
 } from './components';
 
 // Made-up example data only.
-const tyre = (t: Partial<Tyre>): Tyre => ({ id: 'x', position: 'Front', notes: '', ...t });
+const tyre = (t: Partial<Tyre>): Tyre => ({
+	id: 'x',
+	position: 'Front',
+	notes: '',
+	tread: [],
+	...t
+});
 
 describe('tyres', () => {
 	it('reads the DOT week and year', () => {
@@ -119,10 +126,16 @@ describe('fitting a new one', () => {
 	});
 
 	it('takes over from the battery in use, but not when back-dated', () => {
-		const now = { id: 'b', fittedDate: '2025-01-01', readings: [], notes: '' };
-		takeOverBattery([now], { fittedDate: '2023-01-01', notes: '' });
+		const now = {
+			id: 'b',
+			kind: 'lead-12' as const,
+			fittedDate: '2025-01-01',
+			readings: [],
+			notes: ''
+		};
+		takeOverBattery([now], { kind: 'lead-12', fittedDate: '2023-01-01', notes: '' });
 		expect(now).not.toHaveProperty('removedDate');
-		takeOverBattery([now], { fittedDate: '2026-06-01', notes: '' });
+		takeOverBattery([now], { kind: 'lead-12', fittedDate: '2026-06-01', notes: '' });
 		expect(now).toMatchObject({ removedDate: '2026-06-01' });
 	});
 });
@@ -133,6 +146,62 @@ describe('batteries', () => {
 		expect(charge(12.4)).toBe('good');
 		expect(charge(12.3)).toBe('low');
 		expect(charge(11.8)).toBe('flat');
+		expect(charge(12.3, 'lead-12')).toBe('low');
+	});
+
+	it('reads the voltage against the battery type', () => {
+		expect(charge(6.3, 'lead-6')).toBe('good');
+		expect(charge(6.1, 'lead-6')).toBe('low');
+		expect(charge(5.9, 'lead-6')).toBe('flat');
+		expect(charge(13.3, 'lithium-12')).toBe('good');
+		expect(charge(13.1, 'lithium-12')).toBe('low');
+		expect(charge(12.8, 'lithium-12')).toBe('flat');
+		// What is fine for lead-acid is low for lithium.
+		expect(charge(12.7, 'lithium-12')).toBe('flat');
+		expect(chargeAdvice('low', 'lead-6')).toBe('Below 6.2 V resting: give it a charge.');
+	});
+});
+
+describe('schema 8', () => {
+	it('keeps batteries as 12 V lead-acid, and tyres without tread readings', () => {
+		const old = {
+			schemaVersion: 7,
+			vehicle: {
+				id: 'v1',
+				type: 'motorcycle',
+				name: 'Test bike',
+				createdAt: '2027-01-01T00:00:00.000Z',
+				updatedAt: '2027-01-01T00:00:00.000Z'
+			},
+			tyres: [{ id: 't', position: 'Front' }],
+			batteries: [{ id: 'b', readings: [{ id: 'r1', date: '2027-05-01', volts: 12.3 }] }]
+		};
+		const file = vehicleFileSchema.parse(convert('vehicle', old, VEHICLE_SCHEMA_VERSION).data);
+		expect(file.batteries[0].kind).toBe('lead-12');
+		expect(file.tyres[0].tread).toEqual([]);
+		expect(componentAlerts(file, '2027-06-01').map((a) => a.advice)).toEqual([
+			'Below 12.4 V resting: give it a charge.'
+		]);
+	});
+
+	it('warns by the type: a 6 V battery at 6.3 V is fine, a lithium one at 12.9 V is flat', () => {
+		const file = vehicleFileSchema.parse({
+			schemaVersion: VEHICLE_SCHEMA_VERSION,
+			vehicle: {
+				id: 'v1',
+				type: 'motorcycle',
+				name: 'Test bike',
+				createdAt: '2027-01-01T00:00:00.000Z',
+				updatedAt: '2027-01-01T00:00:00.000Z'
+			},
+			batteries: [
+				{ id: 'six', kind: 'lead-6', readings: [{ id: 'r1', date: '2027-05-01', volts: 6.3 }] },
+				{ id: 'li', kind: 'lithium-12', readings: [{ id: 'r2', date: '2027-05-01', volts: 12.9 }] }
+			]
+		});
+		expect(componentAlerts(file, '2027-06-01').map((a) => [a.id, a.short])).toEqual([
+			['li', 'Battery flat']
+		]);
 	});
 });
 

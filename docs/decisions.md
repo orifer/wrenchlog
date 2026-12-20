@@ -409,3 +409,41 @@ handing over and restoring alike. The daily copy is for the mistake noticed a
 few days later (a deleted service or vehicle), which a weekly appdata backup
 may miss; the large files never change once stored, so copying them daily
 would only fill the disk.
+
+### D24. More from what's recorded: estimates, not new rules
+
+**Decision:**
+- A laid-up date moves the dates worked out from distance (no riding is
+  expected before it) but never changes a status: what is due or overdue by
+  distance or by time stays so.
+- The battery type sets the voltage limits: 12.4 V low and 12.0 V flat for 12 V
+  lead-acid (the default, as before), 13.2 V and 13.0 V for 12 V lithium, 6.2 V
+  and 6.0 V for 6 V lead-acid. All are resting voltages and rounded on the
+  cautious side of published charts.
+- A cost reminder goes out once per due date, through the same notification as
+  the tasks, and only for costs that have a date to come.
+- The shopping list adds up only the prices that are recorded and says how
+  many items have none. Tools you own aren't on it.
+- A pack made from a vehicle carries what another owner of the model can use
+  and nothing about this vehicle: no history, odometer, costs, prices, tyres,
+  battery, last-done dates, plate, VIN or notes on the vehicle. Pictures go in
+  only when ticked. Items that came from a pack keep its ids.
+- The number and date format changes only how things are written: the words
+  stay English, the default writes exactly what the app wrote before, and every
+  number field still reads both ways of writing a number (D20). The month names
+  are fixed in the app rather than taken from the browser.
+
+**Why:** each of these is worked out from what is already recorded, so none of
+them may make the app claim more than it knows. A wrong battery limit was worse
+than none: a 6 V battery always read flat. A total that left out unpriced parts
+without saying so would look complete. A pack is meant to be passed around
+freely, so it must be safe to share without reading it first. A browser's own
+month names differ ("Sep" or "Sept"), and the server and the browser must write
+the same page.
+
+Sources for the voltage limits:
+[Vatrer](https://www.vatrerpower.com/en-de/blogs/news/lifepo4-voltage-chart-a-comprehensive-guide),
+[Footprint Hero](https://footprinthero.com/lifepo4-battery-voltage-charts),
+[Renogy](https://www.renogy.com/blogs/buyers-guide/battery-voltage-chart),
+[Shop Solar Kits](https://shopsolarkits.com/blogs/learning-center/6-volt-battery-voltage-chart),
+[Modern Survival Blog](https://modernsurvivalblog.com/alternative-energy/battery-state-of-charge-chart).

@@ -4,15 +4,31 @@
 	import type { Overview } from '../domain/overview';
 	import type { ScheduledTask } from '../domain/schedule';
 	import { formatDistance, formatKm, formatWhen } from '../format';
+	import type { ShoppingList as List } from '../domain/parts';
 	import { overdueBy, statusLine } from '../status';
+	import ShoppingList from './ShoppingList.svelte';
 
 	/** Overdue tasks behind you, then upcoming ones in the order you'll reach them. */
 	let {
 		slug,
 		o,
 		today,
-		distance = 'km'
-	}: { slug: string; o: Overview; today: string; distance?: DistanceUnit } = $props();
+		distance = 'km',
+		shopping,
+		currency = 'EUR'
+	}: {
+		slug: string;
+		o: Overview;
+		today: string;
+		distance?: DistanceUnit;
+		/** What a set of tasks needs to buy, for a stop's list. */
+		shopping?: (taskIds: string[]) => List;
+		currency?: string;
+	} = $props();
+
+	const toBuy = (items: ScheduledTask[]) => shopping?.(items.map((i) => i.task.id));
+	const overdueList = $derived(toBuy(o.overdue));
+	const bundleLists = $derived(o.bundles.map((b) => toBuy(b.items)));
 
 	const SHOWN_OVERDUE = 3;
 	/** px per km between entries, so close tasks sit close together. */
@@ -63,6 +79,7 @@
 				</ul>
 			</details>
 		{/if}
+		{#if overdueList}<ShoppingList list={overdueList} {currency} />{/if}
 	</section>
 {/if}
 
@@ -98,6 +115,7 @@
 									</li>
 								{/each}
 							</ul>
+							{#if bundleLists[i]}<ShoppingList list={bundleLists[i]} {currency} />{/if}
 						</div>
 					{:else}
 						{@const item = bundle.items[0]}

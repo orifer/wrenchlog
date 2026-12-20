@@ -3,6 +3,7 @@
 import type { Tool } from '../schemas/vehicle';
 import type { readForm } from './form';
 import { readLinks } from './part-form';
+import { formatInput } from '../format.js';
 
 type Form = ReturnType<typeof readForm>;
 export type ToolFields = Omit<Tool, 'id'>;
@@ -24,7 +25,7 @@ export function toolValues(tool: Tool): Record<string, string> {
 	return {
 		name: tool.name,
 		owned: tool.owned ? 'yes' : 'no',
-		price: tool.price === undefined ? '' : tool.price.toFixed(2),
+		price: tool.price === undefined ? '' : formatInput(tool.price, 2),
 		links: tool.links.join('\n'),
 		notes: tool.notes
 	};

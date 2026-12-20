@@ -2,12 +2,12 @@
 
 import { inTheFuture } from '../domain/dates';
 import { ALL_TYRE_POSITIONS, dotDate, tyrePositions } from '../domain/components';
-import type { Battery, Tyre, VehicleType } from '../schemas/vehicle';
+import { BATTERY_KINDS, type Battery, type Tyre, type VehicleType } from '../schemas/vehicle';
 import { distanceInput, type DistanceUnit } from '../units';
 import type { readForm } from './form';
 
 type Form = ReturnType<typeof readForm>;
-export type TyreFields = Omit<Tyre, 'id'>;
+export type TyreFields = Omit<Tyre, 'id' | 'tread'>;
 export type BatteryFields = Omit<Battery, 'id' | 'readings'>;
 
 /** The four digits after DOT, from the whole code or just them; problems recorded on the form. */
@@ -121,6 +121,7 @@ export function readTyreSet(
 }
 
 export function readBatteryFields(f: Form): BatteryFields | undefined {
+	const kind = f.choice('kind', BATTERY_KINDS, 'lead-12');
 	const model = f.text('model', { label: 'the model', max: 120 });
 	const fittedDate = f.date('fittedDate', { label: 'the fitted date' });
 	const removedDate = f.date('removedDate', { label: 'the date it came out' });
@@ -128,16 +129,27 @@ export function readBatteryFields(f: Form): BatteryFields | undefined {
 		f.fail('removedDate', 'It came out before it was fitted');
 	const notes = f.text('notes', { label: 'the notes', max: 5000 }) ?? '';
 	if (!f.ok()) return undefined;
-	return { model, fittedDate, removedDate, notes };
+	return { kind, model, fittedDate, removedDate, notes };
 }
 
 export function batteryValues(battery: Battery): Record<string, string> {
 	return {
+		kind: battery.kind,
 		model: battery.model ?? '',
 		fittedDate: battery.fittedDate ?? '',
 		removedDate: battery.removedDate ?? '',
 		notes: battery.notes
 	};
+}
+
+/** A tread depth: "3.5" or "3,5" mm. */
+export function readTread(f: Form, today: string) {
+	const mm = f.decimal('mm', { label: 'the depth', required: true, min: 0, max: 30 });
+	const date = f.date('date', { label: 'the date', required: true });
+	if (date && inTheFuture(date, today)) f.fail('date', 'The date is in the future');
+	const note = f.text('note', { label: 'the note', max: 200 });
+	if (!f.ok() || mm === undefined || !date) return undefined;
+	return { mm, date, note };
 }
 
 /** A voltage reading: "12.6" or "12,6", 0 to 30 V. */

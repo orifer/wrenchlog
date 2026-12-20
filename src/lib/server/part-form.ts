@@ -2,6 +2,7 @@
 
 import type { Part, VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
+import { formatInput } from '../format.js';
 
 type Form = ReturnType<typeof readForm>;
 export type PartFields = Omit<Part, 'id'>;
@@ -59,7 +60,7 @@ export function partValues(part: Part): Record<string, string> {
 		partNumbers: part.partNumbers.join(', '),
 		links: part.links.join('\n'),
 		quantity: part.quantity ?? '',
-		price: part.price === undefined ? '' : part.price.toFixed(2),
+		price: part.price === undefined ? '' : formatInput(part.price, 2),
 		notes: part.notes
 	};
 }

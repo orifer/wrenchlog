@@ -24,6 +24,7 @@ export function readVehicleFields(f: Form): VehicleFields {
 			label: 'the distance per year',
 			max: 1_000_000
 		}),
+		laidUpUntil: f.date('laidUpUntil', { label: 'the laid-up date' }),
 		notes: f.text('notes', { label: 'notes', max: 10_000 }) ?? '',
 		maintenanceBudget: f.money('maintenanceBudget', { label: 'the budget', max: 10_000_000 }),
 		workshopPrice: f.money('workshopPrice', { label: 'the workshop price', max: 10_000_000 })
@@ -45,6 +46,7 @@ export function vehicleValues(v: Vehicle, unit: DistanceUnit = 'km'): Record<str
 		vin: s(v.vin),
 		rangeKm: distanceInput(v.rangeKm, unit),
 		expectedKmPerYear: distanceInput(v.expectedKmPerYear, unit),
+		laidUpUntil: s(v.laidUpUntil),
 		notes: v.notes,
 		maintenanceBudget: s(v.maintenanceBudget),
 		workshopPrice: s(v.workshopPrice)

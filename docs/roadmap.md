@@ -122,13 +122,13 @@ Goal: no wrong value is saved without a word, and no page crashes.
 - [x] Receipts and photos on a service (H4)
 
 ### M10 — More from what's recorded
-- [ ] Laid up: no distance expected until a date (F1)
-- [ ] Shopping list for the next job (F2)
-- [ ] Reminders for dated costs (F3)
-- [ ] Trend lines for battery voltage and tyre tread (F4)
-- [ ] Make a pack from a vehicle (F5)
-- [ ] Battery type sets the voltage limits (F6)
-- [ ] Number and date format setting (F7)
+- [x] Laid up: no distance expected until a date (F1)
+- [x] Shopping list for the next job (F2)
+- [x] Reminders for dated costs (F3)
+- [x] Trend lines for battery voltage and tyre tread (F4)
+- [x] Make a pack from a vehicle (F5)
+- [x] Battery type sets the voltage limits (F6)
+- [x] Number and date format setting (F7)
 
 ### M11 — Bigger ideas
 - [ ] Desktop layout (D1)

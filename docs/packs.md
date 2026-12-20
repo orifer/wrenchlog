@@ -2,8 +2,8 @@
 
 A pack adds ready-made notebook content and maintenance tasks to a vehicle:
 torque values, capacities, procedures, tables, manual pages, pictures. Anyone
-can make one: by hand, with a script, or with an AI assistant reading a
-manual's pages. It's imported from **Notebook → Import a pack**, through a
+can make one: from a vehicle in Wrenchlog, by hand, with a script, or with an
+AI assistant reading a manual's pages. It's imported from **Notebook → Import a pack**, through a
 preview where you choose what to take.
 
 The example in [examples/example.wrenchlog-pack.json](examples/example.wrenchlog-pack.json)
@@ -92,6 +92,28 @@ imported, and what you've changed yourself:
 
 The pack is kept in the vehicle's `staging/` folder while you look at the
 preview, and removed when you import, cancel, or after a day.
+
+## Making one from a vehicle
+
+**More → Make a pack** downloads a pack of the vehicle's schedule and
+notebook, for other owners of the model. It takes:
+
+- the active tasks with their intervals and notes, and their groups; not when
+  each was last done;
+- every notebook section and block, without ticks, pins or dates. Steps keep
+  their text and values but not their links to parts and tools;
+- the parts and tools with their numbers and shop links, without prices, and
+  tools as not owned;
+- the manuals the manual-page blocks come from, by fingerprint and page
+  labels, never the PDF. A manual-page block whose PDF is gone is left out;
+- pictures only when ticked: the owner's own photos are theirs to share, crops
+  of a manual are not.
+
+Nothing else goes in: no history, odometer, costs, tyres, battery, plate, VIN
+or vehicle notes. Items that came from a pack keep that pack's ids, so a pack
+made from an imported pack updates the same items in other vehicles; the rest
+keep their ids from this vehicle, so making the pack again later updates them
+too. A pack too large to import (with pictures) is refused with a message.
 
 ## How it works
 

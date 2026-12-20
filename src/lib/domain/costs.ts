@@ -36,6 +36,15 @@ export function occurrences(cost: Cost, from: string, to: string): string[] {
 	return out;
 }
 
+/**
+ * The day a cost with a reminder next comes up, when that is close enough to
+ * remind of it: from today to `remindDays` ahead. Never a day gone by.
+ */
+export function reminderDue(cost: Cost, today: string): string | undefined {
+	if (!cost.remindDays) return undefined;
+	return occurrences(cost, today, addDays(today, cost.remindDays))[0];
+}
+
 /** The odometer on a day, between two readings; undefined outside the readings. */
 export function kmOn(readings: KmReading[], date: string): number | undefined {
 	if (!readings.length || date < readings[0].date) return undefined;
@@ -93,6 +102,8 @@ export interface CostLine {
 	/** A recurring cost's amount each time. */
 	each: number;
 	firstDate: string;
+	/** Days before each time it comes up that a notification is sent. */
+	remindDays?: number;
 }
 
 export interface YearCosts {
@@ -129,6 +140,7 @@ function linesBetween(file: VehicleFile, from: string, to: string): CostLine[] {
 			amount: round(cost.amount * days.length),
 			date: days[days.length - 1],
 			firstInPeriod: days[0],
+			remindDays: cost.remindDays,
 			recurrence: cost.recurrence,
 			times: days.length,
 			each: cost.amount,

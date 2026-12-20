@@ -23,6 +23,7 @@ import type { VehicleFile } from '../schemas/vehicle';
 import type { readForm } from './form';
 import { ImageError, saveImage } from './images';
 import { newId } from './vehicles';
+import { formatNumber } from '../format.js';
 
 type Form = ReturnType<typeof readForm>;
 
@@ -123,7 +124,7 @@ export function readBlockFields(
 				.map((text) => ({ text, imageIds: previousImages.get(text) ?? [] }));
 			if (steps.length > 100) f.fail('steps', 'Use at most 100 steps');
 			if (steps.some((s) => s.text.length > 2000))
-				f.fail('steps', 'Keep each step under 2,000 characters');
+				f.fail('steps', `Keep each step under ${formatNumber(2000)} characters`);
 			const difficulty = f.choice('difficulty', ['', ...DIFFICULTIES] as const, '');
 			const timeMinutes = f.whole('timeMinutes', { label: 'the time', min: 1, max: 100_000 });
 			Object.assign(content, {
@@ -156,7 +157,8 @@ export function readBlockFields(
 		case 'link': {
 			let url = f.text('url', { label: 'the web address', required: true, max: 2000 }) ?? '';
 			if (url && !/^[a-z]+:/i.test(url)) url = `https://${url}`;
-			if (url.length > 2000) f.fail('url', 'Use a web address of at most 2,000 characters');
+			if (url.length > 2000)
+				f.fail('url', `Use a web address of at most ${formatNumber(2000)} characters`);
 			if (url && !/^https?:\/\/[^\s]+$/i.test(url))
 				f.fail('url', 'Use a web address starting with https://');
 			Object.assign(content, { url, note: f.text('note', { label: 'the note', max: 500 }) ?? '' });

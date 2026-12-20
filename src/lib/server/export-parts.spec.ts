@@ -41,7 +41,14 @@ function sample(): VehicleFile {
 		],
 		parts: [{ id: 'p1', name: 'Oil filter', price: MONEY, notes: 'SECRET-part-note' }],
 		tools: [{ id: 'k1', name: 'SECRET-tool', owned: false, price: MONEY }],
-		tyres: [{ id: 'y1', position: 'Front left', notes: 'SECRET-tyre-note' }],
+		tyres: [
+			{
+				id: 'y1',
+				position: 'Front left',
+				notes: 'SECRET-tyre-note',
+				tread: [{ id: 'tr1', date: '2027-02-01', mm: 4.5, note: 'SECRET-tread' }]
+			}
+		],
 		batteries: [
 			{
 				id: 'b1',

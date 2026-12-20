@@ -8,7 +8,7 @@ import { getSettings, updateSettings } from '#lib/server/settings.js';
 import { parseTheme, THEME_COOKIE } from '#lib/theme.js';
 import { isHttps } from '#lib/server/request-origin.js';
 import { field } from '#lib/forms.js';
-import { formatDistance } from '#lib/format.js';
+import { DATE_STYLES, formatDistance, NUMBER_STYLES } from '#lib/format.js';
 import { serverTimeZone, todayHere } from '#lib/server/vehicle-page.js';
 import {
 	DISTANCE_UNITS,
@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		schedule: settings.schedule,
 		currency: settings.currency,
 		units: settings.units,
+		format: settings.format,
 		pushDevices: (await getPush()).subscriptions.map((p) => ({
 			id: p.id,
 			device: p.device,
@@ -152,6 +153,19 @@ export const actions: Actions = {
 			s.units = { distance, pressure, torque };
 		});
 		return { section: 'units', success: 'Saved' };
+	},
+
+	format: async ({ request }) => {
+		const form = await request.formData();
+		const numbers = NUMBER_STYLES.find((o) => o === field(form, 'numbers'));
+		const dates = DATE_STYLES.find((o) => o === field(form, 'dates'));
+		if (!numbers || !dates) {
+			return fail(400, { section: 'format', error: 'Pick a way for each' });
+		}
+		await updateSettings((s) => {
+			s.format = { numbers, dates };
+		});
+		return { section: 'format', success: 'Saved' };
 	},
 
 	password: async (event) => {

@@ -3,8 +3,9 @@
 	import { resolve } from '$app/paths';
 	import { Button, ComponentAlerts, RoadAhead, SystemsBoard } from '#lib';
 	import { componentAlerts } from '#lib/domain/components.js';
+	import { shoppingList } from '#lib/domain/parts.js';
 	import { enhance } from '#lib/enhance.js';
-	import { formatDate } from '#lib/format.js';
+	import { formatDate, formatNumber } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -36,9 +37,11 @@
 		<div class="empty">
 			<h2>No tasks yet</h2>
 			<p class="muted">
-				Add the maintenance jobs you want to keep track of, such as an oil change every 8,000 {data
-					.units.distance} or 12 months, whichever comes first. The intervals usually come from the owner's
-				manual.
+				Add the maintenance jobs you want to keep track of, such as an oil change every {formatNumber(
+					8000
+				)}
+				{data.units.distance} or 12 months, whichever comes first. The intervals usually come from the
+				owner's manual.
 			</p>
 			<p class="muted">
 				Or start from a generic schedule: you choose which tasks to take, then set their intervals
@@ -71,6 +74,14 @@
 			</p>
 		{/if}
 
+		{#if o.laidUpUntil}
+			<p class="hint small">
+				Laid up until {formatDate(o.laidUpUntil)}: no riding is expected before then, so dates by
+				distance count from that day.
+				<a href={resolve('/v/[slug]/edit', { slug: data.slug })}>Change</a>
+			</p>
+		{/if}
+
 		{#if o.currentKmStale && o.currentKmDate}
 			<p class="hint small">
 				The last odometer reading is from {formatDate(o.currentKmDate)}, so tasks due by distance
@@ -85,7 +96,14 @@
 			{#if !o.overdue.length && !o.bundles.length && !o.unknown.length && !o.unplaced.length}
 				<p class="muted">Nothing scheduled: none of the active tasks has an interval.</p>
 			{/if}
-			<RoadAhead slug={data.slug} {o} today={data.today} distance={data.units.distance} />
+			<RoadAhead
+				slug={data.slug}
+				{o}
+				today={data.today}
+				distance={data.units.distance}
+				shopping={(ids: string[]) => shoppingList(data.file, ids)}
+				currency={data.currency}
+			/>
 		{/if}
 	{/if}
 

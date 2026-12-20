@@ -43,7 +43,11 @@ const file = vehicleFileSchema.parse({
 			brand: 'Acme',
 			size: '150/70 R17',
 			dot: '1222',
-			notes: 'Tyre note'
+			notes: 'Tyre note',
+			tread: [
+				{ id: 'd2', date: '2027-04-01', mm: 3.2 },
+				{ id: 'd1', date: '2026-10-01', mm: 4.8 }
+			]
 		}
 	],
 	batteries: [
@@ -186,7 +190,10 @@ describe('service history report', () => {
 		expect(html).toContain('<td>Rear &lt;b&gt;</td>');
 		expect(html).toContain('Acme · 150/70 R17');
 		expect(html).toContain('DOT 1222 · 5 years old');
-		expect(html).toContain('Made-up 9 Ah · fitted 1 Mar 2025 · 12.71 V resting on 1 May 2027');
+		expect(html).toContain('Acme · 150/70 R17 · tread 3.2 mm on 1 Apr 2027');
+		expect(html).toContain(
+			'Made-up 9 Ah · 12 V lead-acid · fitted 1 Mar 2025 · 12.71 V resting on 1 May 2027'
+		);
 		expect(html).toContain('Tyre note');
 		const without = report({ notes: false });
 		expect(without).not.toContain('Tyre note');

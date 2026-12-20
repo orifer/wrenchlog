@@ -208,7 +208,8 @@ export async function runDailyCheck(
 		settings.schedule,
 		today,
 		settings.units.distance,
-		push.sent
+		push.sent,
+		settings.currency
 	);
 	const sent: Record<string, string> = { ...keep };
 	const retries: PushFile['retries'] = [];

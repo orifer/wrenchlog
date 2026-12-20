@@ -10,7 +10,7 @@ import {
 } from './notebook';
 
 /** The current format of a vehicle file. Bump it with a conversion in server/storage/conversions.ts. */
-export const VEHICLE_SCHEMA_VERSION = 7;
+export const VEHICLE_SCHEMA_VERSION = 8;
 
 export const isoDate = z.string().refine(isIsoDate, 'Use a date like 2027-03-14');
 export const id = z
@@ -110,8 +110,13 @@ export const costSchema = z.object({
 	/** The last day a recurring cost counts on. */
 	endDate: isoDate.optional(),
 	vendor: text(120).optional(),
-	notes: text(5000).default('')
+	notes: text(5000).default(''),
+	/** A notification this many days before each time it comes up. */
+	remindDays: z.number().int().min(1).max(60).optional()
 });
+
+/** How long before a cost its reminder can come. */
+export const REMIND_DAYS = [1, 3, 7, 14, 30] as const;
 
 /** Shop links: up to 10 web addresses. */
 const links = z
@@ -166,6 +171,17 @@ export const dotCode = z
  * A tyre, on the vehicle or taken off. Removed tyres stay as history.
  * Distances in km.
  */
+/** As many tread readings as a tyre's record keeps. */
+export const MAX_TREAD_READINGS = 1000;
+
+/** A tread depth measured in the main groove. */
+export const treadReadingSchema = z.object({
+	id,
+	date: isoDate,
+	mm: z.number().min(0).max(30),
+	note: text(200).optional()
+});
+
 export const tyreSchema = z.object({
 	id,
 	/** "Front", "Rear", or your own: "Front left", "Spare". */
@@ -179,7 +195,9 @@ export const tyreSchema = z.object({
 	removedDate: isoDate.optional(),
 	removedKm: km.optional(),
 	/** Wear, pressures you like, punctures… */
-	notes: text(5000).default('')
+	notes: text(5000).default(''),
+	/** Tread depths measured over its life. */
+	tread: z.array(treadReadingSchema).max(MAX_TREAD_READINGS).default([])
 });
 
 /** As many readings as a battery's record keeps. */
@@ -193,9 +211,20 @@ export const batteryReadingSchema = z.object({
 	note: text(200).optional()
 });
 
+/** What a battery is: it sets the voltages that count as low and flat. */
+export const BATTERY_KINDS = ['lead-12', 'lithium-12', 'lead-6'] as const;
+export type BatteryKind = (typeof BATTERY_KINDS)[number];
+export const BATTERY_KIND_LABELS: Record<BatteryKind, string> = {
+	'lead-12': '12 V lead-acid',
+	'lithium-12': '12 V lithium',
+	'lead-6': '6 V lead-acid'
+};
+
 /** A battery, in the vehicle or taken out, with its measured voltages. */
 export const batterySchema = z.object({
 	id,
+	/** Batteries from before the type was asked are 12 V lead-acid. */
+	kind: z.enum(BATTERY_KINDS).default('lead-12'),
 	model: text(120).optional(),
 	fittedDate: isoDate.optional(),
 	removedDate: isoDate.optional(),
@@ -222,6 +251,8 @@ export const vehicleSchema = z.object({
 	vin: text(32).optional(),
 	rangeKm: z.number().int().min(0).max(100_000).optional(),
 	expectedKmPerYear: z.number().int().min(0).max(1_000_000).optional(),
+	/** Off the road until this day (a winter, a rebuild): no distance expected before it. */
+	laidUpUntil: isoDate.optional(),
 	notes: text(10_000).default(''),
 	maintenanceBudget: z.number().min(0).max(10_000_000).optional(),
 	workshopPrice: z.number().min(0).max(10_000_000).optional(),
@@ -262,6 +293,7 @@ export type Tool = z.infer<typeof toolSchema>;
 export type Tyre = z.infer<typeof tyreSchema>;
 export type Battery = z.infer<typeof batterySchema>;
 export type BatteryReading = z.infer<typeof batteryReadingSchema>;
+export type TreadReading = z.infer<typeof treadReadingSchema>;
 export type Vehicle = z.infer<typeof vehicleSchema>;
 export type VehicleType = Vehicle['type'];
 export type VehicleFile = z.infer<typeof vehicleFileSchema>;

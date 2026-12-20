@@ -21,7 +21,7 @@ export const actions: Actions = {
 		if (!fields) return fail(400, { values: f.values(), errors: f.errors });
 		await changeVehicle(params.slug, (file) => {
 			takeOverTyre(file.tyres, fields);
-			file.tyres.push({ id: newId(), ...fields });
+			file.tyres.push({ id: newId(), ...fields, tread: [] });
 		});
 		redirect(303, `/v/${params.slug}/tyres`);
 	}

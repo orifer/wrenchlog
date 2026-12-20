@@ -2,6 +2,7 @@
 	import { enhance } from '#lib/enhance.js';
 	import Button from './Button.svelte';
 	import ChoiceField from './ChoiceField.svelte';
+	import SelectField from './SelectField.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 
@@ -121,6 +122,23 @@
 			hint="The last day it counts. When the price changes, end this one and add the new price."
 		/>
 	{/if}
+
+	<SelectField
+		label="Remind me"
+		name="remindDays"
+		value={values.remindDays ?? ''}
+		options={[
+			{ value: '', label: 'No reminder' },
+			{ value: '1', label: 'The day before' },
+			{ value: '3', label: '3 days before' },
+			{ value: '7', label: 'A week before' },
+			{ value: '14', label: 'Two weeks before' },
+			{ value: '30', label: 'A month before' }
+		]}
+		hint={recurrence === 'once'
+			? 'A notification before the date, on the devices that have them on in Settings.'
+			: 'A notification before each time it comes up, on the devices that have them on in Settings.'}
+	/>
 
 	<TextField
 		label="Paid to (optional)"

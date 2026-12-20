@@ -5,21 +5,31 @@
 
 import type {
 	Battery,
+	BatteryKind,
 	BatteryReading,
+	TreadReading,
 	Tyre,
 	VehicleFile,
 	VehicleType
 } from '../schemas/vehicle.js';
 import { addDays, daysBetween } from './dates.js';
+import { formatNumber } from '../format.js';
 
 /** Tyres older than this get a warning: rubber hardens with age, whatever the tread. */
 export const TYRE_AGE_WARN_YEARS = 5;
 /** …and from this age the advice is to replace them. */
 export const TYRE_AGE_REPLACE_YEARS = 10;
-/** A 12 V battery resting below this is low and wants charging. */
-export const BATTERY_LOW_VOLTS = 12.4;
-/** …and below this it's flat. */
-export const BATTERY_FLAT_VOLTS = 12.0;
+/**
+ * Resting voltages by battery type: below `low` it wants charging, below
+ * `flat` it may not recover. Lead-acid is about 12.4 V at three quarters
+ * charged, a 6 V one half that; a lithium (LiFePO4) battery sits higher and
+ * falls off sharply near empty. Rough guides: the maker's chart wins.
+ */
+export const BATTERY_LIMITS: Record<BatteryKind, { low: number; flat: number }> = {
+	'lead-12': { low: 12.4, flat: 12.0 },
+	'lithium-12': { low: 13.2, flat: 13.0 },
+	'lead-6': { low: 6.2, flat: 6.0 }
+};
 
 /** The Monday of the DOT code's week (ISO weeks), e.g. "2423" → 2023-06-12. */
 export function dotDate(dot: string): string | undefined {
@@ -109,13 +119,31 @@ export function tyreLists(file: VehicleFile): { fitted: Tyre[]; removed: Tyre[] 
 
 /** Readings, oldest first. */
 export function sortedReadings(battery: Battery): BatteryReading[] {
-	return [...battery.readings].sort((a, b) => a.date.localeCompare(b.date));
+	return byDate(battery.readings);
+}
+
+/** Tread depths, oldest first. */
+export function sortedTread(tyre: Tyre): TreadReading[] {
+	return byDate(tyre.tread);
+}
+
+/** Oldest first; readings on one day keep the order they were added in. */
+function byDate<T extends { date: string }>(list: T[]): T[] {
+	return [...list].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export type Charge = 'good' | 'low' | 'flat';
 
-export function charge(volts: number): Charge {
-	return volts < BATTERY_FLAT_VOLTS ? 'flat' : volts < BATTERY_LOW_VOLTS ? 'low' : 'good';
+export function charge(volts: number, kind: BatteryKind = 'lead-12'): Charge {
+	const { low, flat } = BATTERY_LIMITS[kind];
+	return volts < flat ? 'flat' : volts < low ? 'low' : 'good';
+}
+
+/** What to do about a battery that isn't 'good'. */
+export function chargeAdvice(state: Charge, kind: BatteryKind): string {
+	return state === 'flat'
+		? 'Flat: charge it now, it may not recover.'
+		: `Below ${formatNumber(BATTERY_LIMITS[kind].low, 1)} V resting: give it a charge.`;
 }
 
 /** Batteries in the vehicle and earlier ones, latest first. */
@@ -167,17 +195,15 @@ export function componentAlerts(file: VehicleFile, today: string): ComponentAler
 	for (const b of batteryLists(file).fitted) {
 		const last = sortedReadings(b).at(-1);
 		if (!last) continue;
-		const state = charge(last.volts);
+		const state = charge(last.volts, b.kind);
 		if (state === 'good') continue;
 		const flat = state === 'flat';
 		alerts.push({
 			kind: 'battery',
 			id: b.id,
 			level: flat ? 'overdue' : 'soon',
-			title: `Battery · ${last.volts.toFixed(2)} V`,
-			advice: flat
-				? 'Flat: charge it now, it may not recover.'
-				: `Below ${BATTERY_LOW_VOLTS} V resting: give it a charge.`,
+			title: `Battery · ${formatNumber(last.volts, 2)} V`,
+			advice: chargeAdvice(state, b.kind),
 			short: flat ? 'Battery flat' : 'Battery low'
 		});
 	}
@@ -205,7 +231,7 @@ export function samePosition(a: string, b: string): boolean {
  * that day. Adding an older tyre for the record, or one already taken off,
  * changes nothing.
  */
-export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id'>): void {
+export function takeOverTyre(tyres: Tyre[], fitted: Omit<Tyre, 'id' | 'tread'>): void {
 	if (fitted.removedDate) return;
 	for (const old of tyres) {
 		if (!samePosition(old.position, fitted.position) || old.removedDate) continue;
@@ -225,7 +251,11 @@ function axleOf(position: string): string | undefined {
  * Fitting a set: each tyre takes over its own position. A tyre recorded for a
  * whole axle ("Front") comes off too when the set covers both sides of it.
  */
-export function fitSet(tyres: Tyre[], set: Omit<Tyre, 'id'>[], newId: () => string): void {
+export function fitSet(
+	tyres: Tyre[],
+	set: Omit<Tyre, 'id' | 'tread'>[],
+	newId: () => string
+): void {
 	for (const fitted of set) takeOverTyre(tyres, fitted);
 	const sides = new Map<string, Set<string>>();
 	for (const fitted of set) {
@@ -238,7 +268,7 @@ export function fitSet(tyres: Tyre[], set: Omit<Tyre, 'id'>[], newId: () => stri
 		if (both.size < 2 || !first) continue;
 		takeOverTyre(tyres, { ...first, position: axle });
 	}
-	for (const fitted of set) tyres.push({ id: newId(), ...fitted });
+	for (const fitted of set) tyres.push({ id: newId(), ...fitted, tread: [] });
 }
 
 /** A battery fitted takes over from the one in use, unless it's older or already out. */

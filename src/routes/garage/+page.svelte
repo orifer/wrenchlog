@@ -2,7 +2,7 @@
 	import { enhance } from '#lib/enhance.js';
 	import { resolve } from '$app/paths';
 	import { AppFooter, Button, SectionLabel, VehicleIcon } from '#lib';
-	import { formatKm } from '#lib/format.js';
+	import { formatKm, formatMonth } from '#lib/format.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -58,6 +58,7 @@
 							{[
 								TYPE_NAMES[v.type],
 								v.ownedSince && `since ${v.ownedSince.slice(0, 4)}`,
+								v.laidUpUntil && `laid up until ${formatMonth(v.laidUpUntil)}`,
 								v.taskCount === 0 && 'no tasks yet'
 							]
 								.filter(Boolean)

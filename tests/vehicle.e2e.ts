@@ -136,6 +136,40 @@ test('a task shows both limits and which comes first', async ({ page }, info) =>
 	await expect(page.getByRole('button', { name: 'Save · updates 1 task' })).toBeVisible();
 });
 
+test('a laid-up vehicle: the km start counting after the lay-up', async ({ page }, info) => {
+	const name = await addVehicle(page, info, 'Winter');
+	const base = new URL(page.url()).pathname;
+	// 10 km a day; 400 km left, so 40 days away.
+	await addTask(page, base, { name: 'Air filter – clean', km: '1000', lastKm: '9400' });
+	await page.goto(base);
+	const road = page.getByRole('main');
+	await expect(road.getByText('in 40 days')).toBeVisible();
+	await expect(page.locator('.vehicle-header')).toContainText('km/month');
+
+	// Laid up for 10 more days: the same 400 km, 10 days later.
+	const until = new Date(Date.now() + 10 * 86_400_000).toISOString().slice(0, 10);
+	await page.goto(`${base}/edit`);
+	await page.getByLabel('Laid up until (optional)').fill(until);
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).not.toHaveURL(/\/edit$/);
+	await page.goto(base);
+	await expect(page.locator('.vehicle-header')).toContainText('laid up until');
+	await expect(page.locator('.vehicle-header')).not.toContainText('km/month');
+	await expect(road.getByText(/^Laid up until .*: no riding is expected/)).toBeVisible();
+	await expect(road.getByText(/^in (49|50|51) days$/)).toBeVisible();
+	await page.goto('/garage');
+	await expect(page.getByRole('article').filter({ hasText: name })).toContainText('laid up until');
+
+	// A date that has passed changes nothing.
+	await page.goto(`${base}/edit`);
+	await page.getByLabel('Laid up until (optional)').fill('2020-01-01');
+	await page.getByRole('button', { name: 'Save' }).click();
+	await expect(page).not.toHaveURL(/\/edit$/);
+	await page.goto(base);
+	await expect(page.locator('.vehicle-header')).toContainText('km/month');
+	await expect(road.getByText('in 40 days')).toBeVisible();
+});
+
 test('archive, restore and delete a vehicle', async ({ page }, info) => {
 	const name = await addVehicle(page, info, 'Old');
 

@@ -3,7 +3,8 @@
 	import { resolve } from '$app/paths';
 	import { enhance } from '#lib/enhance.js';
 	import { formatBytes, MAX_ATTACHMENT_BYTES } from '../limits';
-	import type { Attachment } from '../schemas/vehicle';
+	import type { Attachment, Part, Tool } from '../schemas/vehicle';
+	import { shoppingList } from '../domain/parts';
 	import { shrinkImage } from '../shrink-image';
 	import type { ScheduledTask } from '../domain/schedule';
 	import { statusLine } from '../status';
@@ -11,6 +12,7 @@
 	import ChoiceField from './ChoiceField.svelte';
 	import FormMessage from './FormMessage.svelte';
 	import KmCheck from './KmCheck.svelte';
+	import ShoppingList from './ShoppingList.svelte';
 	import TextAreaField from './TextAreaField.svelte';
 	import TextField from './TextField.svelte';
 
@@ -32,7 +34,9 @@
 		confirmKm = false,
 		slug,
 		attachments = [],
-		removing = []
+		removing = [],
+		parts = [],
+		tools = []
 	}: {
 		items: ScheduledTask[];
 		values: Record<string, string>;
@@ -53,6 +57,9 @@
 		attachments?: Attachment[];
 		/** Ids of those ticked for removal, when the form comes back. */
 		removing?: string[];
+		/** The vehicle's parts and tools, for what the ticked tasks need. */
+		parts?: Part[];
+		tools?: Tool[];
 	} = $props();
 
 	let shrinking = $state(false);
@@ -104,6 +111,8 @@
 	// Keep other tasks visible when one of them is ticked.
 	// svelte-ignore state_referenced_locally
 	const othersOpen = others.some((i) => ticked.includes(i.task.id)) || due.length === 0;
+
+	const shopping = $derived(shoppingList({ parts, tools }, selected));
 
 	const whoOptions = [
 		{ value: 'diy', label: 'DIY' },
@@ -178,6 +187,7 @@
 				</ul>
 			</details>
 		{/if}
+		<ShoppingList list={shopping} {currency} />
 	</fieldset>
 
 	<TextField

@@ -174,3 +174,43 @@ test('a vehicle of another kind is offered both starters', async ({ page }, info
 	await page.getByRole('button', { name: 'Car starter' }).click();
 	await expect(page.getByRole('heading', { name: 'Starter schedule: car' })).toBeVisible();
 });
+
+test('make a pack from a vehicle and import it into another', async ({ page }, info) => {
+	const from = await newVehicle(page, info.project.name);
+	await preview(page, from, EXAMPLE);
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('status')).toContainText('blocks added');
+
+	await page.goto(`${from}/more`);
+	await page.getByRole('link', { name: /Make a pack/ }).click();
+	await expect(page.getByRole('heading', { name: 'Make a pack' })).toBeVisible();
+	await expect(page.getByText(/Stays here/)).toBeVisible();
+	await page.getByLabel('Name').fill('Made-up Roadster pack');
+	await page.getByLabel('Description (optional)').fill('For the made-up roadster.');
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		page.getByRole('button', { name: 'Download the pack' }).click()
+	]);
+	expect(download.suggestedFilename()).toBe('made-up-roadster-pack.wrenchlog-pack.json');
+	const made = JSON.parse(readFileSync(await download.path(), 'utf8')) as {
+		pack: { id: string; name: string; description: string };
+		tasks: unknown[];
+		vehicle?: unknown;
+		history?: unknown;
+	};
+	expect(made.pack).toMatchObject({
+		id: 'made-up-roadster-pack',
+		name: 'Made-up Roadster pack',
+		description: 'For the made-up roadster.'
+	});
+	expect(made.tasks.length).toBeGreaterThan(0);
+	expect(made.vehicle).toBeUndefined();
+	expect(made.history).toBeUndefined();
+
+	// Another owner imports it.
+	const to = await newVehicle(page, info.project.name);
+	await preview(page, to, made);
+	await expect(page.getByRole('heading', { name: 'Made-up Roadster pack' })).toBeVisible();
+	await page.getByRole('button', { name: 'Import' }).click();
+	await expect(page.getByRole('status')).toContainText('blocks added');
+});
