@@ -77,6 +77,9 @@ family car.
   checklists, links, pictures and **manual pages**.
 - **Steps show live values**: "tighten the drain plug to 32 Nm" updates when
   you change the value.
+- **Garage mode** opens a procedure full screen with gloves on: one step at a
+  time in large type, its values written out, the manual page a tap away, and
+  the screen kept on.
 - **Upload the PDF manual** once. Read it in the app with the printed page
   numbers, bookmark the pages you use, or crop part of a page into a picture.
 - **One search box** looks through the notebook, tasks, the service log, parts

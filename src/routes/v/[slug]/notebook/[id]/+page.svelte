@@ -62,6 +62,16 @@
 		valueHref={blockHref}
 	/>
 
+	{#if block.type === 'steps'}
+		<Button
+			variant="primary"
+			block
+			href={`${resolve('/v/[slug]/notebook/[id]/garage', { slug: data.slug, id: block.id })}?step=1`}
+		>
+			Garage mode: one step at a time
+		</Button>
+	{/if}
+
 	{#if block.type === 'checklist'}
 		<ul class="rows checklist">
 			{#each block.items as item, i (i)}
